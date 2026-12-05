@@ -57,6 +57,7 @@ test_sources = [
   'test_abbreviation.c',
   'test_format.c',
   'test_memory.c',
+  'test_arena.c',
   'test_color.c',
   'test_thread.c',
   'test_lazy.c',

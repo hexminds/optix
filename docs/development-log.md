@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.8
+version: 1.10
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -312,3 +312,21 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: the option-card answer is the authorization record; implementation cards are now allowed to open under ADR-0003. Governance gates are re-run after the record updates.
 - **Open issues**: the only remaining working-tree change is the pre-existing `.github/FUNDING.yml` deletion.
 - **Commit hash**: `673a400`, pushed to `master`.
+
+---
+
+## 2026-12-06T02:08:49+08:00 — TC-009 arena card opened
+
+- **Changes**: `.ai/task-cards/TC-009-arena-allocator.md` was opened as an L2, `Confirmed` card under ADR-0003. It defines the opt-in arena API, C99-compatible alignment, borrowed allocator view, reset/destroy lifetime rule, red-first test plan, whitelist and bilingual documentation scope. Snapshot, chronicle, handoff and card index were synchronized. No code, header, test or build file changed.
+- **Commands and results**: governance gates are the applicable verification; results are recorded in the final gate run for this batch.
+- **Open issues**: TC-009 implementation has not started; subcommand ownership and helper cleanup still need cards. The card batch is uncommitted alongside the pre-existing FUNDING deletion.
+- **Commit hash**: none; commit requires explicit authorization.
+
+---
+
+## 2026-12-06T02:45:30+08:00 — TC-009 arena adapter implemented
+
+- **Changes**: added `include/optix/optix_arena.h`, `src/optix_arena.c` and the umbrella include; registered the source and `tests/test_arena.c` in CMake and Meson. The arena is opt-in, uses lazily allocated blocks, a C99-compatible alignment constant, a no-op `free` callback, `reset` reuse and a borrowed allocator view. Both memory API pages, both usage guides, traceability FR-012 and the changelog were synchronized.
+- **Commands and results**: red `cmake --build build/debug --target test_arena` failed with C2065 `optix_arena` undeclared; green `ctest -R '^test_arena$'` passed 4/4. Clean Debug and Release builds with `OPTIX_WERROR=ON` passed CTest 27/27 each; Meson compile and test passed 27/27 under Clang/Ninja. Staged-install C99 and C++20 consumers compiled and ran. VitePress produced 151 pages and both memory pages returned HTTP 200 under `/optix/`. All governance gates and self-tests were green.
+- **Open issues**: the TC-009 batch is uncommitted; subcommand ownership transfer and helper cleanup still need cards; the pre-existing FUNDING deletion remains separate.
+- **Commit hash**: none; commit requires explicit authorization.

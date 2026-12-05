@@ -1,10 +1,10 @@
 ---
 title: Traceability
 doc_id: TRACEABILITY
-version: 0.4
+version: 0.5
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-05
+last_reviewed: 2026-12-06
 source_of_truth: true
 ---
 
@@ -27,7 +27,7 @@ Maps every requirement in [`requirements.md`](requirements.md) to implementation
 | FR-009 | `src/optix_namespace.c` | `tests/test_basic.c`, `tests/test_types.c` | Covered |
 | FR-010 | `src/optix_format.c` | `tests/test_format.c` | Covered |
 | FR-011 | `src/optix_error.c`, `src/optix_internal.c`, `src/optix_parser.c` | `tests/test_errors.c`, `tests/test_suggestions.c`, `tests/test_abbreviation.c` | Covered |
-| FR-012 | `src/optix_memory.c` | `tests/test_memory.c` | Covered |
+| FR-012 | `src/optix_memory.c`, `src/optix_arena.c`, `include/optix/optix_arena.h` | `tests/test_memory.c`, `tests/test_arena.c` | Covered |
 | FR-013 | `src/optix_color.c` | `tests/test_color.c` | Covered |
 | FR-014 | `src/optix_thread.c` | `tests/test_thread.c` | Covered |
 | FR-015 | `src/optix_lazy.c` | `tests/test_lazy.c` | Covered |

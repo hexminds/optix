@@ -20,6 +20,7 @@
 #ifndef OPTIX_H
 #define OPTIX_H
 
+#include "optix_arena.h"
 #include "optix_argument.h"
 #include "optix_batch.h"
 #include "optix_color.h"

@@ -1,5 +1,6 @@
 set(OPTIX_SOURCES
   optix_memory.c
+  optix_arena.c
   optix_error.c
   optix_version.c
   optix_unicode.c

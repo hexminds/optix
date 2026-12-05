@@ -1003,6 +1003,35 @@ int main(int argc, const char **argv)
 
 默认分配器是全局状态，不是线程安全的。不要在解析器或结果对象仍存活时更换它。本版本中，也不要把自定义默认分配器与全局类型注册表或 i18n 注册表混用（见[当前限制](#30-当前限制)）。
 
+### 18.1 可选 arena
+
+arena 把解析过程中的分配归入同一个所有权域。与全局分配器不同，它适合在一批工作结束后整体 reset。创建 arena，把它的分配器视图传给库，并在释放所有解析器与结果对象后再销毁它。
+
+```c
+#include <optix/optix.h>
+#include <stdio.h>
+
+int main(void)
+{
+  optix_arena *arena = optix_arena_create(64 * 1024);
+  optix_set_default_allocator(optix_arena_allocator(arena));
+
+  struct optix *p = optix_new("arena", "Arena demo");
+  optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
+  const char *argv[] = {"arena", "--output", "file.txt"};
+  struct optix_result *r = optix_parse(p, 3, argv);
+  printf("%s\n", optix_get_string(r, "output"));
+
+  optix_result_free(r);
+  optix_free(p);
+  optix_set_default_allocator(NULL);
+  optix_arena_destroy(arena);
+  return 0;
+}
+```
+
+`optix_arena_reset()` 保留一个块，丢弃自创建或上次 reset 以来的全部分配。绝不要在由该 arena 创建的解析器或结果对象仍存活时 reset 或销毁它。arena 不是线程安全的，`free` 回调是空操作。
+
 ## 19. 彩色输出
 
 颜色支持需要显式开启，通过 `optix_print_colored()` 写入 ANSI 序列（Windows 上等价序列）。

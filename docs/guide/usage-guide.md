@@ -1003,6 +1003,35 @@ int main(int argc, const char **argv)
 
 The default allocator is global state and is not thread-safe. Do not change it while any parser or result is alive. In this release, do not combine a custom default allocator with the global type registry or i18n registry (see [Current limitations](#30-current-limitations)).
 
+### 18.1 Opt-in arena
+
+An arena groups parser allocations into one ownership domain. Unlike the global allocator, it is intended to be reset between batches of work. Create it, pass its allocator view to the library, and destroy it after every parser and result is freed.
+
+```c
+#include <optix/optix.h>
+#include <stdio.h>
+
+int main(void)
+{
+  optix_arena *arena = optix_arena_create(64 * 1024);
+  optix_set_default_allocator(optix_arena_allocator(arena));
+
+  struct optix *p = optix_new("arena", "Arena demo");
+  optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
+  const char *argv[] = {"arena", "--output", "file.txt"};
+  struct optix_result *r = optix_parse(p, 3, argv);
+  printf("%s\n", optix_get_string(r, "output"));
+
+  optix_result_free(r);
+  optix_free(p);
+  optix_set_default_allocator(NULL);
+  optix_arena_destroy(arena);
+  return 0;
+}
+```
+
+`optix_arena_reset()` keeps one block and discards all allocations made since creation or the previous reset. Never reset or destroy an arena while a parser or result created from it is still alive. The arena is not thread-safe, and its `free` callback is a no-op.
+
 ## 19. Colored output
 
 Color support is opt-in and writes ANSI sequences (or Win32 equivalents) through `optix_print_colored()`.

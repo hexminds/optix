@@ -12,6 +12,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - Bilingual user site: English at the root and Simplified Chinese under `/zh-CN/`, with per-locale navigation, sidebars, theme strings, and `hreflang` alternates. Chinese locale data lives in `docs/.vitepress/locales/zh-CN.ts`.
 - `docs/zh-CN/TRANSLATION.md`, an explicit parity tracker so a partially translated tree is never mistaken for a complete one.
 - This changelog.
+- Opt-in `optix_arena` allocator adapter with create/destroy/reset/bytes-used and a borrowed `optix_allocator` view, documented in both language editions.
 
 ### Changed
 

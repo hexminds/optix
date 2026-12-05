@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.13
+version: 1.15
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -19,7 +19,7 @@ source_of_truth: true
 - **Completed**: the AI collaboration model was introduced on 2026-12-04 — `AGENTS.md`, ten process documents, `.ai/` records, three local gates, and this snapshot. The project was then renamed to optix and the engineering baseline in `docs/development/` was written with real project facts. The library, its CTest suite, the VitePress site, the staged-install consumer chain and the complete bilingual usage guide have all been executed and verified. On 2026-12-05 the local AI memory was promoted into the governed record tree and a git repository was initialized on `master`.
 - **Completed**: TC-002 / ADR-0002 was committed as `40fc07e` after the baseline `452963f`. Every abbreviated long spelling warns, lists candidates, continues parsing and blocks execution; shell completion offers full names only. On 2026-12-05 the two allocator-snapshot tests were restored to their original tag-allocator semantics and BUG-002 was closed as not reproducible against the current tree.
 - **Completed**: TC-003 and TC-004 were committed as `f2eb6ef` and `cfa7f9a` after the user authorized a commit and a public remote. `https://github.com/hexminds/optix` was created and `master` pushed. The first commit attempt was rejected by the pre-commit hook; the size gate was repaired instead of bypassed and the oversized handoff was split without deleting text.
-- **Repository state**: `master` tracks `origin/master` at `https://github.com/hexminds/optix`; every local commit is pushed. The only remaining working-tree change is a pre-existing deletion of `.github/FUNDING.yml` that was not part of TC-007 or TC-008. The commit list is authoritative in `git log`; this snapshot deliberately does not freeze a count that the next documentation commit would invalidate.
+- **Repository state**: `master` tracks `origin/master` at `https://github.com/hexminds/optix`; every local commit is pushed. The working tree holds the uncommitted TC-009 implementation batch and a pre-existing deletion of `.github/FUNDING.yml` that was not part of TC-007 or TC-008. The commit list is authoritative in `git log`; this snapshot deliberately does not freeze a count that the next documentation commit would invalidate.
 - **Library baseline**: CMake + CTest; Debug and Release configurations are the supported verification paths; C99+ and C++20 consumers must compile.
 
 | Date | Card | Content |
@@ -44,6 +44,7 @@ source_of_truth: true
 | 2026-12-05 | TC-006 / BUG-005 | Added the missing standard headers and corrected two cmocka callback signatures; Meson test 26/26 under Clang with MSVC headers and CMake CTest 26/26 in Debug and Release. |
 | 2026-12-06 | TC-007 | Right-sized the result namespace and removed the long-option name copy on the success path. The measured parse scenario dropped from 11 allocations / 1,287 bytes to 8 / 764 bytes; response-file parsing from 19 / 1,517 to 16 / 994. Full Debug and Release CTest 26/26; committed as `0a98d51` and pushed. |
 | 2026-12-06 | TC-008 / ADR-0003 | Drafted the remaining memory strategy as an ADR: opt-in arena adapter, unchanged `optix_allocator` ABI, subcommand value transfer on matching allocators, and internal helpers routed through the resolved allocator. The user accepted it explicitly at 2026-12-06T01:47:38+08:00; no code changed; committed as `673a400` and pushed. |
+| 2026-12-06 | TC-009 | Added the opt-in arena adapter and its allocator view without changing `optix_allocator`. Red test failed with unresolved arena symbols, then passed 4/4; Debug and Release CTest 27/27, Meson test 27/27, staged-install C/C++ consumers and the 151-page VitePress build all pass. |
 | 2026-12-05 | Stage handoff | Marked the session complete, closed all three bug-ledger entries, corrected stale statements in the handoff and status snapshot, and queued mirror build verification as the next agent's first action. |
 | 2026-12-05 | Cross-agent records | Promoted `.workbuddy/memory/` conclusions into `.ai/sessions/SESSION-20261205-01.md`, `.ai/bug-log.md` and both engineering snapshots; rewrote pointers; deleted duplicated local logs. Initialized git on `master` with no commit. |
 
@@ -58,7 +59,7 @@ source_of_truth: true
 
 ## Next steps (suggested order)
 
-1. Open the two implementation cards derived from ADR-0003: the opt-in arena adapter and subcommand ownership transfer, each with a red-first test plan.
+1. Commit TC-009 after explicit authorization; then open the subcommand ownership card derived from ADR-0003.
 2. Execute xmake and Conan with their real toolchains; vcpkg and `conanfile.py` currently have only static validation. Do not change their metadata without a reproducible failure.
 3. Decide the prose-width cap (`--optix-content-max` in `theme/custom.css`) if the current fluid column is too wide on large displays; rebuild and verify both locales.
 4. Continue the comparison-driven backlog: subcommand callbacks on failed subparses, response-file diagnostics, configurable option ordering, and built-in help/version semantics. Each needs a design decision before code.
@@ -78,6 +79,6 @@ source_of_truth: true
 | AI memory promotion | Completed 2026-12-05: durable conclusions are in `.ai/` and `docs/`; the oversized handoff was split into `SESSION-20261205-02.md` with all text preserved | `.ai/sessions/INDEX.md` |
 | Allocator snapshots | BUG-002 closed on 2026-12-05 as not reproducible; both snapshot tests restored and passing in Debug and Release | `.ai/bug-log.md` |
 | Allocation footprint | TC-007 right-sized the value array and removed the successful long-option name copy; measured parse scenario 11 allocs / 1,287 bytes -> 8 / 764 bytes, response-file parse 19 / 1,517 -> 16 / 994. Committed as `0a98d51`. The remaining strategy is ADR-0003 (`Proposed`) | `.ai/task-cards/TC-007-reduce-parse-allocations.md`, `docs/adr/0003-memory-ownership-strategy.md` |
-| Memory design | ADR-0003 is `Accepted`; arena adapter, subcommand ownership transfer and helper cleanup await implementation cards | `.ai/task-cards/TC-008-draft-memory-adr.md`, `docs/adr/0003-memory-ownership-strategy.md` |
-| Commit authorization | All local commits are pushed to `https://github.com/hexminds/optix` on `master`; only the pre-existing `.github/FUNDING.yml` deletion remains uncommitted | `.ai/sessions/SESSION-20261206-01.md` |
+| Memory design | ADR-0003 is `Accepted`; TC-009 implemented the opt-in arena adapter and is verified but uncommitted. Subcommand ownership transfer and helper cleanup still need cards | `.ai/task-cards/TC-009-arena-allocator.md`, `docs/adr/0003-memory-ownership-strategy.md` |
+| Commit authorization | All local commits are pushed to `https://github.com/hexminds/optix` on `master`; the TC-009 implementation batch and the pre-existing `.github/FUNDING.yml` deletion are uncommitted | `.ai/sessions/SESSION-20261206-01.md` |
 | Bug ledger | BUG-001 through BUG-005 closed; no open entry remains | `.ai/bug-log.md` |

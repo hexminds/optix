@@ -26,6 +26,7 @@ build_static = get_option('default_library') != 'shared'
 # ---------------------------------------------------------------------------
 optix_sources = files(
   'src/optix_memory.c',
+  'src/optix_arena.c',
   'src/optix_error.c',
   'src/optix_version.c',
   'src/optix_unicode.c',
