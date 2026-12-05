@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 0.6
+version: 0.8
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-05
@@ -218,3 +218,23 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: `check_docs` 31 docs / 150 links / 94 refs, `doc_version --check` 0 stale, `check_context_budget --boot` ok, all three self-tests green, working tree clean before this handoff edit.
 - **Open issues**: mirror build definitions and the prose-width decision are queued, not blocking.
 - **Commit hash**: none for this handoff batch; requires explicit authorization.
+
+---
+
+## 2026-12-05T23:25:47+08:00 — Comparison-driven improvement review
+
+- **Scope**: read-only source review of glibc 2.44 `getopt.c`, cofyc/argparse, and upstream `muhammad/argparse-c`, compared against the current optix parser, action, completion and subcommand paths. No library code or test was changed.
+- **Finding**: registered BUG-004 — `OPTIX_HELP` / `OPTIX_VERSION` set `result->error_code = OPTIX_OK`, so a later early-stop action can erase an earlier abbreviation diagnostic and violate ADR-0002. Promoted to the first next step in `docs/development-status.md` and appended to the current handoff.
+- **Further candidates**: subcommand callback execution after a failed subparse, response-file early return and diagnostic collection, configurable option ordering, built-in help/version semantics, larger dynamic candidate sets, and global-state/thread-safety reduction. None is authorized or designed yet.
+- **Commands and results**: `check_context_budget --boot` ~8,976 / 20,000 tokens before the review; document gates re-run after the record updates (see final report).
+- **Commit hash**: none; record changes require explicit authorization.
+
+---
+
+## 2026-12-05T23:31:19+08:00 — TC-003 / BUG-004 help-version diagnostic
+
+- **Changes**: `src/optix_action.c` no longer resets `result->error_code` in `action_help()` / `action_version()`; `tests/test_abbreviation.c` gained two cases where an abbreviated long option is followed by `--version` or `--help`. Governed records were synchronized and BUG-004 was closed.
+- **Scope**: L0 fix under ADR-0002 with a Confirmed TC-003 card; no public header, CLI text, diagnostic string or user guide change.
+- **Commands and results**: red `ctest --test-dir build/debug -R '^test_abbreviation$'` failed 2/8 cases with `10 != 0`; green same command passed 8/8; clean Debug and Release builds with `OPTIX_WERROR=ON` passed CTest 26/26 in each. `check_docs` ok (31 docs / 150 links / 111 refs), `doc_version --check` 0 stale, `check_context_budget --boot` ok (~9,338 tokens), all three self-tests green.
+- **Open issues**: TC-003 is uncommitted; mirror build verification, the prose-width decision and the remaining comparison-driven improvements are still queued.
+- **Commit hash**: none; commit requires explicit authorization.

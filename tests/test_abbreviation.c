@@ -102,6 +102,47 @@ static void test_no_value_applied_for_abbreviation(void **state) {
     optix_free(p);
 }
 
+/* BUG-004 / ADR-0002: a later action must not erase an earlier diagnostic. */
+static void test_abbreviation_diagnostic_survives_version_action(void **state) {
+    (void)state;
+    struct optix *p = new_abbreviation_parser();
+    struct optix_option *v = optix_add_option(
+        p, 0, "version", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Version", "version");
+    optix_option_set_action(v, OPTIX_VERSION);
+
+    const char *argv[] = {"prog", "--nam", "foo", "--version"};
+    struct optix_result *r = optix_parse(p, 4, argv);
+
+    assert_int_equal(OPTIX_ERROR_ABBREVIATED_OPTION,
+                     optix_result_error_code(r));
+    const char *msg = optix_result_error(r);
+    assert_non_null(msg);
+    assert_contains(msg, "--nam");
+
+    optix_result_free(r);
+    optix_free(p);
+}
+
+static void test_abbreviation_diagnostic_survives_help_action(void **state) {
+    (void)state;
+    struct optix *p = new_abbreviation_parser();
+    struct optix_option *h = optix_add_option(
+        p, 0, "help", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Help", "help");
+    optix_option_set_action(h, OPTIX_HELP);
+
+    const char *argv[] = {"prog", "--nam", "foo", "--help"};
+    struct optix_result *r = optix_parse(p, 4, argv);
+
+    assert_int_equal(OPTIX_ERROR_ABBREVIATED_OPTION,
+                     optix_result_error_code(r));
+    const char *msg = optix_result_error(r);
+    assert_non_null(msg);
+    assert_contains(msg, "--nam");
+
+    optix_result_free(r);
+    optix_free(p);
+}
+
 static void test_completion_matches_full_names_only(void **state) {
     (void)state;
     struct optix *p = new_abbreviation_parser();
@@ -126,6 +167,8 @@ int main(void) {
         cmocka_unit_test(test_exact_name_is_unaffected),
         cmocka_unit_test(test_parsing_continues_after_abbreviation),
         cmocka_unit_test(test_no_value_applied_for_abbreviation),
+        cmocka_unit_test(test_abbreviation_diagnostic_survives_version_action),
+        cmocka_unit_test(test_abbreviation_diagnostic_survives_help_action),
         cmocka_unit_test(test_completion_matches_full_names_only),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);

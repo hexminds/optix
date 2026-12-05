@@ -386,11 +386,11 @@ static int action_count(struct optix_option *opt, struct optix_result *result) {
     return 0;
 }
 
+/* ADR-0002: an action must never clear an earlier parser diagnostic. */
 static int action_help(struct optix_option *opt, struct optix_result *result) {
     (void)opt;
     if (!result || !result->parser)
         return -1;
-    result->error_code = OPTIX_OK;
     return 1;
 }
 
@@ -400,7 +400,6 @@ static int action_version(struct optix_option *opt,
     if (!result || !result->parser)
         return -1;
     printf("%s\n", optix_version_string());
-    result->error_code = OPTIX_OK;
     return 2;
 }
 

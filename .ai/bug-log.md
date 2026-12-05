@@ -56,6 +56,23 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 
 - Fixed under TC-002 / ADR-0002: `parse_long_option()` collects every prefix match, accepts only exact names, and emits a candidate-listing warning for any abbreviation. The result is non-`OPTIX_OK` so callers do not execute, while parsing continues. Verified by six dedicated tests and CTest 26/26 in Debug and Release. BUG-003 is closed.
 
+## BUG-004 — Help/version actions clear an existing abbreviation diagnostic (open)
+
+- **Date**: 2026-12-05T23:25:47+08:00
+- **Symptom**: a command line such as `prog --nam foo --version` can return `OPTIX_OK` even though `--nam` already printed an abbreviation or ambiguity warning. ADR-0002 requires the result to stay non-`OPTIX_OK` so the caller does not execute.
+- **Trigger**: a non-exact long-option prefix sets `result->error_code`, and a later exact option uses the `OPTIX_HELP` or `OPTIX_VERSION` action.
+- **Root cause**: `action_help()` and `action_version()` unconditionally set `result->error_code = OPTIX_OK` before returning their early-stop codes (`src/optix_action.c:389-405`). `optix_parse()` checks the accumulated diagnostic only after the token loop (`src/optix_parser.c:184-187`), so a later early-stop action erases it. The same reset exists in upstream `muhammad/argparse-c`; cofyc's help callback exits immediately and glibc has no equivalent action, so the three-way comparison alone does not expose the interaction.
+- **Fix**: not applied in this analysis. The planned fix is to keep the first non-`OPTIX_OK` code in the help/version action path and add red tests for `--nam foo --version` and `--nam foo --help`.
+- **Verification**: code-path evidence recorded; regression tests are not yet written. Full Debug and Release CTest must be run after the fix.
+- **Lesson**: a structured action must never overwrite a parser diagnostic. "Continue parsing but do not execute" has to hold for every subsequent action, including early-stop actions.
+
+### Resolution (2026-12-05T23:31:19+08:00)
+
+- Fixed under TC-003: `action_help()` and `action_version()` no longer assign `OPTIX_OK` to `result->error_code`. The first diagnostic from the parser is preserved until `optix_parse()` finalises the result.
+- Red evidence: `ctest --test-dir build/debug -R '^test_abbreviation$' --output-on-failure` failed 2 of 8 cases with `10 != 0` for both new cases.
+- Green evidence: the same command passes 8/8; full Debug and Release CTest pass 26/26 in each with `OPTIX_WERROR=ON`.
+- BUG-004 is closed.
+
 ## Known limitations (not bugs)
 
 Behavior that is intentional by design and should not be re-investigated as a defect is registered here:
