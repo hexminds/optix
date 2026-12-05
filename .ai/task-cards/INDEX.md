@@ -10,4 +10,4 @@
 | [TC-006](TC-006-clang-test-portability.md) | Make the affected tests compile under Clang with MSVC headers | L0 | Done | 2026-12-05 |
 | [TC-007](TC-007-reduce-parse-allocations.md) | Reduce heap allocations on the successful parse path | L1 | Done | 2026-12-06 |
 | [TC-008](TC-008-draft-memory-adr.md) | Draft the memory ownership and allocation strategy ADR | L2 | Done | 2026-12-06 |
-| [TC-009](TC-009-arena-allocator.md) | Add an opt-in arena allocator adapter | L2 | Confirmed | 2026-12-06 |
+| [TC-009](TC-009-arena-allocator.md) | Add an opt-in arena allocator adapter | L2 | Done | 2026-12-06 |

@@ -2,7 +2,7 @@
 card_id: TC-009
 title: Add an opt-in arena allocator adapter
 level: L2
-status: Confirmed
+status: Done
 owner: maintainers
 created: 2026-12-06
 related_adr: [ADR-0003]
@@ -53,6 +53,7 @@ L2: this adds exported symbols and an installed header. It does not change any e
 - `.ai/task-cards/TC-009-arena-allocator.md`
 - `.ai/task-cards/INDEX.md`
 - `.ai/sessions/SESSION-20261206-01.md`
+- `.ai/sessions/SESSION-20261206-02.md`
 - `docs/development-status.md`
 - `docs/development-log.md`
 
@@ -75,14 +76,15 @@ L2: this adds exported symbols and an installed header. It does not change any e
 - [x] Full Debug and Release CTest 27/27 with `OPTIX_WERROR=ON`; Meson compile and test 27/27 under Clang/Ninja; staged-install C99 and C++20 consumers both compiled and ran (`arena=408 ok`, `arena=256 ok`).
 - [x] Both API/usage locales, traceability FR-012 and `CHANGELOG.md` synchronized; VitePress build produced 151 pages with both memory pages returning HTTP 200.
 - [x] No existing public contract or default behavior changed.
-- [ ] No commit without explicit authorization: the batch remains uncommitted.
+- [x] Commit message includes type prefix and anchor: `ff39174` pushed to `origin/master`.
 
 ## Documents to synchronize
 
-- [ ] `.ai/task-cards/INDEX.md`
-- [ ] `.ai/sessions/SESSION-20261206-01.md`
-- [ ] `docs/development-status.md`
-- [ ] `docs/development-log.md`
+- [x] `.ai/task-cards/INDEX.md`
+- [x] `.ai/sessions/SESSION-20261206-01.md`
+- [x] `.ai/sessions/SESSION-20261206-02.md`
+- [x] `docs/development-status.md`
+- [x] `docs/development-log.md`
 
 ## Actual changes / Deviations (fill in on completion)
 
@@ -90,4 +92,4 @@ L2: this adds exported symbols and an installed header. It does not change any e
 - Registered the new source and `tests/test_arena.c` in CMake and Meson; xmake globs sources and Conan consumes CMake, so neither needed a source-list edit.
 - Synchronized both memory API pages, both usage-guide locales, traceability FR-012 and the changelog with the lifetime and thread-safety rules.
 - The first VitePress command used the repository root and failed while parsing the excluded ADR template; re-running with `docs` as the explicit VitePress root succeeded. No source or configuration defect was found; the site serves at `/optix/` with 151 pages.
-- The card stays `Confirmed` because no commit was authorized.
+- The batch was committed as `ff39174` and pushed after explicit authorization; the card is `Done`. The post-commit handoff exceeded 8 KB, so the TC-009 sections were moved verbatim into `SESSION-20261206-02.md` and indexed; no text was deleted.

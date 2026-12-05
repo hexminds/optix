@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.10
+version: 1.11
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -328,5 +328,5 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 
 - **Changes**: added `include/optix/optix_arena.h`, `src/optix_arena.c` and the umbrella include; registered the source and `tests/test_arena.c` in CMake and Meson. The arena is opt-in, uses lazily allocated blocks, a C99-compatible alignment constant, a no-op `free` callback, `reset` reuse and a borrowed allocator view. Both memory API pages, both usage guides, traceability FR-012 and the changelog were synchronized.
 - **Commands and results**: red `cmake --build build/debug --target test_arena` failed with C2065 `optix_arena` undeclared; green `ctest -R '^test_arena$'` passed 4/4. Clean Debug and Release builds with `OPTIX_WERROR=ON` passed CTest 27/27 each; Meson compile and test passed 27/27 under Clang/Ninja. Staged-install C99 and C++20 consumers compiled and ran. VitePress produced 151 pages and both memory pages returned HTTP 200 under `/optix/`. All governance gates and self-tests were green.
-- **Open issues**: the TC-009 batch is uncommitted; subcommand ownership transfer and helper cleanup still need cards; the pre-existing FUNDING deletion remains separate.
-- **Commit hash**: none; commit requires explicit authorization.
+- **Open issues**: subcommand ownership transfer and helper cleanup still need cards; the pre-existing FUNDING deletion remains separate.
+- **Commit hash**: `ff39174`, pushed to `master`.
