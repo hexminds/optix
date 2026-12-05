@@ -2,7 +2,7 @@
 card_id: TC-007
 title: Reduce heap allocations on the successful parse path
 level: L1
-status: Confirmed
+status: Done
 owner: maintainers
 created: 2026-12-06
 related_adr: []
@@ -67,7 +67,7 @@ L1: internal implementation detail with no contract change. The allocator count 
 - [x] Full Debug and Release CTest 26/26 with `OPTIX_WERROR=ON`.
 - [x] Governance gates and their self-tests green (`check_docs`, `doc_version`, `check_context_budget` plus all three self-tests).
 - [x] No public contract or diagnostic text changed; all abbreviation tests pass unchanged.
-- [ ] No commit without explicit authorization: the batch remains uncommitted.
+- [x] Commit message includes type prefix and anchor: `0a98d51` pushed to `origin/master`.
 
 ## Documents to synchronize
 
@@ -84,4 +84,4 @@ L1: internal implementation detail with no contract change. The allocator count 
 - `src/optix_parser.c`: a static length-aware matcher handles exact and prefix long-option matches; diagnostics use `%.*s`; the temporary name duplicate and both frees are gone.
 - `tests/test_memory.c`: the counting allocator tracks bytes; two regressions cover right-sized values and the absence of a name copy on the successful path.
 - Measured after the change: the three-long-option-plus-positional scenario went from 11 allocs / 1,287 bytes to 8 allocs / 764 bytes; a response-file parse went from 19 / 1,517 to 16 / 994. Parser construction is unchanged at 32 allocs / 3,472 bytes.
-- Deviation: the new handoff exceeded the 8 KB cap, so the TC-007 closure was moved verbatim into `SESSION-20261206-01.md` and indexed; no text was deleted. The card stays `Confirmed` because no commit was authorized.
+- Deviation: the new handoff exceeded the 8 KB cap, so the TC-007 closure was moved verbatim into `SESSION-20261206-01.md` and indexed; no text was deleted. The batch was committed as `0a98d51` and pushed after explicit authorization.
