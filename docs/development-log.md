@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 0.9
+version: 1.0
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-05
@@ -247,4 +247,13 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Scope**: build metadata, governance records and one user-facing copyright line; no library source or CMake contract change.
 - **Commands and results**: Meson 1.12.1 + Clang 23.1.4 + Ninja configured the default tree and compiled `liboptix.a` (27/27 objects); optional configure produced 44 targets, with examples and benchmarks compiling and a staged install containing all headers plus `optix.pc`. `cmake -DOPTIX_BUILD_BENCHMARKS=ON` built and ran `bench_optix.exe` to completion under MSVC. `vcpkg.json` parsed as JSON and `conanfile.py` parsed as Python; xmake/Conan/vcpkg executables were unavailable. `reg.exe` is blocked by the sandbox, so MSVC-based Meson compiler detection was not measured. MSVC compiler detection was replaced with Clang for the Meson run; the CMake/MSVC path remains the primary verification.
 - **Open issues**: BUG-005 records three test sources that fail under Clang with MSVC headers (`test_lazy.c`, `test_thread.c`, `test_basic.c`). The prose-width decision and the comparison-driven backlog remain queued.
-- **Commit hash**: TC-004 `cfa7f9a`, TC-003 `f2eb6ef`; the Meson/README batch is pending explicit authorization.
+- **Commit hash**: TC-004 `cfa7f9a`, TC-003 `f2eb6ef`, Meson/README batch `0681ad8`; all three were pushed to `master`.
+
+---
+
+## 2026-12-05T23:49:41+08:00 — Publication state sync
+
+- **Changes**: version bumps to snapshot 1.5 and chronicle 1.0; the snapshot and the previous section now record `0681ad8` as committed and pushed instead of pending. No code changed.
+- **Commands and results**: governance gates re-run before commit; `git status --short --branch` shows `## master...origin/master` with a clean tree.
+- **Open issues**: BUG-005, xmake/Conan execution and the prose-width decision remain queued.
+- **Commit hash**: this documentation batch only.
