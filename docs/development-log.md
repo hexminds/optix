@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.5
+version: 1.7
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -294,3 +294,21 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: red `ctest --test-dir build/debug -R '^test_memory$' --output-on-failure` failed 2 of 10 cases (`alloc_bytes < 512 is not true`, `alloc_count <= 6 is not true`); green after implementation passed 10/10. Clean Debug and Release builds with `OPTIX_WERROR=ON` passed CTest 26/26 each. A counting-allocator probe measured the three-long-option-plus-positional parse at 11 allocs / 1,287 bytes before and 8 / 764 bytes after; response-file parsing went from 19 / 1,517 to 16 / 994. Governance gates and all three self-tests were green.
 - **Open issues**: the only remaining working-tree change is a pre-existing `.github/FUNDING.yml` deletion. Arena, optional `realloc` callback and subcommand ownership transfer still need an ADR.
 - **Commit hash**: `0a98d51`, pushed to `master`.
+
+---
+
+## 2026-12-06T00:49:08+08:00 — TC-008 memory ADR proposal
+
+- **Changes**: `docs/adr/0003-memory-ownership-strategy.md` was drafted as `Proposed` with Context, Decision, Consequences, Alternatives, Verification and Status history. The ADR index gained a `Proposed` row; snapshot, chronicle, handoff and card index record that future implementation cards must wait for explicit acceptance. No code, header, test or build file changed.
+- **Commands and results**: governance gates are the only applicable verification; their results are recorded in the final gate run for this batch. `git status` shows the uncommitted proposal plus the pre-existing `.github/FUNDING.yml` deletion.
+- **Open issues**: ADR-0003 is not binding until the user accepts it; the FUNDING deletion remains a separate decision.
+- **Commit hash**: none; commit requires explicit authorization.
+
+---
+
+## 2026-12-06T01:47:38+08:00 — ADR-0003 accepted
+
+- **Changes**: the user explicitly accepted ADR-0003 through the option card. Its status is now `Accepted` and `source_of_truth` is `true`; the ADR index, governed document map, snapshot and handoff reflect that. No code changed.
+- **Commands and results**: the option-card answer is the authorization record; implementation cards are now allowed to open under ADR-0003. Governance gates are re-run after the record updates.
+- **Open issues**: the acceptance batch is uncommitted; the FUNDING deletion remains a separate decision.
+- **Commit hash**: none; commit requires explicit authorization.

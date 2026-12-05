@@ -1,10 +1,10 @@
 ---
 title: Governance Document Index
 doc_id: INDEX
-version: 0.4
+version: 0.5
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-05
+last_reviewed: 2026-12-06
 source_of_truth: true
 ---
 
@@ -39,6 +39,7 @@ This index covers the **governed documents**: the collaboration contract, proces
 | [`adr/0000-template.md`](adr/0000-template.md) | ADR skeleton with required sections | Accepted | No (template) |
 | [`adr/0001-ai-collaboration-model.md`](adr/0001-ai-collaboration-model.md) | Decision to adopt this governance model | Accepted | Yes (decision) |
 | [`adr/0002-abbreviation-warning-policy.md`](adr/0002-abbreviation-warning-policy.md) | Correctness-first policy for abbreviated long options | Accepted | Yes (decision) |
+| [`adr/0003-memory-ownership-strategy.md`](adr/0003-memory-ownership-strategy.md) | Memory ownership and allocation strategy | Accepted | Yes (decision) |
 | [`development/README.md`](development/README.md) | Engineering documentation index | Accepted | No (index) |
 | [`development/scope.md`](development/scope.md) | Mission, scope, non-goals, INV-01–08 | Accepted | Yes (scope) |
 | [`development/glossary.md`](development/glossary.md) | Canonical domain terminology | Accepted | Yes (terminology) |
