@@ -5,10 +5,12 @@
 
 static int alloc_count = 0;
 static int free_count = 0;
+static size_t alloc_bytes = 0;
 
 static void *counting_alloc(size_t size, void *data) {
     (void)data;
     alloc_count++;
+    alloc_bytes += size;
     return malloc(size);
 }
 
@@ -50,6 +52,62 @@ static void test_custom_allocator_called(void **state) {
     optix_free(p);
 
     /* Restore original allocator */
+    optix_set_default_allocator(&original);
+}
+
+static void test_result_values_are_right_sized(void **state) {
+    (void)state;
+    optix_allocator original = *optix_default_allocator();
+    static optix_allocator counting = {counting_alloc, counting_free, NULL};
+    optix_set_default_allocator(&counting);
+
+    struct optix *p = optix_new("prog", NULL);
+    assert_non_null(p);
+    optix_add_option(p, 0, "one", OPTIX_NARGS_1, OPTIX_TYPE_STRING, NULL,
+                     "one");
+    optix_add_option(p, 0, "two", OPTIX_NARGS_1, OPTIX_TYPE_STRING, NULL,
+                     "two");
+
+    alloc_count = 0;
+    alloc_bytes = 0;
+    const char *argv[] = {"prog", "--one", "a"};
+    struct optix_result *r = optix_parse(p, 3, argv);
+    assert_non_null(r);
+    assert_int_equal(OPTIX_OK, optix_result_error_code(r));
+    /* A fixed 16-slot optix_value array alone is 1024 bytes. */
+    assert_true(alloc_bytes < 512);
+
+    optix_result_free(r);
+    optix_free(p);
+    optix_set_default_allocator(&original);
+}
+
+static void test_long_option_name_is_not_duplicated(void **state) {
+    (void)state;
+    optix_allocator original = *optix_default_allocator();
+    static optix_allocator counting = {counting_alloc, counting_free, NULL};
+    optix_set_default_allocator(&counting);
+
+    struct optix *p = optix_new("prog", NULL);
+    assert_non_null(p);
+    optix_add_option(p, 0, "one", OPTIX_NARGS_1, OPTIX_TYPE_STRING, NULL,
+                     "one");
+    optix_add_option(p, 0, "two", OPTIX_NARGS_1, OPTIX_TYPE_STRING, NULL,
+                     "two");
+
+    alloc_count = 0;
+    alloc_bytes = 0;
+    const char *argv[] = {"prog", "--one", "a", "--two", "b"};
+    struct optix_result *r = optix_parse(p, 5, argv);
+    assert_non_null(r);
+    assert_int_equal(OPTIX_OK, optix_result_error_code(r));
+    assert_string_equal("a", optix_get_string(r, "one"));
+    assert_string_equal("b", optix_get_string(r, "two"));
+    /* result + values + one key/value pair per option; no name copy. */
+    assert_true(alloc_count <= 6);
+
+    optix_result_free(r);
+    optix_free(p);
     optix_set_default_allocator(&original);
 }
 
@@ -164,6 +222,8 @@ int main(void) {
         cmocka_unit_test(test_default_allocator),
         cmocka_unit_test(test_custom_allocator_called),
         cmocka_unit_test(test_existing_parser_keeps_allocator),
+        cmocka_unit_test(test_result_values_are_right_sized),
+        cmocka_unit_test(test_long_option_name_is_not_duplicated),
         cmocka_unit_test(test_result_outlives_parser),
         cmocka_unit_test(test_alloc_and_free_directly),
         cmocka_unit_test(test_alloc_zero),

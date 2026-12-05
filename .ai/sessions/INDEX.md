@@ -7,3 +7,4 @@
 | 2026-12-04 | [SESSION-20261204-03](SESSION-20261204-03.md) | First full build, full-width site, repair pass | Complete | `SESSION-20261204-03.md` |
 | 2026-12-05 | [SESSION-20261205-01](SESSION-20261205-01.md) | Usage guide, correctness-first abbreviation policy, cross-agent records | Partial | `SESSION-20261205-01.md` |
 | 2026-12-05 | [SESSION-20261205-02](SESSION-20261205-02.md) | Commit authorization, context-budget repair, remote publication | Partial | `SESSION-20261205-02.md` |
+| 2026-12-06 | [SESSION-20261206-01](SESSION-20261206-01.md) | Allocation review and TC-007 reduction on the successful parse path | Partial | `SESSION-20261206-01.md` |

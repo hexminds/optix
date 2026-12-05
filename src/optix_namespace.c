@@ -17,7 +17,21 @@ struct optix_result *optix_result_new(struct optix *parser) {
     result->allocator_storage = *a;
     result->allocator = &result->allocator_storage;
     result->error_code = OPTIX_OK;
-    result->value_capacity = 16;
+    /* Reserve only as many slots as the parser can produce, capped at the
+     * previous 16-slot ceiling so large parsers keep the old growth path. */
+    size_t capacity = parser->option_count;
+    if (capacity > 16) {
+        capacity = 16;
+    } else {
+        size_t remaining = 16 - capacity;
+        size_t positional = parser->positional_count;
+        capacity += positional < remaining ? positional : remaining;
+    }
+    if (capacity == 0) {
+        capacity = 1;
+    }
+
+    result->value_capacity = capacity;
     result->values = (optix_value *)optix_calloc(result->value_capacity,
                                                  sizeof(optix_value), a);
 

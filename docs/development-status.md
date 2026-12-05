@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.8
+version: 1.9
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-05
@@ -14,12 +14,12 @@ source_of_truth: true
 >
 > **Session startup (P0)**: run `python tools/check_context_budget.py --boot` first (exit code 1 above 20,000 tokens; report the number to the user before continuing) -> this file in full -> newest handoff in `.ai/sessions/` -> locate relevant sections via `README.md` and read only 1–3 segments. Never read `development-log.md` whole.
 
-## Current stage: published on master, mirror verification in progress
+## Current stage: published on master, local allocation work in progress
 
 - **Completed**: the AI collaboration model was introduced on 2026-12-04 — `AGENTS.md`, ten process documents, `.ai/` records, three local gates, and this snapshot. The project was then renamed to optix and the engineering baseline in `docs/development/` was written with real project facts. The library, its CTest suite, the VitePress site, the staged-install consumer chain and the complete bilingual usage guide have all been executed and verified. On 2026-12-05 the local AI memory was promoted into the governed record tree and a git repository was initialized on `master`.
 - **Completed**: TC-002 / ADR-0002 was committed as `40fc07e` after the baseline `452963f`. Every abbreviated long spelling warns, lists candidates, continues parsing and blocks execution; shell completion offers full names only. On 2026-12-05 the two allocator-snapshot tests were restored to their original tag-allocator semantics and BUG-002 was closed as not reproducible against the current tree.
 - **Completed**: TC-003 and TC-004 were committed as `f2eb6ef` and `cfa7f9a` after the user authorized a commit and a public remote. `https://github.com/hexminds/optix` was created and `master` pushed. The first commit attempt was rejected by the pre-commit hook; the size gate was repaired instead of bypassed and the oversized handoff was split without deleting text.
-- **Repository state**: `master` tracks `origin/master` at `https://github.com/hexminds/optix`; every local commit is pushed and the working tree is clean. The commit list is authoritative in `git log`; this snapshot deliberately does not freeze a count that the next documentation commit would invalidate.
+- **Repository state**: `master` tracks `origin/master` at `https://github.com/hexminds/optix`; every local commit is pushed. The working tree holds the uncommitted TC-007 batch and a pre-existing deletion of `.github/FUNDING.yml` that was not part of this task. The commit list is authoritative in `git log`; this snapshot deliberately does not freeze a count that the next documentation commit would invalidate.
 - **Library baseline**: CMake + CTest; Debug and Release configurations are the supported verification paths; C99+ and C++20 consumers must compile.
 
 | Date | Card | Content |
@@ -42,6 +42,7 @@ source_of_truth: true
 | 2026-12-05 | TC-005 / Meson mirror | Measured and repaired Meson metadata: valid compiler language IDs, `cmake` format for the vendored config, `werror` scoped to the library only, and missing `tests/`, `examples/`, `benchmarks/` build files. Default and optional configurations succeed; staged install verified; three test sources still fail under Clang and are recorded as BUG-005. Committed as `0681ad8`. |
 | 2026-12-05 | README copyright | Root `README.md` license line now matches `LICENSE`: `Copyright (c) 2026 HexMinds`. |
 | 2026-12-05 | TC-006 / BUG-005 | Added the missing standard headers and corrected two cmocka callback signatures; Meson test 26/26 under Clang with MSVC headers and CMake CTest 26/26 in Debug and Release. |
+| 2026-12-06 | TC-007 | Right-sized the result namespace and removed the long-option name copy on the success path. The measured parse scenario dropped from 11 allocations / 1,287 bytes to 8 / 764 bytes; response-file parsing from 19 / 1,517 to 16 / 994. Full Debug and Release CTest 26/26; no commit authorized. |
 | 2026-12-05 | Stage handoff | Marked the session complete, closed all three bug-ledger entries, corrected stale statements in the handoff and status snapshot, and queued mirror build verification as the next agent's first action. |
 | 2026-12-05 | Cross-agent records | Promoted `.workbuddy/memory/` conclusions into `.ai/sessions/SESSION-20261205-01.md`, `.ai/bug-log.md` and both engineering snapshots; rewrote pointers; deleted duplicated local logs. Initialized git on `master` with no commit. |
 
@@ -56,10 +57,11 @@ source_of_truth: true
 
 ## Next steps (suggested order)
 
-1. Execute xmake and Conan with their real toolchains; vcpkg and `conanfile.py` currently have only static validation. Do not change their metadata without a reproducible failure.
-2. Decide the prose-width cap (`--optix-content-max` in `theme/custom.css`) if the current fluid column is too wide on large displays; rebuild and verify both locales.
-3. Continue the comparison-driven backlog: subcommand callbacks on failed subparses, response-file diagnostics, configurable option ordering, and built-in help/version semantics. Each needs a design decision before code.
-4. For any product change, start with `AGENTS.md` §2, the context matrix in `process/ai-workflow.md` §3, and the engineering baseline in `development/README.md`.
+1. Commit TC-007 after explicit authorization; leave the pre-existing `.github/FUNDING.yml` deletion untouched unless the user decides its fate.
+2. Execute xmake and Conan with their real toolchains; vcpkg and `conanfile.py` currently have only static validation. Do not change their metadata without a reproducible failure.
+3. Decide the prose-width cap (`--optix-content-max` in `theme/custom.css`) if the current fluid column is too wide on large displays; rebuild and verify both locales.
+4. Continue the comparison-driven backlog: subcommand callbacks on failed subparses, response-file diagnostics, configurable option ordering, and built-in help/version semantics. Each needs a design decision before code. Deeper allocation work (arena, optional `realloc` callback, subcommand ownership transfer) also needs an ADR.
+5. For any product change, start with `AGENTS.md` §2, the context matrix in `process/ai-workflow.md` §3, and the engineering baseline in `development/README.md`.
 
 ## Open items
 
@@ -73,5 +75,6 @@ source_of_truth: true
 | Abbreviation contract | Completed 2026-12-05 under TC-002 / ADR-0002 and TC-003; BUG-003 and BUG-004 closed, verified in both builds and committed as `40fc07e` and `f2eb6ef`. | `.ai/task-cards/TC-002-abbreviation-warning.md`, `.ai/task-cards/TC-003-preserve-diagnostic-on-help-version.md`, `.ai/bug-log.md` |
 | AI memory promotion | Completed 2026-12-05: durable conclusions are in `.ai/` and `docs/`; the oversized handoff was split into `SESSION-20261205-02.md` with all text preserved | `.ai/sessions/INDEX.md` |
 | Allocator snapshots | BUG-002 closed on 2026-12-05 as not reproducible; both snapshot tests restored and passing in Debug and Release | `.ai/bug-log.md` |
-| Commit authorization | All local commits are pushed to `https://github.com/hexminds/optix` on `master`; clean working tree | `.ai/sessions/SESSION-20261205-02.md` |
+| Allocation footprint | TC-007 right-sized the value array and removed the successful long-option name copy; measured parse scenario 11 allocs / 1,287 bytes -> 8 / 764 bytes, response-file parse 19 / 1,517 -> 16 / 994. Deeper ownership and allocator changes still need an ADR | `.ai/task-cards/TC-007-reduce-parse-allocations.md` |
+| Commit authorization | All local commits are pushed to `https://github.com/hexminds/optix` on `master`; the TC-007 batch is uncommitted and the `.github/FUNDING.yml` deletion predates this task | `.ai/sessions/SESSION-20261206-01.md` |
 | Bug ledger | BUG-001 through BUG-005 closed; no open entry remains | `.ai/bug-log.md` |

@@ -1,10 +1,10 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.3
+version: 1.4
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-05
+last_reviewed: 2026-12-06
 source_of_truth: true
 ---
 
@@ -285,3 +285,12 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: governance gates green before the previous commit; `git status --short --branch` clean and tracking `origin/master`.
 - **Open issues**: xmake/Conan execution, the prose-width decision and the comparison-driven backlog remain queued.
 - **Commit hash**: this documentation batch only.
+
+---
+
+## 2026-12-06T00:09:56+08:00 — TC-007 allocation reduction
+
+- **Changes**: `src/optix_namespace.c` now sizes the result value array from the parser's option and positional counts, saturating at the previous 16-slot ceiling and clamping to at least one. `src/optix_parser.c` uses a length-aware matcher for exact and prefix long-option names, formats diagnostics with `%.*s`, and no longer duplicates the name on the successful path. `tests/test_memory.c` adds two red-first allocation regressions and tracks allocated bytes.
+- **Commands and results**: red `ctest --test-dir build/debug -R '^test_memory$' --output-on-failure` failed 2 of 10 cases (`alloc_bytes < 512 is not true`, `alloc_count <= 6 is not true`); green after implementation passed 10/10. Clean Debug and Release builds with `OPTIX_WERROR=ON` passed CTest 26/26 each. A counting-allocator probe measured the three-long-option-plus-positional parse at 11 allocs / 1,287 bytes before and 8 / 764 bytes after; response-file parsing went from 19 / 1,517 to 16 / 994. Governance gates and all three self-tests were green.
+- **Open issues**: the TC-007 batch is uncommitted; the pre-existing `.github/FUNDING.yml` deletion is untouched. Arena, optional `realloc` callback and subcommand ownership transfer still need an ADR.
+- **Commit hash**: none; commit requires explicit authorization.

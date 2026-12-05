@@ -1,6 +1,7 @@
 #include "optix_internal.h"
 
 #include <ctype.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,6 +12,19 @@ static const char *opt_dest_name(const struct optix_option *opt) {
     if (opt->long_name)
         return opt->long_name;
     return "";
+}
+
+static bool option_name_matches(const char *candidate, const char *name,
+                                size_t name_len, bool exact) {
+    if (!candidate)
+        return false;
+    size_t candidate_len = strlen(candidate);
+    if (exact) {
+        return candidate_len == name_len &&
+               strncmp(candidate, name, name_len) == 0;
+    }
+    return candidate_len > name_len &&
+           strncmp(candidate, name, name_len) == 0;
 }
 
 static int parse_long_option(struct optix *parser, struct optix_result *result,
@@ -210,13 +224,6 @@ static int parse_long_option(struct optix *parser, struct optix_result *result,
     const char *eq = strchr(option_str, '=');
     size_t name_len = eq ? (size_t)(eq - option_str) : strlen(option_str);
 
-    char *name = optix_strndup(option_str, name_len, parser->allocator);
-    if (!name) {
-        optix_set_error(result, OPTIX_ERROR_OUT_OF_MEMORY, NULL,
-                        parser->allocator);
-        return -1;
-    }
-
     struct optix_option *opt = NULL;
     struct optix_option *matches[64];
     size_t match_count = 0;
@@ -226,12 +233,14 @@ static int parse_long_option(struct optix *parser, struct optix_result *result,
         if (!candidate->long_name)
             continue;
 
-        if (optix_streq(candidate->long_name, name)) {
+        if (option_name_matches(candidate->long_name, option_str, name_len,
+                                true)) {
             opt = &parser->options[i];
             match_count = 0;
             break;
         }
-        if (optix_starts_with(candidate->long_name, name)) {
+        if (option_name_matches(candidate->long_name, option_str, name_len,
+                                false)) {
             if (match_count < 64) {
                 matches[match_count] = &parser->options[i];
             }
@@ -246,16 +255,19 @@ static int parse_long_option(struct optix *parser, struct optix_result *result,
         const char *prog =
             (parser->prog && *parser->prog) ? parser->prog : "optix";
         optix_error_code code;
+        int printed_len =
+            name_len > (size_t)INT_MAX ? INT_MAX : (int)name_len;
 
         if (match_count == 1) {
             snprintf(msg, sizeof(msg),
-                     "option '--%s' is abbreviated; use '--%s'", name,
-                     matches[0]->long_name);
+                     "option '--%.*s' is abbreviated; use '--%s'", printed_len,
+                     option_str, matches[0]->long_name);
             code = OPTIX_ERROR_ABBREVIATED_OPTION;
         } else {
             int written =
                 snprintf(msg, sizeof(msg),
-                         "option '--%s' is ambiguous; possibilities: ", name);
+                         "option '--%.*s' is ambiguous; possibilities: ",
+                         printed_len, option_str);
             if (written > 0 && (size_t)written < sizeof(msg)) {
                 pos = (size_t)written;
             }
@@ -292,15 +304,12 @@ static int parse_long_option(struct optix *parser, struct optix_result *result,
             }
         }
 
-        optix_free_internal(name, parser->allocator);
         (*index)++;
         if (takes_value && !eq && *index < argc) {
             (*index)++;
         }
         return 0;
     }
-
-    optix_free_internal(name, parser->allocator);
 
     if (!opt) {
         char msg[256];
