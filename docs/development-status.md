@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.6
+version: 1.7
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-05
@@ -19,7 +19,7 @@ source_of_truth: true
 - **Completed**: the AI collaboration model was introduced on 2026-12-04 — `AGENTS.md`, ten process documents, `.ai/` records, three local gates, and this snapshot. The project was then renamed to optix and the engineering baseline in `docs/development/` was written with real project facts. The library, its CTest suite, the VitePress site, the staged-install consumer chain and the complete bilingual usage guide have all been executed and verified. On 2026-12-05 the local AI memory was promoted into the governed record tree and a git repository was initialized on `master`.
 - **Completed**: TC-002 / ADR-0002 was committed as `40fc07e` after the baseline `452963f`. Every abbreviated long spelling warns, lists candidates, continues parsing and blocks execution; shell completion offers full names only. On 2026-12-05 the two allocator-snapshot tests were restored to their original tag-allocator semantics and BUG-002 was closed as not reproducible against the current tree.
 - **Completed**: TC-003 and TC-004 were committed as `f2eb6ef` and `cfa7f9a` after the user authorized a commit and a public remote. `https://github.com/hexminds/optix` was created and `master` pushed. The first commit attempt was rejected by the pre-commit hook; the size gate was repaired instead of bypassed and the oversized handoff was split without deleting text.
-- **Repository state**: eight commits on `master`, tracking `origin/master`; the first seven are `452963f`, `40fc07e`, `cc382eb`, `4a16df8`, `cfa7f9a`, `f2eb6ef`, `0681ad8`, followed by the TC-006 / BUG-005 fix. This batch is being committed and pushed.
+- **Repository state**: nine commits on `master`, tracking `origin/master`; clean working tree at `341194b` — `452963f`, `40fc07e`, `cc382eb`, `4a16df8`, `cfa7f9a`, `f2eb6ef`, `0681ad8`, `425d670`, `341194b`.
 - **Library baseline**: CMake + CTest; Debug and Release configurations are the supported verification paths; C99+ and C++20 consumers must compile.
 
 | Date | Card | Content |
@@ -73,5 +73,5 @@ source_of_truth: true
 | Abbreviation contract | Completed 2026-12-05 under TC-002 / ADR-0002 and TC-003; BUG-003 and BUG-004 closed, verified in both builds and committed as `40fc07e` and `f2eb6ef`. | `.ai/task-cards/TC-002-abbreviation-warning.md`, `.ai/task-cards/TC-003-preserve-diagnostic-on-help-version.md`, `.ai/bug-log.md` |
 | AI memory promotion | Completed 2026-12-05: durable conclusions are in `.ai/` and `docs/`; the oversized handoff was split into `SESSION-20261205-02.md` with all text preserved | `.ai/sessions/INDEX.md` |
 | Allocator snapshots | BUG-002 closed on 2026-12-05 as not reproducible; both snapshot tests restored and passing in Debug and Release | `.ai/bug-log.md` |
-| Commit authorization | The TC-006 / BUG-005 batch is being committed and pushed; seven earlier commits are already on `https://github.com/hexminds/optix` | `.ai/sessions/SESSION-20261205-02.md` |
+| Commit authorization | All nine commits are pushed to `https://github.com/hexminds/optix` on `master`; clean working tree at `341194b` | `.ai/sessions/SESSION-20261205-02.md` |
 | Bug ledger | BUG-001 through BUG-005 closed; no open entry remains | `.ai/bug-log.md` |

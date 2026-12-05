@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.1
+version: 1.2
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-05
@@ -266,4 +266,13 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Scope**: three test sources plus governed records. No assertion, test name, compiler flag, library source or public contract changed.
 - **Commands and results**: the existing Meson compile failures were the red evidence. Green: incremental `meson compile -C build/meson-options5` reached zero failures; `meson test --no-rebuild` passed 26/26 under Clang 23.1.4 with MSVC headers; clean Debug and Release CMake builds with `OPTIX_WERROR=ON` passed CTest 26/26 in each.
 - **Open issues**: xmake and Conan execution, the prose-width decision and the comparison-driven backlog remain queued.
-- **Commit hash**: this batch.
+- **Commit hash**: `341194b`, pushed to `master`.
+
+---
+
+## 2026-12-05T23:53:55+08:00 — Final pushed-state sync
+
+- **Changes**: snapshot 1.7 and chronicle 1.2 record `341194b` and the clean, pushed nine-commit state. No code changed.
+- **Commands and results**: `git status --short --branch` reported `## master...origin/master` with no changes; governance gates were green before the TC-006 commit.
+- **Open issues**: xmake/Conan execution, the prose-width decision and the comparison-driven backlog remain queued.
+- **Commit hash**: this documentation batch only.
