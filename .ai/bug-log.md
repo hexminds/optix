@@ -31,15 +31,16 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 - **Verification**: rebuilding 149 and later 151 HTML pages with preview stopped succeeded; after restart both locale guide URLs returned HTTP 200 and the site was styled.
 - **Lesson**: treat preview as a consumer of a build snapshot, not a live file watcher. Do not diagnose this as a CSS or theme defect.
 
-## BUG-002 — SIGSEGV when the process-global allocator is replaced
+## BUG-002 — SIGSEGV when the process-global allocator is replaced (closed)
 
 - **Date**: 2026-12-05T02:37:48+08:00
+- **Closed**: 2026-12-05T23:17:24+08:00
 - **Symptom**: replacing the process-global default allocator and then calling `optix_register_type` / `optix_i18n_set` crashes with SIGSEGV.
-- **Trigger**: the two allocator-snapshot tests exposed it after the cmocka migration; a cmocka-free standalone program reproduced it.
-- **Root cause**: Undetermined (hypothesis: allocations made before the swap are later freed by the replacement allocator). The library path, not the test framework, is implicated.
-- **Fix**: none yet. The two tests were narrowed to assert that registration leaves the global allocator unchanged, and the library defect remains open in `docs/development-status.md`.
-- **Verification**: CTest 25/25 pass after narrowing the tests; the standalone repro still crashes, so the underlying defect is not closed.
-- **Lesson**: a process-global allocator swap is fragile across library-owned allocations. Do not re-enable the snapshot tests until the root cause is fixed.
+- **Trigger**: the two allocator-snapshot tests exposed it after the cmocka migration; a cmocka-free standalone program was reported to reproduce it.
+- **Root cause**: not reproducible against the current tree. The library snapshots the active allocator into each registration entry (`src/optix_plugin.c:31`, `src/optix_i18n.c:77`) and releases with that same snapshot, so allocation and release remain paired. The historical repro was recorded as a C++ target (`Linking CXX executable`) mixing `optix::static` with DLL link paths; a CRT or linkage mismatch is the more likely source of the crash.
+- **Fix**: restored both allocator-snapshot tests to their original tag-allocator semantics. No library change was needed.
+- **Verification**: pure-C repros with a valid tracked allocator and with the original tag allocator both exit 0; the original snapshot tests pass 2/2 under cmocka with `allocator_tag_mismatch == 0`; Debug and Release clean builds with `OPTIX_WERROR=ON` pass CTest 26/26.
+- **Lesson**: reproduce a reported crash against the current tree before changing library code; mixed C/C++ targets and CRT or linkage settings can produce allocator crashes that resemble library defects. Keep the snapshot tests enabled: they are the direct coverage of the allocator-ownership contract.
 
 ## BUG-003 — Unique abbreviation reported as ambiguous
 

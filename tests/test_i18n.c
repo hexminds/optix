@@ -1,15 +1,47 @@
 #include <cmocka.h>
 #include <optix/optix.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
-/* Verify translation registration leaves the global allocator untouched. */
+static int allocator_tag_mismatch = 0;
+
+static void *tag_alloc(size_t size, void *data) {
+    unsigned char *block = (unsigned char *)malloc(size + 1);
+    if (!block)
+        return NULL;
+    block[0] = *(unsigned char *)data;
+    return block + 1;
+}
+
+static void tag_free(void *ptr, void *data) {
+    if (!ptr)
+        return;
+    unsigned char *block = (unsigned char *)ptr - 1;
+    if (block[0] != *(unsigned char *)data)
+        allocator_tag_mismatch = 1;
+    free(block);
+}
+
+/* A translation keeps the allocator captured at registration time: switching
+   the process default before an update must not free with the wrong allocator. */
 static void test_i18n_allocator_snapshot(void **state) {
     (void)state;
-    const optix_allocator *before = optix_default_allocator();
+    optix_allocator original = *optix_default_allocator();
+    static unsigned char tag_a = 'A';
+    static unsigned char tag_b = 'B';
+    optix_allocator a = {tag_alloc, tag_free, &tag_a};
+    optix_allocator b = {tag_alloc, tag_free, &tag_b};
+
+    allocator_tag_mismatch = 0;
+    optix_set_default_allocator(&a);
     assert_int_equal(0, optix_i18n_set("snapshot", "snapshot_key", "one"));
-    assert_ptr_equal(before, optix_default_allocator());
+
+    optix_set_default_allocator(&b);
     assert_int_equal(0, optix_i18n_set("snapshot", "snapshot_key", "two"));
+    assert_int_equal(0, allocator_tag_mismatch);
+
+    optix_set_default_allocator(&original);
 }
 
 static void test_set_locale(void **state) {

@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 0.4
+version: 0.5
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-05
@@ -198,3 +198,13 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: red stage failed on missing symbols. Green stage 6/6 pass. Clean Debug and Release builds with `OPTIX_WERROR=ON`, CTest 26/26 in both. The only build warning is the pre-existing vendored cmocka `strerror` deprecation. `check_docs`, `doc_version`, `context_budget --boot` and all three self-tests are green; VitePress rebuilt with the new guide section.
 - **Open issues**: the TC-002 change is intentionally uncommitted; the global-allocator crash and the mirror build systems remain unchanged.
 - **Commit hash**: none for this batch (baseline `452963f` precedes it).
+
+---
+
+## 2026-12-05T23:17:24+08:00 — Allocator snapshots restored, BUG-002 closed
+
+- **Changes**: restored `tests/test_i18n.c` and `tests/test_plugin.c` to their original allocator-ownership assertions. Each test registers with a tagged allocator, switches the process default, updates or re-registers, and asserts that no cross-allocator release occurred. Closed BUG-002 in `.ai/bug-log.md` as not reproducible against the current tree and synchronized `docs/development-status.md`, including the already-committed TC-002 state.
+- **Scope**: two test files and the governed record tree; no library or public API change.
+- **Commands and results**: two standalone C repros exited 0; the original snapshot tests passed 2/2 under cmocka with `allocator_tag_mismatch == 0`. Clean Debug and Release builds with `OPTIX_WERROR=ON` passed CTest 26/26 in both. The only warning remains the pre-existing vendored cmocka `strerror` deprecation.
+- **Open issues**: the mirror build definitions (Meson, xmake, Conan, vcpkg) are still unexecuted; prose width remains a user decision.
+- **Commit hash**: none for this batch; TC-002 was committed separately as `40fc07e`.
