@@ -1,5 +1,6 @@
 set(C_EXAMPLES
   basic
+  completion
   flags
   options
   subcommands

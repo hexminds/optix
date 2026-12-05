@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 0.7
+version: 0.9
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-05
@@ -14,12 +14,12 @@ source_of_truth: true
 >
 > **Session startup (P0)**: run `python tools/check_context_budget.py --boot` first (exit code 1 above 20,000 tokens; report the number to the user before continuing) -> this file in full -> newest handoff in `.ai/sessions/` -> locate relevant sections via `README.md` and read only 1–3 segments. Never read `development-log.md` whole.
 
-## Current stage: documented and verified
+## Current stage: verified baseline with the abbreviation contract awaiting commit
 
 - **Completed**: the AI collaboration model was introduced on 2026-12-04 — `AGENTS.md`, ten process documents, `.ai/` records, three local gates, and this snapshot. The project was then renamed to optix and the engineering baseline in `docs/development/` was written with real project facts. The library, its CTest suite, the VitePress site, the staged-install consumer chain and the complete bilingual usage guide have all been executed and verified. On 2026-12-05 the local AI memory was promoted into the governed record tree and a git repository was initialized on `master`.
-- **In progress**: none.
+- **Awaiting commit**: TC-002 / ADR-0002 is implemented and verified in the working tree but deliberately excluded from the baseline commit. Every abbreviated long spelling now warns, lists candidates, continues parsing and blocks execution.
 - **Library baseline**: CMake + CTest; Debug and Release configurations are the supported verification paths; C99+ and C++20 consumers must compile.
-- **Repository state**: initialized on `master`, no commit and no remote. Commit authorization must be requested explicitly.
+- **Repository state**: baseline commit `452963f` on `master`, no remote. The TC-002 change is uncommitted in the working tree; a further commit requires explicit authorization.
 
 | Date | Card | Content |
 | --- | --- | --- |
@@ -33,6 +33,7 @@ source_of_truth: true
 | 2026-12-04 | Coverage gaps closed | Added `tests/test_complete.c`, `tests/test_unicode.c`, and `tests/test_cpp.cpp` for FR-023/024/025; CTest 25/25 pass. The C++ target needed an explicit `cxx_std_20`; `optix_unicode.h` comments were corrected to describe codepoint counting rather than display width. |
 | 2026-12-05 | cmocka test framework | Replaced the home-grown `test_framework.h` with vendored cmocka 2.0.2 (Apache-2.0) under `tests/vendor/cmocka/`; all 25 default tests migrated to `assert_*`, `cmocka_unit_test`, and `cmocka_run_group_tests`, so assertion failures now yield a real non-zero exit instead of the old framework's false `[PASS]`. Two allocator-snapshot tests were narrowed after cmocka exposed a latent crash when the process-global default allocator is changed around `optix_register_type` / `optix_i18n_set`. CTest 25/25 pass in Release and `OPTIX_WERROR=ON` is clean. |
 | 2026-12-05 | Complete usage guide | Added `docs/guide/usage-guide.md` and its zh-CN mirror: 30 sections, 28 complete snippets compiled and run with MSVC, both locales linked from navigation and README. Gates and the 151-page VitePress build are green. Documented drift is recorded as "Current limitations", not silently repeated. |
+| 2026-12-05 | TC-002 / ADR-0002 | Implemented the correctness-first abbreviation policy: every non-exact prefix warns, lists candidates, is never applied, and blocks execution while parsing continues. Added `optix_complete_matches()`, the `completion` demo and six dedicated tests. Debug and Release CTest 26/26; BUG-003 closed. |
 | 2026-12-05 | Cross-agent records | Promoted `.workbuddy/memory/` conclusions into `.ai/sessions/SESSION-20261205-01.md`, `.ai/bug-log.md` and both engineering snapshots; rewrote pointers; deleted duplicated local logs. Initialized git on `master` with no commit. |
 
 ## Key facts (basis for planning)
@@ -47,17 +48,18 @@ source_of_truth: true
 ## Next steps (suggested order)
 
 1. Investigate the latent crash when the process-global default allocator is replaced across `optix_register_type` / `optix_i18n_set` (BUG-002); the two affected tests now assert allocator stability instead, but the underlying library path is unverified with a custom global allocator.
-2. Verify the mirror build definitions (Meson, xmake, Conan, vcpkg) and `OPTIX_BUILD_BENCHMARKS=ON`; `meson.build` now uses `install_subdir()`.
-3. For any product change, start with `AGENTS.md` §2, the context matrix in `process/ai-workflow.md` §3, and the engineering baseline in `development/README.md`.
+3. Verify the mirror build definitions (Meson, xmake, Conan, vcpkg) and `OPTIX_BUILD_BENCHMARKS=ON`; `meson.build` now uses `install_subdir()`.
+4. For any product change, start with `AGENTS.md` §2, the context matrix in `process/ai-workflow.md` §3, and the engineering baseline in `development/README.md`.
 
 ## Open items
 
 | Item | Current state | Destination |
 | --- | --- | --- |
 | Baseline docs | Completed on 2026-12-04 as `docs/development/` semantic pages; no numeric prefixes remain outside ADRs | `docs/README.md` §1 |
-| CTest baseline | Completed 2026-12-04: 25/25 pass in Release with MSVC 14.52, `/W4` zero warnings | `development-log.md` |
+| CTest baseline | Completed 2026-12-05: 26/26 pass in Debug and Release with MSVC 14.52, `OPTIX_WERROR=ON` clean | `development-log.md` |
 | VitePress build | Completed 2026-12-05: 151 pages, sitemap, zero dead links; both locales checked in built output | `development-log.md` |
 | Mirror build systems | Not executed: Meson, xmake, Conan, vcpkg, and the benchmarks target | Verify, then record measured results here |
 | Prose width | Fully fluid; at 2560 CSS px the reading column is ~1874px. `--optix-content-max` in `theme/custom.css` can cap it without affecting the rest of the full-width layout. | Decision needed from the user |
+| Abbreviation contract | Completed 2026-12-05 under TC-002 / ADR-0002; BUG-003 closed and verified in both builds; change awaiting its own commit | `.ai/task-cards/TC-002-abbreviation-warning.md` |
 | AI memory promotion | Completed 2026-12-05: durable conclusions are in `.ai/` and `docs/`; local dated logs deleted | `.ai/sessions/SESSION-20261205-01.md` |
-| Commit authorization | Git repository initialized on `master`; no commit and no remote | `.ai/sessions/SESSION-20261205-01.md` |
+| Commit authorization | Baseline `452963f` committed on `master`; TC-002 intentionally left uncommitted; no remote | `.ai/sessions/SESSION-20261205-01.md` |

@@ -262,3 +262,37 @@ void optix_complete_powershell(struct optix *parser, int argc,
                                const char **argv) {
     complete_powershell(parser, argc, argv);
 }
+
+static char complete_match_storage[64][256];
+
+size_t optix_complete_matches(const struct optix *parser, const char *prefix,
+                              const char **out, size_t capacity) {
+    if (!parser || !out || capacity == 0) {
+        return 0;
+    }
+
+    const char *wanted = prefix ? prefix : "";
+    if (wanted[0] == '-' && wanted[1] == '-') {
+        wanted += 2;
+    }
+
+    size_t count = 0;
+    for (size_t i = 0; i < parser->option_count; i++) {
+        const struct optix_option *opt = &parser->options[i];
+        if (!opt->long_name) {
+            continue;
+        }
+        if (*wanted && !optix_starts_with(opt->long_name, wanted)) {
+            continue;
+        }
+        if (count >= capacity || count >= 64) {
+            break;
+        }
+        snprintf(complete_match_storage[count],
+                 sizeof(complete_match_storage[count]), "--%s", opt->long_name);
+        out[count] = complete_match_storage[count];
+        count++;
+    }
+
+    return count;
+}

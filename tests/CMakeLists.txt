@@ -12,6 +12,7 @@ set(TEST_SOURCES
   test_commands.c
   test_errors.c
   test_suggestions.c
+  test_abbreviation.c
   test_format.c
   test_memory.c
   test_color.c

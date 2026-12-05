@@ -41,6 +41,20 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 - **Verification**: CTest 25/25 pass after narrowing the tests; the standalone repro still crashes, so the underlying defect is not closed.
 - **Lesson**: a process-global allocator swap is fragile across library-owned allocations. Do not re-enable the snapshot tests until the root cause is fixed.
 
+## BUG-003 — Unique abbreviation reported as ambiguous
+
+- **Date**: 2026-12-05T22:29:00+08:00
+- **Symptom**: `options.exe --nam foo` and `--n foo` print `Error: option is ambiguous` although `name` is the only matching long option; no candidates are listed.
+- **Trigger**: `parse_long_option()` sets `ambiguous` on the first non-exact prefix match and never clears it unless an exact name appears.
+- **Root cause**: the match count is never computed; the flag conflates "one prefix hit" with "several prefix hits". The same code exists in the upstream `muhammad/argparse-c`, so this is inherited rather than introduced by the rename.
+- **Fix**: planned in ADR-0002 / TC-002 — warn on every non-exact prefix, list the full candidates, block execution while continuing to parse. Not implemented yet.
+- **Verification**: reproduced with `build/debug/examples/options.exe`; `tests/test_abbreviation.c` was written first and failed at the red stage because the new symbols did not exist.
+- **Lesson**: count matches before deciding on ambiguity; the first prefix hit is not evidence of a conflict.
+
+### Resolution (2026-12-05T23:03:36+08:00)
+
+- Fixed under TC-002 / ADR-0002: `parse_long_option()` collects every prefix match, accepts only exact names, and emits a candidate-listing warning for any abbreviation. The result is non-`OPTIX_OK` so callers do not execute, while parsing continues. Verified by six dedicated tests and CTest 26/26 in Debug and Release. BUG-003 is closed.
+
 ## Known limitations (not bugs)
 
 Behavior that is intentional by design and should not be re-investigated as a defect is registered here:

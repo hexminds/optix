@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 0.2
+version: 0.4
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-05
@@ -168,11 +168,33 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 
 ---
 
+## 2026-12-05T22:29:00+08:00 — Correctness-first abbreviation policy
+
+- **Changes**: compared glibc 2.44 `getopt_long`, cofyc/argparse and the upstream `muhammad/argparse-c` for abbreviation and ambiguity handling. Confirmed that `parse_long_option()` marks even a unique prefix as ambiguous and prints no candidates. Recorded the chosen policy in Accepted ADR-0002 and opened Confirmed L2 card TC-002 with a full design before code. Wrote `tests/test_abbreviation.c` first; the red-stage build failed on the missing public symbols as expected. Implementation began with `OPTIX_ERROR_ABBREVIATED_OPTION` and its diagnostic string.
+- **Scope**: public CLI contract and diagnostics; the parser, completion helper, demo, both guide locales and the record tree are on the TC-002 whitelist. The batch was interrupted before those files were changed.
+- **Added tests**: `tests/test_abbreviation.c` covering unique prefix, candidate list, exact name, continued parsing and no value applied; `tests/test_complete.c` is to be extended for full-name-only completion.
+- **Commands and results**: `cmake --build build/ninja --target test_abbreviation` failed at compile time on the new symbols, which is the observed red evidence. No green-stage or full CTest result exists yet.
+- **Open issues**: finish TC-002, then run Debug and Release CTest, both guides, gates and the site build. See BUG-003 for the inherited defect.
+- **Commit hash**: none at that time.
+
+---
+
 ## 2026-12-05T22:51:01+08:00 — Cross-agent records promoted, local memory cleaned, repository initialized
 
-- **Changes**: promoted the durable parts of `.workbuddy/memory/` into `.ai/sessions/SESSION-20261205-01.md`, `.ai/bug-log.md` (BUG-001 and BUG-002), this chronicle and `docs/development-status.md`. Rewrote the `.ai/README.md` and `.local/environment.md` pointers so other assistants find canonical records without reading a vendor-local tree. Deleted the two duplicated dated memory logs and left one short pointer file in `.workbuddy/memory/`. Initialized a git repository on `master` at the user's request; no commit was made.
+- **Changes**: promoted the durable parts of `.workbuddy/memory/` into `.ai/sessions/SESSION-20261205-01.md`, `.ai/bug-log.md` (BUG-001 to BUG-003), this chronicle and `docs/development-status.md`. Rewrote the `.ai/README.md` and `.local/environment.md` pointers so other assistants find canonical records without reading a vendor-local tree. Deleted the two duplicated dated memory logs and left one short pointer file in `.workbuddy/memory/`. Initialized a git repository on `master` at the user's request; no commit was made.
 - **Scope**: collaboration records, pointers and repository metadata only. No library, test or user-documentation content changed in this batch.
 - **Added tests**: none; verification is the document and ID-reference gate set.
 - **Commands and results**: gates re-run after the migration; see the session handoff for the exact commands and counts.
 - **Open issues**: the user has not authorized an initial commit.
-- **Commit hash**: none (repository initialized on `master`, no commit authorization).
+- **Commit hash**: none at that time.
+
+---
+
+## 2026-12-05T23:03:36+08:00 — TC-002 abbreviation warning implemented and verified
+
+- **Changes**: rewrote `parse_long_option()` to count all prefix matches before deciding, accept only exact names, warn on every abbreviated spelling, block execution with a stable diagnostic, and keep parsing. A skipped option consumes the value it would have used so the orphan token cannot become an unexpected positional. Added `optix_complete_matches()` for full long names only, the `completion` example, and a subsection in both guide locales. Updated FR-011/FR-023 traceability and closed BUG-003.
+- **Scope**: public CLI contract, diagnostic codes, completion helper, one new example, both user guides and the governed record tree; all on the TC-002 whitelist.
+- **Added tests**: `tests/test_abbreviation.c`, six cases — unique prefix, ambiguous prefix with all candidates, exact name, continued parsing, `=`-attached value and full-name completion.
+- **Commands and results**: red stage failed on missing symbols. Green stage 6/6 pass. Clean Debug and Release builds with `OPTIX_WERROR=ON`, CTest 26/26 in both. The only build warning is the pre-existing vendored cmocka `strerror` deprecation. `check_docs`, `doc_version`, `context_budget --boot` and all three self-tests are green; VitePress rebuilt with the new guide section.
+- **Open issues**: the TC-002 change is intentionally uncommitted; the global-allocator crash and the mirror build systems remain unchanged.
+- **Commit hash**: none for this batch (baseline `452963f` precedes it).

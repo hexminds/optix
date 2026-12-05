@@ -1,10 +1,10 @@
 ---
 title: Architecture Decision Record Index
 doc_id: ADR-INDEX
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-05
 source_of_truth: false
 ---
 
@@ -15,6 +15,7 @@ Only ADRs with `status: Accepted` are binding. A `Proposed` ADR records a decisi
 | ADR | Title | Status | Date |
 | --- | --- | --- | --- |
 | [ADR-0001](0001-ai-collaboration-model.md) | Adopt an AI collaboration governance skeleton | Accepted | 2026-12-04 |
+| [ADR-0002](0002-abbreviation-warning-policy.md) | Reject abbreviated long options with a non-blocking warning | Accepted | 2026-12-05 |
 
 ## Rules
 

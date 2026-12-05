@@ -893,6 +893,34 @@ source complete.bash
 
 Pass `"bash"`, `"zsh"`, `"fish"`, or `"powershell"` as the argument for the desired shell script.
 
+### Full-name-only completion
+
+Parsing never applies an abbreviated long option. A spelling that is not an exact registered name prints a warning to stderr, sets a diagnostic code, and continues parsing so later options are still examined. A unique prefix sets `OPTIX_ERROR_ABBREVIATED_OPTION`; multiple matches set `OPTIX_ERROR_AMBIGUOUS_OPTION` and list every candidate. Check `optix_result_error_code()` and do not execute the command when it is not `OPTIX_OK`.
+
+```c
+const char *matches[16];
+size_t n = optix_complete_matches(p, "--nam", matches, 16);
+/* n == 1, matches[0] == "--name" */
+```
+
+Returned pointers stay valid until the next call to `optix_complete_matches()`; copy them if they must be retained. The `completion` example combines this helper with the warning policy:
+
+```bash
+./completion --completion --nam
+# --name
+./completion --completion
+# --name
+# --port
+# --verbose
+# --version
+./completion --nam foo
+# complete-demo: warning: option '--nam' is abbreviated; use '--name'
+# error: option '--nam' is abbreviated; use '--name'
+./completion --name foo --port 80
+# name=foo
+# port=80
+```
+
 ## 17. Unicode
 
 All optix strings are UTF-8 byte strings and are stored unchanged. `optix_utf8_strlen()` counts Unicode code points, not terminal columns; it does not implement East Asian display width.

@@ -1,10 +1,10 @@
 ---
 title: Traceability
 doc_id: TRACEABILITY
-version: 0.3
+version: 0.4
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-05
 source_of_truth: true
 ---
 
@@ -26,7 +26,7 @@ Maps every requirement in [`requirements.md`](requirements.md) to implementation
 | FR-008 | `src/optix_command.c` | `tests/test_commands.c` | Covered |
 | FR-009 | `src/optix_namespace.c` | `tests/test_basic.c`, `tests/test_types.c` | Covered |
 | FR-010 | `src/optix_format.c` | `tests/test_format.c` | Covered |
-| FR-011 | `src/optix_error.c`, `src/optix_internal.c` | `tests/test_errors.c`, `tests/test_suggestions.c` | Covered |
+| FR-011 | `src/optix_error.c`, `src/optix_internal.c`, `src/optix_parser.c` | `tests/test_errors.c`, `tests/test_suggestions.c`, `tests/test_abbreviation.c` | Covered |
 | FR-012 | `src/optix_memory.c` | `tests/test_memory.c` | Covered |
 | FR-013 | `src/optix_color.c` | `tests/test_color.c` | Covered |
 | FR-014 | `src/optix_thread.c` | `tests/test_thread.c` | Covered |
@@ -38,7 +38,7 @@ Maps every requirement in [`requirements.md`](requirements.md) to implementation
 | FR-020 | `src/optix_plugin.c` | `tests/test_plugin.c` | Covered |
 | FR-021 | `src/optix_validator.c`, `src/optix_validator_extra.c` | `tests/test_validators_extra.c` | Covered |
 | FR-022 | `src/optix_config.c` | `tests/test_config.c` | Covered |
-| FR-023 | `src/optix_complete.c` | `tests/test_complete.c`, `docs/guide/shell-completion.md` | Covered |
+| FR-023 | `src/optix_complete.c` | `tests/test_complete.c`, `tests/test_abbreviation.c`, `examples/completion.c`, `docs/guide/shell-completion.md` | Covered |
 | FR-024 | `src/optix_unicode.c` | `tests/test_unicode.c`, `docs/guide/unicode.md` | Covered |
 | FR-025 | `src/optix_cpp.cpp`, `include/optix/optix.hpp` | `tests/test_cpp.cpp`, `examples/cpp_basic.cpp` | Covered |
 | FR-026 | `src/optix_version.c`, `include/optix/optix_version.h` | `tests/test_main.c` | Covered |
@@ -53,7 +53,7 @@ Maps every requirement in [`requirements.md`](requirements.md) to implementation
 
 ## Test registration
 
-`tests/CMakeLists.txt` registers 24 C test executables from `tests/test_*.c` (including `test_main.c`) plus the C++20 `test_cpp` target, for 25 CTest entries. All tests use the vendored [cmocka](https://cmocka.org/) 2.0.2 framework (`tests/vendor/cmocka/`, Apache-2.0); `assert_*` failures use `longjmp` and produce a real non-zero exit code. `test_quick.c` and `CMakeLists_test_quick.cmake` provide a fast subset outside the default set and do not use cmocka.
+`tests/CMakeLists.txt` registers 25 C test executables from `tests/test_*.c` (including `test_main.c`) plus the C++20 `test_cpp` target, for 26 CTest entries. All tests use the vendored [cmocka](https://cmocka.org/) 2.0.2 framework (`tests/vendor/cmocka/`, Apache-2.0); `assert_*` failures use `longjmp` and produce a real non-zero exit code. `test_quick.c` and `CMakeLists_test_quick.cmake` provide a fast subset outside the default set and do not use cmocka.
 
 ## Adding a requirement
 

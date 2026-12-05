@@ -181,6 +181,11 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
         }
     }
 
+    /* A diagnostic from any token blocks execution. Keep the first one. */
+    if (result->error_code != OPTIX_OK) {
+        return result;
+    }
+
     if (apply_defaults(parser, result) != 0) {
         return result;
     }
@@ -213,24 +218,86 @@ static int parse_long_option(struct optix *parser, struct optix_result *result,
     }
 
     struct optix_option *opt = NULL;
-    int ambiguous = 0;
+    struct optix_option *matches[64];
+    size_t match_count = 0;
 
     for (size_t i = 0; i < parser->option_count; i++) {
-        if (!parser->options[i].long_name)
+        const struct optix_option *candidate = &parser->options[i];
+        if (!candidate->long_name)
             continue;
 
-        if (optix_starts_with(parser->options[i].long_name, name)) {
-            if (optix_streq(parser->options[i].long_name, name)) {
-                opt = &parser->options[i];
-                ambiguous = 0;
+        if (optix_streq(candidate->long_name, name)) {
+            opt = &parser->options[i];
+            match_count = 0;
+            break;
+        }
+        if (optix_starts_with(candidate->long_name, name)) {
+            if (match_count < 64) {
+                matches[match_count] = &parser->options[i];
+            }
+            match_count++;
+        }
+    }
+
+    if (match_count > 0) {
+        /* ADR-0002: warn but never apply a value for an abbreviated name. */
+        char msg[1024];
+        size_t pos = 0;
+        const char *prog =
+            (parser->prog && *parser->prog) ? parser->prog : "optix";
+        optix_error_code code;
+
+        if (match_count == 1) {
+            snprintf(msg, sizeof(msg),
+                     "option '--%s' is abbreviated; use '--%s'", name,
+                     matches[0]->long_name);
+            code = OPTIX_ERROR_ABBREVIATED_OPTION;
+        } else {
+            int written =
+                snprintf(msg, sizeof(msg),
+                         "option '--%s' is ambiguous; possibilities: ", name);
+            if (written > 0 && (size_t)written < sizeof(msg)) {
+                pos = (size_t)written;
+            }
+            for (size_t k = 0;
+                 k < match_count && k < 64 && pos < sizeof(msg) - 1; k++) {
+                written =
+                    snprintf(msg + pos, sizeof(msg) - pos, "%s'--%s'",
+                             k ? ", " : "", matches[k]->long_name);
+                if (written < 0 || (size_t)written >= sizeof(msg) - pos) {
+                    break;
+                }
+                pos += (size_t)written;
+            }
+            code = OPTIX_ERROR_AMBIGUOUS_OPTION;
+        }
+
+        fprintf(stderr, "%s: warning: %s\n", prog, msg);
+        if (result->error_code == OPTIX_OK) {
+            optix_set_error(result, code, msg, parser->allocator);
+        }
+
+        /* Consume the value the full option would have consumed, so it is
+         * not reinterpreted as a positional argument. */
+        int takes_value = 0;
+        for (size_t k = 0; k < match_count && k < 64; k++) {
+            const struct optix_option *m = matches[k];
+            if (!(m->nargs == OPTIX_NARGS_0 ||
+                  m->action == OPTIX_STORE_TRUE ||
+                  m->action == OPTIX_STORE_FALSE ||
+                  m->action == OPTIX_COUNT || m->action == OPTIX_HELP ||
+                  m->action == OPTIX_VERSION)) {
+                takes_value = 1;
                 break;
-            } else if (!opt) {
-                opt = &parser->options[i];
-                ambiguous = 1;
-            } else {
-                ambiguous = 1;
             }
         }
+
+        optix_free_internal(name, parser->allocator);
+        (*index)++;
+        if (takes_value && !eq && *index < argc) {
+            (*index)++;
+        }
+        return 0;
     }
 
     optix_free_internal(name, parser->allocator);
@@ -259,12 +326,6 @@ static int parse_long_option(struct optix *parser, struct optix_result *result,
             snprintf(msg, sizeof(msg), "unknown option '%s'", option_str);
         }
         optix_set_error(result, OPTIX_ERROR_UNKNOWN, msg, parser->allocator);
-        return -1;
-    }
-
-    if (ambiguous) {
-        optix_set_error(result, OPTIX_ERROR_AMBIGUOUS_OPTION,
-                        "option is ambiguous", parser->allocator);
         return -1;
     }
 

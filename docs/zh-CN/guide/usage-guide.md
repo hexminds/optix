@@ -893,6 +893,34 @@ source complete.bash
 
 传入 `"bash"`、`"zsh"`、`"fish"` 或 `"powershell"` 即可生成对应脚本。
 
+### 只补全完整名称
+
+解析时绝不应用缩写形式的长选项。只要拼写不是已注册的完整名称，就会向 stderr 打印告警、设置诊断码，并继续解析以便检查后续选项。唯一前缀会设置 `OPTIX_ERROR_ABBREVIATED_OPTION`；多个匹配会设置 `OPTIX_ERROR_AMBIGUOUS_OPTION` 并列出所有候选。请检查 `optix_result_error_code()`，当它不是 `OPTIX_OK` 时不要执行命令。
+
+```c
+const char *matches[16];
+size_t n = optix_complete_matches(p, "--nam", matches, 16);
+/* n == 1, matches[0] == "--name" */
+```
+
+返回的指针仅在下次调用 `optix_complete_matches()` 之前有效；需要长期保存时请自行复制。`completion` 示例把这个辅助函数与告警策略结合起来：
+
+```bash
+./completion --completion --nam
+# --name
+./completion --completion
+# --name
+# --port
+# --verbose
+# --version
+./completion --nam foo
+# complete-demo: warning: option '--nam' is abbreviated; use '--name'
+# error: option '--nam' is abbreviated; use '--name'
+./completion --name foo --port 80
+# name=foo
+# port=80
+```
+
 ## 17. Unicode
 
 optix 的字符串都是 UTF-8 字节串，内容会被原样保存。`optix_utf8_strlen()` 统计的是 Unicode 码点数量，不是终端列宽；它不实现东亚字符宽度计算。

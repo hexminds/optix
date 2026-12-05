@@ -88,6 +88,27 @@ OPTIX_API void optix_complete_fish(struct optix *parser, int argc,
 OPTIX_API void optix_complete_powershell(struct optix *parser, int argc,
                                          const char **argv);
 
+/**
+ * @brief Collect full long-option names that begin with a prefix.
+ *
+ * Only complete `--name` spellings are returned; short options and subcommands
+ * are excluded, matching the rule that abbreviations are never applied during
+ * parsing. A NULL or empty prefix selects every long option.
+ *
+ * @param[in] parser   The parser to inspect. Must not be NULL.
+ * @param[in] prefix   Optional prefix, with or without the leading `--`.
+ * @param[out] out     Caller array receiving at most @p capacity pointers.
+ * @param[in] capacity Number of elements in @p out.
+ * @return Number of pointers written to @p out.
+ *
+ * @note Returned pointers refer to internal static storage and stay valid
+ *       until the next call to this function; copy them for longer retention.
+ * @thread_safety Not thread-safe because of the shared static storage.
+ */
+OPTIX_API size_t optix_complete_matches(const struct optix *parser,
+                                        const char *prefix, const char **out,
+                                        size_t capacity);
+
 #ifdef __cplusplus
 }
 #endif

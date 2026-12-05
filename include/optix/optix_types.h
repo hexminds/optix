@@ -189,7 +189,10 @@ typedef enum optix_error_code {
     OPTIX_ERROR_OUT_OF_MEMORY,
 
     /** The parser configuration is invalid. */
-    OPTIX_ERROR_INVALID_CONFIG
+    OPTIX_ERROR_INVALID_CONFIG,
+
+    /** A long option was abbreviated; only full names are accepted. */
+    OPTIX_ERROR_ABBREVIATED_OPTION
 } optix_error_code;
 
 /**
