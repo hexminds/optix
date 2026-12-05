@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.2
+version: 1.3
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-05
@@ -272,7 +272,16 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 
 ## 2026-12-05T23:53:55+08:00 — Final pushed-state sync
 
-- **Changes**: snapshot 1.7 and chronicle 1.2 record `341194b` and the clean, pushed nine-commit state. No code changed.
+- **Changes**: snapshot 1.7 and chronicle 1.2 recorded `341194b` and the clean, pushed state at that point. No code changed.
 - **Commands and results**: `git status --short --branch` reported `## master...origin/master` with no changes; governance gates were green before the TC-006 commit.
+- **Open issues**: xmake/Conan execution, the prose-width decision and the comparison-driven backlog remain queued.
+- **Commit hash**: `7e9bb98`, pushed to `master`.
+
+---
+
+## 2026-12-05T23:54:27+08:00 — Non-self-referential publication state
+
+- **Changes**: snapshot 1.8 stops freezing a commit count or tip hash; `git log` is authoritative. The commit-authorization row uses the same stable wording. No code changed.
+- **Commands and results**: governance gates green before the previous commit; `git status --short --branch` clean and tracking `origin/master`.
 - **Open issues**: xmake/Conan execution, the prose-width decision and the comparison-driven backlog remain queued.
 - **Commit hash**: this documentation batch only.
