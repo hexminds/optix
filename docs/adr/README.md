@@ -1,0 +1,24 @@
+---
+title: Architecture Decision Record Index
+doc_id: ADR-INDEX
+version: 0.1
+status: Accepted
+owner: maintainers
+last_reviewed: 2026-12-04
+source_of_truth: false
+---
+
+# Architecture Decision Records
+
+Only ADRs with `status: Accepted` are binding. A `Proposed` ADR records a decision that has not been finalized; a `Rejected` or `Superseded` ADR is kept for history and points to its replacement.
+
+| ADR | Title | Status | Date |
+| --- | --- | --- | --- |
+| [ADR-0001](0001-ai-collaboration-model.md) | Adopt an AI collaboration governance skeleton | Accepted | 2026-12-04 |
+
+## Rules
+
+- File names are `NNNN-slug.md` and `adr_id` must match the number in the file name; numbering is continuous from 0001.
+- Use the [`0000-template.md`](0000-template.md) skeleton; every ADR has Context, Decision, Consequences, Alternatives, and Verification.
+- New ADRs are added to this table in the same commit; `tests/check_docs.py` verifies coverage.
+- L2/L3 work requires an `Accepted` ADR before implementation. Self-authorizing an ADR is prohibited (`AGENTS.md` §8).

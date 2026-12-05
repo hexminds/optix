@@ -1,0 +1,16 @@
+{
+  "name": "optix",
+  "short_name": "optix",
+  "description": "Production-quality C/C++ argument parsing library for modern applications",
+  "start_url": "https://hexminds.github.io/optix/",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#f6f3ec",
+  "icons": [
+    {
+      "src": "/optix/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

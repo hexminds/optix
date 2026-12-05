@@ -1,0 +1,66 @@
+#!/bin/sh
+# Pre-commit governance gates. Rules: docs/process/document-versioning.md §6
+# and docs/process/definition-of-done.md §3.
+#
+# Enable once per clone:
+#   git config core.hooksPath .githooks
+#
+# Bypassing with --no-verify is prohibited (AGENTS.md §8).
+
+set -u
+
+# Host-injected PYTHONPATH and proxy variables can break Python temp-file
+# handling on Windows; clear them so the gates behave the same everywhere.
+unset PYTHONPATH https_proxy http_proxy
+
+cd "$(git rev-parse --show-toplevel 2>/dev/null)" || exit 1
+
+PY=""
+for candidate in python python3 py; do
+    command -v "$candidate" >/dev/null 2>&1 || continue
+    # command -v alone is not enough: a Windows python3.exe app alias can
+    # exist yet fail silently when called non-interactively.
+    if "$candidate" -c 'import sys' >/dev/null 2>&1; then
+        PY="$candidate"
+        break
+    fi
+done
+if [ -z "$PY" ]; then
+    echo "pre-commit: no usable Python found; skipping gates (run DoD §3 manually)" >&2
+    exit 0
+fi
+
+fail=0
+
+run_check() {
+    label="$1"
+    shift
+    out=$("$PY" "$@" 2>&1)
+    status=$?
+    if [ "$status" -ne 0 ]; then
+        echo "✗ $label (interpreter: $PY, exit $status)" >&2
+        if [ -n "$out" ]; then
+            echo "$out" >&2
+        else
+            echo "(no output; path: $(command -v "$PY"))" >&2
+        fi
+        fail=1
+    else
+        echo "✓ $label"
+    fi
+}
+
+run_check "check_docs --selftest" tests/check_docs.py --selftest
+run_check "check_docs" tests/check_docs.py
+run_check "doc_version --selftest" tests/doc_version.py --selftest
+run_check "doc_version --check" tests/doc_version.py --check
+run_check "context_budget --selftest" tools/check_context_budget.py --selftest
+run_check "context_budget" tools/check_context_budget.py
+run_check "context_budget --boot" tools/check_context_budget.py --boot
+
+if [ "$fail" -ne 0 ]; then
+    echo "" >&2
+    echo "Commit rejected: governance gates failed. Fix the content; do not bypass with --no-verify." >&2
+fi
+
+exit "$fail"

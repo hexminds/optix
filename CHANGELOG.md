@@ -1,0 +1,43 @@
+# Changelog
+
+All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Engineering baseline under `docs/development/`: scope, glossary, requirements, technology selection, architecture, traceability, security posture, and operations, each written against the current headers, sources, tests, and CI configuration.
+- `docs/README.md` as the governed document map, replacing the numeric-prefixed index.
+- English-only working-language policy, documented in `CONTRIBUTING.md` → "Language" and summarized in `AGENTS.md` §2.4, enforced by a repository-wide CJK scan in `tests/check_docs.py` with an allowlist for Unicode sample data.
+- Bilingual user site: English at the root and Simplified Chinese under `/zh-CN/`, with per-locale navigation, sidebars, theme strings, and `hreflang` alternates. Chinese locale data lives in `docs/.vitepress/locales/zh-CN.ts`.
+- `docs/zh-CN/TRANSLATION.md`, an explicit parity tracker so a partially translated tree is never mistaken for a complete one.
+- This changelog.
+
+### Changed
+
+- Project renamed to **optix** across the library API, headers, build targets, package metadata, examples, tests, and documentation. No compatibility aliases are kept.
+- Public include directory is now `include/optix/`; the umbrella header is `<optix/optix.h>` and the C++ wrapper is `<optix/optix.hpp>`.
+- CMake package files are now `optix-config.cmake`, `optix-config-version.cmake`, and `optix-targets.cmake`; the pkg-config file is `optix.pc`.
+- Repository and documentation links now point to `github.com/hexminds/optix` and `hexminds.github.io/optix`.
+- Internal engineering documents use semantic kebab-case names without numeric prefixes; ADRs retain `0001-…` numbering.
+
+### Fixed
+
+- Restored the Python standard-library `argparse` imports in the three local gate scripts after the bulk rename.
+- Aligned the CMake package config template with the installed `optix-targets.cmake` export name.
+
+### Removed
+
+- The stale generated `build/` tree.
+- The temporary `CLAUDE.md` shim. Claude Code v2.1.277 and later loads `AGENTS.md` natively when no `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` exists, so the duplicate entry point is no longer needed; `AGENTS.md` now states that vendor-specific shims must not be added.
+
+## [0.1.0] - 2026-12-04
+
+### Added
+
+- Core parser with options, positionals, groups, mutex groups, subcommands, actions, validators, typed accessors, and structured error codes.
+- Optional features: custom allocators, lazy defaults, batch registration, colored output, UTF-8 width, environment/config input, shell completion, JSON export, man page generation, i18n, plugins, and freeze-based thread-safe parsing.
+- C++20 RAII wrapper.
+- CMake, Meson, xmake, Conan, and vcpkg build/package definitions.
+- VitePress user documentation and a GitHub Actions CI matrix with ASan and UBSan jobs.
+- AI collaboration governance: `AGENTS.md`, process documents, ADRs, task records, and local document gates.

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://hexminds.github.io/optix/
+    about: Check the documentation
+  - name: Discussions
+    url: https://github.com/hexminds/optix/discussions
+    about: Ask questions and discuss

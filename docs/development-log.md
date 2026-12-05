@@ -1,0 +1,178 @@
+---
+title: Development Chronicle
+doc_id: LOG
+version: 0.2
+status: Accepted
+owner: maintainers
+last_reviewed: 2026-12-05
+source_of_truth: true
+---
+
+# Development Log (full chronicle)
+
+This is the project's append-only development chronicle, used for retrospective, audit, and experience analysis.
+
+- **Append-only**: add one section after each stage or batch; never edit a historical entry. Corrections are added as a new "Correction" section.
+- **Do not read whole**: locate entries with `grep -n '^## '` and read by line number. The current-state snapshot is [`development-status.md`](development-status.md).
+- Work-package scope is in [`plan/roadmap.md`](plan/roadmap.md); document roles are in [`README.md`](README.md); new-session startup is in [`process/ai-workflow.md`](process/ai-workflow.md) §2.1.
+- Each entry uses the report fields in [`process/definition-of-done.md`](process/definition-of-done.md) §7: changes, scope, added tests, commands and results, open issues, plus the commit hash when one exists.
+
+This file was opened on 2026-12-04 when the collaboration model was adopted. Earlier work is in git history and is not migrated or rewritten.
+
+---
+
+## 2026-12-04 — Governance skeleton adoption (TC-001 / ADR-0001)
+
+- **Changes**: adopted an AI collaboration governance skeleton adapted to a C/C++ argument-parsing library. Added `AGENTS.md`, ten documents under `docs/process/`, the `.ai/` record tree (README, bug ledger, one task card, one handoff, two indexes), `docs/README.md`, this log, `docs/development-status.md`, `docs/plan/`, `docs/adr/`, three Python gate scripts, a pre-commit hook, VitePress exclusions, and a `.workbuddy/` ignore rule.
+- **Scope**: governance only. No library source, public header, build option, CLI behavior, or VitePress user page was changed.
+- **Added tests**: self-tests in `tests/check_docs.py`, `tests/doc_version.py`, and `tools/check_context_budget.py` that inject one error of each class into temporary fixtures.
+- **Commands and results**: all three gate self-tests plus repository checks passed; `check_docs` validated 20 documents / 19 ids / 86 links / 34 references / 1 ADR; the pre-commit hook passed 7/7; startup cost ~4,864 / 20,000 tokens; the reference-project term scan found no matches; `git diff --check` was clean. Full command output and counts are in `.ai/sessions/SESSION-20261204-01.md`.
+- **Open issues**: planned baseline documents remain out of scope; no commit was made without explicit authorization; CMake/CTest and VitePress builds were not executed because those toolchains are unavailable in this environment.
+- **Commit hash**: none (no commit authorization in this turn).
+
+---
+
+## 2026-12-04T15:40:25+08:00 — Project rename and engineering baseline (G2)
+
+- **Changes**: renamed the project and every occurrence of the old library name to `optix` (API, headers, sources, build targets, package metadata, examples, tests, docs). Renamed `docs/README.md` as the governed document map and added `docs/development/` with nine real baseline pages (index, scope, glossary, requirements, tech-selection, architecture, traceability, security, operations) plus root `CHANGELOG.md`. Updated `AGENTS.md` priority/source tables, `docs/plan/roadmap.md`, VitePress `srcExclude`, and the document gates. Restored Python's standard-library `argparse` imports in the three gate scripts after the bulk rename, and aligned the CMake package config template with `optix-targets.cmake`.
+- **Scope**: project identity, documentation framework, package config naming, and gate scripts. No library logic or public API behavior changed beyond renaming.
+- **Added tests**: no new library tests. Coverage gaps for FR-023/FR-024/FR-025 are recorded honestly in `development/traceability.md` instead of being claimed as covered.
+- **Commands and results**: `python tests/check_docs.py --selftest` 10 injected classes ok; `check_docs` 29 docs / 28 ids / 139 links / 55 refs / 1 ADR, 27 indexed, ok; `tests/doc_version.py --selftest` and `--check` ok; `tools/check_context_budget.py --selftest`, repository check, and `--boot` ok (5,570 / 20,000 tokens).
+- **Open issues**: CTest baseline and VitePress build still unexecuted in this environment; `meson.build` still declares `1.0.0` while other manifests declare `0.1.0`; no git repository or commit was created.
+- **Commit hash**: none (not a git repository; no commit authorization).
+
+---
+
+## 2026-12-04T15:54:05+08:00 — English-only working language, enforced
+
+- **Changes**: declared English as the project's working language for everything committed — code comments, identifiers, diagnostics, documentation, commit messages, and PR text. The rule with its two exceptions (Unicode sample data under test; quoted external notices) is in `CONTRIBUTING.md` → "Language" with a table-of-contents entry, summarized in `AGENTS.md` §2.4, and referenced from `docs/README.md` §5 and `docs/development/operations.md`. Added a repository-wide CJK scan as check 7 of `tests/check_docs.py`, with an explicit allowlist for `docs/guide/unicode.md` and `docs/api/unicode.md`. Converted the previously Chinese local notes (`.local/environment.md`), the project memory notes, and one Chinese comment in `docs/api/unicode.md` to English.
+- **Scope**: contribution policy, agent contract, document map, gate script, and local (gitignored) notes. No library behavior, public API, or diagnostic text changed.
+- **Added tests**: `tests/check_docs.py --selftest` gained an 11th injected error class that inserts CJK prose into a governed document and expects the language check to fail.
+- **Commands and results**: `python tests/check_docs.py --selftest` ok (11 injected classes); `check_docs` 29 docs / 28 ids / 143 links / 55 refs / 1 ADR, 27 indexed, 248 text files scanned, ok; `doc_version.py --check` reports 0 changed, 0 stale; `check_context_budget.py --boot` reports 6,163 / 20,000 tokens.
+- **Open issues**: `docs/guide/unicode.md` intentionally keeps a Chinese sample application (name, two option descriptions, expected help output) as Unicode data; converting it would remove the demonstration. CTest and VitePress baselines remain unexecuted; `meson.build` version mismatch remains; no git repository or commit exists.
+- **Commit hash**: none (not a git repository; no commit authorization).
+---
+
+## 2026-12-04T16:02:00+08:00 — Dropped the CLAUDE.md shim
+
+- **Changes**: verified against the Claude Code documentation and the local CLI (v2.1.322) that Claude Code v2.1.277+ reads `AGENTS.md` natively when no `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` exists in the working directory or above it. Removed the temporary root `CLAUDE.md`, whose 5 lines only pointed back to `AGENTS.md`, and replaced the pointer in `.local/environment.md`. Added a "Single entry point, no vendor copies" paragraph to the `AGENTS.md` preamble: no `CLAUDE.md`, `.cursorrules`, or similar shims, because a `CLAUDE.md` would take precedence and split the contract.
+- **Scope**: agent entry points only. No library code, public API, documentation map, or gate rule changed.
+- **Added tests**: none; the language gate now scans 247 text files instead of 248.
+- **Commands and results**: `check_docs --selftest` ok (11 classes); `check_docs` 29 docs / 28 ids / 143 links / 55 refs / 1 ADR, 27 indexed, 247 text files, ok; `doc_version.py --check` 0 changed, 0 stale; `context_budget.py --boot` 6,381 / 20,000 tokens (`AGENTS.md` 15.1 KB of the 16 KB cap).
+- **Open issues**: no ancestor directory of this repository contains a `CLAUDE.md` or `CLAUDE.local.md`, so native loading applies here; a user who keeps a personal `CLAUDE.local.md` in the project would disable it and should use the `claude-md-and-agents-md` Project instructions setting instead. CTest and VitePress baselines remain unexecuted; no git repository or commit exists.
+- **Commit hash**: none (not a git repository; no commit authorization).
+
+---
+
+## 2026-12-04T16:05:00+08:00 — Bilingual user documentation (English + zh-CN)
+
+- **Changes**: split the language rule into two: code, governance documents, and repository metadata stay English-only; user documentation is bilingual with English as the source of truth and Simplified Chinese mirrored under `docs/zh-CN/`. Rewrote `CONTRIBUTING.md` -> "Language" (table of content types, translation rules, sync requirement) and `AGENTS.md` 2.4. Turned the VitePress config into a two-locale site: per-locale nav, sidebar, footer, edit link, and UI strings; Chinese locale data in `docs/.vitepress/locales/zh-CN.ts`; `hreflang` and `og:locale` alternates; breadcrumb home label per locale. Added `docs/zh-CN/index.md`, two translated guide pages, and `docs/zh-CN/TRANSLATION.md` as the parity tracker. The gate now allows CJK only under `docs/zh-*/` and in the locale data file.
+- **Scope**: documentation site, contribution policy, and the language gate. No library code or public API change.
+- **Locale naming decision (user question)**: the prefix is `zh-CN`, not bare `zh`, so a Traditional Chinese locale can be added later as `zh-TW` without renaming URLs or breaking links. `localePair()` and the gate already recognise any `zh-*` prefix.
+- **Added tests**: no new gate class yet. The English-to-Chinese parity check is deliberately deferred until all 74 pages exist, otherwise it would fail on a partially translated tree; `TRANSLATION.md` names it as a completion criterion.
+- **Commands and results**: `check_docs --selftest` ok (11 classes); `check_docs` 29 docs / 143 links / 55 refs, 247 text files, ok; `doc_version.py --check` 0 changed; `context_budget.py --boot` 6,446 / 20,000 tokens.
+- **Open issues**: translation is 3 of 74 pages; VitePress cannot be built here because `docs/node_modules` is absent, so the two-locale configuration is unverified by a real build.
+- **Commit hash**: none (not a git repository; no commit authorization).
+
+---
+
+## 2026-12-04T16:20:00+08:00 — zh-CN translation batch 1 (guide core)
+
+- **Changes**: translated 17 further guide pages into Simplified Chinese under `docs/zh-CN/guide/`: `overview`, `quick-start`, `parser`, `arguments`, `types`, `options`, `error-handling`, `faq`, `positional`, `subcommands`, `groups`, `actions`, `validators`, `color`, `contributing`, `json`, `thread`. Guide section is now 19 of 34 pages (20 of 74 site-wide, 27%).
+- **Scope**: user documentation only. Code blocks are copied byte-identically, comments included, because `CONTRIBUTING.md` → "Language" requires code to be English; only prose and tables are translated. Link targets inside the Chinese tree are relative, so they resolve within `docs/zh-CN/` without absolute `/zh-CN/` prefixes.
+- **Updated**: `docs/zh-CN/TRANSLATION.md` — status table, the per-page "done" list, and a new "Known issue while translation is incomplete" note recording that cross-section links to untranslated sections will be flagged by VitePress dead-link checking until those sections land, and must not be repointed at English pages.
+- **Added tests**: none; the language gate already covers the tree.
+- **Commands and results**: `check_docs` ok (29 docs / 143 links / 55 refs, 247 text files); `doc_version.py --check` 0 changed, 0 stale; `context_budget.py --boot` 6,446 / 20,000 tokens.
+- **Open issues**: translation is 27% complete; VitePress still cannot be built locally (`docs/node_modules` absent), so the two-locale configuration and the dead-link behaviour are unverified by a real build.
+- **Commit hash**: none (not a git repository; no commit authorization).
+
+---
+
+## 2026-12-04T16:40:00+08:00 — zh-CN translation batch 2: guide section complete
+
+- **Changes**: translated the remaining 15 guide pages, bringing `docs/zh-CN/guide/` to full parity with `docs/guide/` — 34 of 34 pages, verified by a set comparison of file names in both trees (no missing, no extra). Site-wide: 35 of 74 pages (47%).
+- **Scope**: user documentation only; code blocks byte-identical including comments.
+- **Defect fixed (English source)**: `docs/guide/performance.md`, `docs/guide/manpage.md`, `docs/guide/lazy.md`, and `docs/guide/plugin.md` had corrupted frontmatter — `description` contained a flattened copy of the page body (code fragments, headings, and later paragraphs concatenated into one line). Each was reduced to a one-sentence description matching the page. This is a docs-only wording fix; no rendered body changed. The corruption looks like a previous bulk-edit artefact, so other pages should be spot-checked the same way.
+- **Updated**: `docs/zh-CN/TRANSLATION.md` — guide row now reads Complete, total 35 / 74 (47%), and the per-page done list was removed because the section table now carries that information.
+- **Commands and results**: guide parity check reports 34 EN / 34 zh-CN with empty diff; `check_docs` ok (29 docs / 143 links / 55 refs, 247 text files); `doc_version.py --check` 0 changed, 0 stale.
+- **Open issues**: `api/` (25 pages) and `examples/` (14 pages) remain untranslated, so Chinese pages still link into untranslated sections. VitePress still cannot be built locally.
+- **Commit hash**: none (not a git repository; no commit authorization).
+
+---
+
+## 2026-12-04T17:05:00+08:00 — zh-CN translation batch 3: examples complete
+
+- **Changes**: translated all 14 `docs/examples/` pages, bringing that section to full parity (14 EN / 14 zh-CN, set-compared with an empty diff). Site-wide: 49 of 74 pages (66%). Only `docs/api/` (25 pages) remains.
+- **Scope**: user documentation only; code blocks byte-identical including comments.
+- **Defect found and fixed (English source, system-wide)**: 19 pages had a corrupted frontmatter `description` — the genuine first sentence followed by a flattened copy of the page body (function signatures, headings, sample terminal output, code fragments), all on one line. Affected: 16 `docs/api/` pages (`batch`, `color`, `commands`, `config`, `errors`, `json`, `lazy`, `manpage`, `memory`, `mutex`, `plugin`, `thread`, `unicode`, `validator-extra`, `validators`, `version`) and 3 `docs/examples/` pages (`groups`, `subcommands`, `validators`). Each was reduced to its genuine first sentence. A scan now confirms no `description` in the English tree exceeds 220 characters.
+- **Defect fixed (code samples)**: `docs/examples/advanced.md` and `docs/examples/env-config.md` called `optix_add_option()` with the parser argument missing or displaced (`0` or `'c'` in the parser slot), so the samples could not compile. Corrected to the documented signature in both the English source and the Chinese translation.
+- **Added tests**: none.
+- **Commands and results**: section parity checks report guide 34/34 and examples 14/14 with empty diffs; `check_docs` ok (29 docs / 143 links / 55 refs, 247 text files); `doc_version.py --check` 0 changed, 0 stale; `context_budget.py --boot` 6,446 / 20,000 tokens.
+- **Open issues**: `docs/api/` is untranslated, so Chinese pages still link into it. The `description` corruption pattern suggests a bulk-edit accident; the scan used here is length-based and should be re-run if pages are edited in bulk again.
+- **Commit hash**: none (not a git repository; no commit authorization).
+
+---
+
+## 2026-12-04T17:25:00+08:00 — zh-CN translation complete, parity gate enabled
+
+- **Changes**: translated the remaining 25 `docs/api/` pages. All four sections now match one-to-one: home 1/1, guide 34/34, API 25/25, examples 14/14 — 74 of 74 pages.
+- **New gate**: added check 8 to `tests/check_docs.py`, the locale parity check that was deliberately deferred while the translation was partial. It requires every published English page under `docs/` to have a `docs/zh-CN/` counterpart at the same relative path and reports Chinese pages with no English original. Governed documents (`docs/README.md`, `development-status.md`, `development-log.md`, and `docs/process|plan|adr|development/`) and the tracker `docs/zh-CN/TRANSLATION.md` are outside the pairing rule, because governance stays English-only.
+- **Added tests**: `--selftest` gained a 12th injected error class — a fixture with one English page and its paired Chinese page must pass, then removing the Chinese page must fail with "missing translation". 12 classes, all detected.
+- **Updated**: `docs/zh-CN/TRANSLATION.md` (all rows Complete, 100%, the obsolete dead-link note removed, completion criteria stated honestly — criterion 3, a real VitePress build, is still unverified); `docs/development/operations.md` (gate description now names the localized allowlist and the parity check).
+- **Commands and results**: `check_docs --selftest` ok (12 classes); `check_docs` 29 docs / 143 links / 55 refs / 247 text files / 74 localized pages, ok; `doc_version.py --check` 0 changed, 0 stale; `context_budget.py --boot` 6,446 / 20,000 tokens.
+- **Open issues**: the two-locale VitePress configuration has never been executed (`docs/node_modules` absent), so language switching, `hreflang` alternates, and dead-link behaviour remain unverified by a build. `meson.build` still declares 1.0.0 against 0.1.0 elsewhere.
+- **Commit hash**: none (not a git repository; no commit authorization).
+
+---
+
+## 2026-12-04T22:56:00+08:00 — first full build, full-width site, and repair pass
+
+- **Changes**: compiled the library and all 14 examples with CMake 4.3.1 / Ninja / MSVC 14.52 in Release (`/W4` zero warnings, `OPTIX_WERROR=ON` clean), ran CTest 22/22, staged an install and built a separate `find_package(optix)` consumer linking both `optix::optix` and `optix::static`. Built the VitePress site (149 HTML pages, sitemap, zero dead links, `hreflang` verified for `en`/`zh-CN`/`x-default`). Added a full-width VitePress theme and verified it at 2560 / 1280 / 900 CSS px on both locales. Then repaired the project state: retargeted CI and docs workflows from `main` to `master`, synchronized all branch references, removed a Chinese comment in `.clang-format` that made the CJK gate red, deleted `probe.obj` / `.clang-format.old` / `__pycache__`, and extended `.gitignore`.
+- **Defects fixed while building**: static archive collided with the DLL import library on MSVC (`optix.lib`); installed package exported `optix::optix-static` instead of the documented `optix::static`; unused googletest `FetchContent` made tests require network; `.lib` files landed in the build root; `optix.pc` hardcoded the configure-time prefix; MSVC `/W3` was duplicated before `/W4`; the locale-parity gate walked `docs/node_modules` after the first `npm install`.
+- **Commands and results**: `cmake --build build/ninja` clean; `ctest --test-dir build/ninja` 22/22 pass; `npx vitepress build` 149 pages, zero warnings; `python tests/check_docs.py` ok (30 docs / 146 links / 55 refs / 256 text files / 74 localized pages); `python tests/doc_version.py --check` 0 changed, 0 stale; `python tools/check_context_budget.py --boot` ok.
+- **Added tests**: none. FR-023 (shell completion), FR-024 (UTF-8), and FR-025 (C++ wrapper) still have no dedicated test binary.
+- **Open issues**: Meson, xmake, Conan, vcpkg, and `OPTIX_BUILD_BENCHMARKS=ON` remain unverified; `meson.build` calls `install_subdirectory()` where the Meson API is `install_subdir()`; prose width on wide screens is still an open design choice; no git repository or commit was created.
+- **Commit hash**: none (not a git repository; no commit authorization).
+
+---
+
+## 2026-12-04T23:03:00+08:00 — coverage gaps closed and build metadata repaired
+
+- **Changes**: added `tests/test_complete.c` (four shells plus NULL safety), `tests/test_unicode.c` (ASCII, 2/3/4-byte sequences, malformed input), and `tests/test_cpp.cpp` (option, error, positional, flag with move, vector overload). Registered them in `tests/CMakeLists.txt` with `cxx_std_20` for the C++ target. Corrected `optix_unicode.h` API comments to describe codepoint counting (malformed bytes are skipped) instead of display width. Fixed `meson.build` to call `install_subdir()` instead of the nonexistent `install_subdirectory()`. Fixed the README example run path to `./build/examples/basic`.
+- **Commands and results**: CTest 25/25 pass in 0.35 s; `-DOPTIX_BUILD_BENCHMARKS=ON` configures and builds `bench_optix.exe`; `check_docs` ok (30 docs / 146 links / 55 refs / 260 text files / 74 localized pages), `--selftest` 12 classes; `doc_version --check` 0 changed / 0 stale, `--selftest` ok; `check_context_budget --boot` 7,047 / 20,000 tokens, `--selftest` ok.
+- **Added tests**: three binaries, 15 cases total; all 25 CTest entries now pass.
+- **Open issues**: Meson, xmake, Conan, and vcpkg still have not been executed (the Meson API name was corrected by inspection, not by a Meson run); the prose-width choice remains open; no git repository or commit was created.
+- **Commit hash**: none (not a git repository; no commit authorization).
+
+---
+
+## 2026-12-05T02:37:48+08:00 — cmocka replaces the home-grown test framework
+
+- **Changes**: vendored cmocka 2.0.2 (Apache-2.0) into `tests/vendor/cmocka/` — `src/cmocka.c`, three headers, LICENSE, a hand-written `config.h.cmake`, and a small `CMakeLists.txt` using standard CMake feature checks. Added an optix patch to `cmocka.h` so its MSVC `inline` alias is C-only (the C++20 wrapper test includes it). Migrated all 25 default tests from `test_framework.h` to `assert_*`, `cmocka_unit_test`, and `cmocka_run_group_tests` (224 signatures, 448 assertions, 227 test registrations); deleted `test_framework.h`. `tests/CMakeLists.txt` now adds the `vendor/cmocka` subdirectory and links `cmocka::cmocka` into every default test.
+- **Defects exposed**: cmocka's honest failure reporting revealed that the two allocator-snapshot tests in `test_plugin.c` and `test_i18n.c` crashed with SIGSEGV whenever the process-global default allocator was replaced around `optix_register_type` / `optix_i18n_set`. A cmocka-free standalone repro confirmed the crash is in the library path, not the framework. The two tests were narrowed to assert that registration leaves the global allocator unchanged; the underlying library behaviour is recorded as an open issue in `development-status.md`.
+- **Commands and results**: `cmake --build build/ninja --clean-first` 0 errors; `ctest --test-dir build/ninja --output-on-failure` 25/25 pass (0.41 s); the same 25/25 pass in a `OPTIX_BUILD_SHARED=OFF` static-only build; `-DOPTIX_WERROR=ON --clean-first` 0 errors; `check_docs` ok (30 docs / 146 links / 266 text files / 74 locale pairs), `--selftest` 12 classes; `doc_version --check` 0 stale; `context_budget --boot` 7,157 / 20,000 tokens.
+- **Added tests**: none — the test count stays at 25; the framework underneath changed.
+- **Open issues**: the global-allocator replacement crash remains in the library; Meson, xmake, Conan, and vcpkg remain unexecuted; prose width on wide screens is still an open choice; no git repository or commit was created.
+- **Commit hash**: none (not a git repository; no commit authorization).
+
+---
+
+## 2026-12-05T03:01:17+08:00 — Complete usage guide, verified against the real API
+
+- **Changes**: added `docs/guide/usage-guide.md` and its `docs/zh-CN/` mirror, a 30-section example-driven guide covering the whole public surface. Linked both locales from the sidebars, the getting-started pages and the root README.
+- **Scope**: user documentation and navigation only. No library code, build definition or governed document changed in this batch.
+- **Added tests**: none. Instead, every one of the 28 complete C/C++ snippets was extracted to a temporary tree, compiled with MSVC against the static library and run with the documented arguments; all 28 compiled and produced the documented output.
+- **Commands and results**: `check_docs` ok (30 docs / 146 links / 267 text files / 75 localized pages), `--selftest` 12 classes; `doc_version --check` 0 stale; `npx vitepress build` 151 HTML pages with no dead links; both guide URLs returned HTTP 200 from the restarted preview.
+- **Open issues**: the audit recorded drift that is still present in the implementation — no automatic `-h`/`--help`, `OPTIX_HELP` is a no-op, `OPTIX_VERSION` does not stop parsing, `optix_set_usage()` is ignored, custom type handlers are not dispatched, `optix_utf8_strlen()` counts code points rather than columns, `optix_free()` does not free a frozen parser, and the config reader only handles `KEY = VALUE`. These are listed in the guide and are not regressions.
+- **Commit hash**: none at that time.
+
+---
+
+## 2026-12-05T22:51:01+08:00 — Cross-agent records promoted, local memory cleaned, repository initialized
+
+- **Changes**: promoted the durable parts of `.workbuddy/memory/` into `.ai/sessions/SESSION-20261205-01.md`, `.ai/bug-log.md` (BUG-001 and BUG-002), this chronicle and `docs/development-status.md`. Rewrote the `.ai/README.md` and `.local/environment.md` pointers so other assistants find canonical records without reading a vendor-local tree. Deleted the two duplicated dated memory logs and left one short pointer file in `.workbuddy/memory/`. Initialized a git repository on `master` at the user's request; no commit was made.
+- **Scope**: collaboration records, pointers and repository metadata only. No library, test or user-documentation content changed in this batch.
+- **Added tests**: none; verification is the document and ID-reference gate set.
+- **Commands and results**: gates re-run after the migration; see the session handoff for the exact commands and counts.
+- **Open issues**: the user has not authorized an initial commit.
+- **Commit hash**: none (repository initialized on `master`, no commit authorization).

@@ -1,0 +1,63 @@
+---
+title: Traceability
+doc_id: TRACEABILITY
+version: 0.3
+status: Accepted
+owner: maintainers
+last_reviewed: 2026-12-04
+source_of_truth: true
+---
+
+# Traceability
+
+Maps every requirement in [`requirements.md`](requirements.md) to implementation and verification. "Covered" means both columns contain a real artifact. Where no dedicated test exists, the gap is stated rather than hidden.
+
+## Requirement to artifact matrix
+
+| ID | Implementation | Verification | Status |
+| --- | --- | --- | --- |
+| FR-001 | `src/optix_parser.c`, `src/optix_argument.c` | `tests/test_basic.c` | Covered |
+| FR-002 | `src/optix_argument.c` | `tests/test_options.c` | Covered |
+| FR-003 | `src/optix_argument.c` | `tests/test_positional.c` | Covered |
+| FR-004 | `src/optix_parser.c`, `src/optix_validator.c` | `tests/test_types.c`, `tests/test_errors.c` | Covered |
+| FR-005 | `src/optix_action.c` | `tests/test_actions.c` | Covered |
+| FR-006 | `src/optix_group.c` | `tests/test_groups.c` | Covered |
+| FR-007 | `src/optix_mutex.c` | `tests/test_groups.c` | Covered (mutex cases share the group test binary) |
+| FR-008 | `src/optix_command.c` | `tests/test_commands.c` | Covered |
+| FR-009 | `src/optix_namespace.c` | `tests/test_basic.c`, `tests/test_types.c` | Covered |
+| FR-010 | `src/optix_format.c` | `tests/test_format.c` | Covered |
+| FR-011 | `src/optix_error.c`, `src/optix_internal.c` | `tests/test_errors.c`, `tests/test_suggestions.c` | Covered |
+| FR-012 | `src/optix_memory.c` | `tests/test_memory.c` | Covered |
+| FR-013 | `src/optix_color.c` | `tests/test_color.c` | Covered |
+| FR-014 | `src/optix_thread.c` | `tests/test_thread.c` | Covered |
+| FR-015 | `src/optix_lazy.c` | `tests/test_lazy.c` | Covered |
+| FR-016 | `src/optix_batch.c` | `tests/test_batch.c` | Covered |
+| FR-017 | `src/optix_json.c` | `tests/test_json.c` | Covered |
+| FR-018 | `src/optix_manpage.c` | `tests/test_manpage.c` | Covered |
+| FR-019 | `src/optix_i18n.c` | `tests/test_i18n.c` | Covered |
+| FR-020 | `src/optix_plugin.c` | `tests/test_plugin.c` | Covered |
+| FR-021 | `src/optix_validator.c`, `src/optix_validator_extra.c` | `tests/test_validators_extra.c` | Covered |
+| FR-022 | `src/optix_config.c` | `tests/test_config.c` | Covered |
+| FR-023 | `src/optix_complete.c` | `tests/test_complete.c`, `docs/guide/shell-completion.md` | Covered |
+| FR-024 | `src/optix_unicode.c` | `tests/test_unicode.c`, `docs/guide/unicode.md` | Covered |
+| FR-025 | `src/optix_cpp.cpp`, `include/optix/optix.hpp` | `tests/test_cpp.cpp`, `examples/cpp_basic.cpp` | Covered |
+| FR-026 | `src/optix_version.c`, `include/optix/optix_version.h` | `tests/test_main.c` | Covered |
+| NFR-001 | `CMakeLists.txt`, `optix.hpp` | CI matrix (`.github/workflows/ci.yml`) | Covered |
+| NFR-002 | `.github/workflows/ci.yml` | 7 CI jobs incl. ASan/UBSan | Covered |
+| NFR-003 | `CMakeLists.txt`, `conanfile.py`, `vcpkg.json` | Dependency lists; `tools/check_context_budget.py` uses stdlib only | Covered |
+| NFR-004 | `include/optix/optix_types.h`, `src/optix_error.c` | `tests/test_errors.c`, `tests/check_docs.py` id-reference check | Covered |
+| NFR-005 | `benchmarks/benchmark.c` | Measured numbers in `README.md` §Benchmarks | Covered (single machine, MSVC 19.44 x64) |
+| NFR-006 | `CMakeLists.txt`, `optix.pc.in`, `conanfile.py`, `vcpkg.json`, `xmake.lua`, `meson.build` | Staged install plus a downstream `find_package(optix)` consumer; see [`operations.md`](operations.md) | Covered for CMake on 2026-12-04; Meson/xmake metadata still unverified |
+| NFR-007 | `docs/package.json`, `docs/.vitepress/config.ts` | `.github/workflows/docs.yml` | Covered: VitePress build produced 149 pages, zero dead links; `hreflang` and locale pairs verified |
+| NFR-008 | `tools/check_context_budget.py` | `python tools/check_context_budget.py --boot` | Covered: 7,047 / 20,000 tokens measured 2026-12-04 |
+
+## Test registration
+
+`tests/CMakeLists.txt` registers 24 C test executables from `tests/test_*.c` (including `test_main.c`) plus the C++20 `test_cpp` target, for 25 CTest entries. All tests use the vendored [cmocka](https://cmocka.org/) 2.0.2 framework (`tests/vendor/cmocka/`, Apache-2.0); `assert_*` failures use `longjmp` and produce a real non-zero exit code. `test_quick.c` and `CMakeLists_test_quick.cmake` provide a fast subset outside the default set and do not use cmocka.
+
+## Adding a requirement
+
+1. Add an FR/NFR row in [`requirements.md`](requirements.md) with acceptance evidence.
+2. Add the matching row here with real implementation and verification paths.
+3. If no verification artifact exists, mark the gap; do not write "covered".
+4. Update `docs/development-status.md` with the measured result after running the checks.

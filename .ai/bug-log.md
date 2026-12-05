@@ -1,0 +1,48 @@
+# Bug Log
+
+> **Append-only**: entries are added, never edited. Register a defect as soon as its root cause is confirmed; do not batch them up.
+
+This ledger was opened on 2026-12-04 when the collaboration model was adopted. Earlier defects remain in git history; they are not migrated or rewritten.
+
+## Recording rules (mandatory)
+
+1. **When**: any defect found during development — reported by a user, found by self-check, exposed by a probe, or surfaced by CI — is registered as soon as the root cause is confirmed (or explicitly marked "undetermined"). A mistake in a test is not a defect; it is a normal red-stage correction, but an interface misuse worth remembering may be recorded as a "Lesson".
+2. **Format**: one `## BUG-NNN` section with all six fields: Symptom / Trigger / Root cause / Fix / Verification / Lesson. If the cause is unknown, write `Undetermined (hypothesis: ...)` and keep updating the entry.
+3. **Environment issues** (toolchain, build host, injected variables) are recorded here with `Category: environment`.
+4. **Relationship to handoffs**: a handoff's "Bug records" section writes only `BUG-NNN` plus one sentence; details live here and are not duplicated.
+5. **Prohibited**: turning a defect into a to-do that disappears; deleting or rewriting existing entries.
+6. **Timestamps**: the `Date` field uses ISO 8601 with seconds and timezone, `YYYY-MM-DDTHH:MM:SS+08:00`.
+7. **Numbering**: assigned in discovery order; a number is never changed or reused.
+
+Entry fields:
+
+```
+Symptom / Trigger / Root cause / Fix / Verification / Lesson
+```
+
+## BUG-001 — VitePress preview serves a stale asset list
+
+- **Date**: 2026-12-04T17:20:00+08:00
+- **Category**: environment
+- **Symptom**: after a rebuild, preview pages reference a new hashed CSS file that returns 404 and render unstyled; a rebuild attempted while preview is running can fail while clearing `dist/assets`.
+- **Trigger**: `npx vitepress preview --port 4173` stays alive across `npx vitepress build`.
+- **Root cause**: preview caches the file list and holds handles on `dist/assets`; the sandbox safe-delete shim cannot clear files held open.
+- **Fix**: stop the preview process before every build, then restart it after the build.
+- **Verification**: rebuilding 149 and later 151 HTML pages with preview stopped succeeded; after restart both locale guide URLs returned HTTP 200 and the site was styled.
+- **Lesson**: treat preview as a consumer of a build snapshot, not a live file watcher. Do not diagnose this as a CSS or theme defect.
+
+## BUG-002 — SIGSEGV when the process-global allocator is replaced
+
+- **Date**: 2026-12-05T02:37:48+08:00
+- **Symptom**: replacing the process-global default allocator and then calling `optix_register_type` / `optix_i18n_set` crashes with SIGSEGV.
+- **Trigger**: the two allocator-snapshot tests exposed it after the cmocka migration; a cmocka-free standalone program reproduced it.
+- **Root cause**: Undetermined (hypothesis: allocations made before the swap are later freed by the replacement allocator). The library path, not the test framework, is implicated.
+- **Fix**: none yet. The two tests were narrowed to assert that registration leaves the global allocator unchanged, and the library defect remains open in `docs/development-status.md`.
+- **Verification**: CTest 25/25 pass after narrowing the tests; the standalone repro still crashes, so the underlying defect is not closed.
+- **Lesson**: a process-global allocator swap is fragile across library-owned allocations. Do not re-enable the snapshot tests until the root cause is fixed.
+
+## Known limitations (not bugs)
+
+Behavior that is intentional by design and should not be re-investigated as a defect is registered here:
+
+- Current unimplemented behaviours are listed in the "Current limitations" section of `docs/guide/usage-guide.md` (no automatic `-h`/`--help`, `OPTIX_HELP` is a no-op, `OPTIX_VERSION` does not stop parsing, `optix_set_usage()` is ignored by the formatter, custom type handlers are not dispatched, `optix_utf8_strlen()` counts code points rather than display columns, `optix_free()` does not free a frozen parser, and the config reader only handles `KEY = VALUE`). Treat a change to one of these as a contract change requiring a task card and an ADR, not as a regression.

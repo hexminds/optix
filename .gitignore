@@ -1,0 +1,72 @@
+# Build directories
+build/
+out/
+cmake-build-*/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary directories
+.temp/
+.tmp/
+
+# Compiled files
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.pdb
+
+# CMake generated
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# Meson
+builddir/
+
+# Documentation
+docs/node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Test outputs
+Testing/
+
+# Local AI runtime (not part of version-controlled collaboration records)
+.workbuddy/
+
+# Per-machine environment notes (tool-agnostic; never a project requirement)
+.local/
+
+# Package managers
+conan.lock
+conanfile.txt
+vcpkg_installed/
+
+# Temp / generated files
+bench_output.txt
+bench_error.txt
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Superseded config backups
+.clang-format.old

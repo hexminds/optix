@@ -1,0 +1,9 @@
+{
+  "name": "optix",
+  "version": "0.1.0",
+  "description": "Production-quality C/C++ argument parsing library for modern applications",
+  "homepage": "https://hexminds.github.io/optix",
+  "license": "MIT",
+  "supports": "!(uwp|arm)",
+  "dependencies": []
+}

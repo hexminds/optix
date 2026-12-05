@@ -1,0 +1,251 @@
+/**
+ * Full-width layout.
+ *
+ * VitePress caps the shell at 1440px (`--vp-layout-max-width`) and the prose
+ * column at 688px, so on any screen wider than a laptop the page is mostly
+ * empty margin. Everything here removes those caps and lets the layout follow
+ * the viewport; the breakpoints that VitePress ships still control the
+ * narrow-screen behaviour (sidebar collapse, hero stacking).
+ *
+ * The default rules are scoped (`[data-v-…]`), which outranks a plain class
+ * selector, hence `!important` on the width overrides.
+ */
+
+/* ----------------------------------------------------------------- theme -- */
+
+/*
+ * Color tokens. `docs/development/site-theme.md` is the source of truth for
+ * these values and for the contrast checks behind them. VitePress consumes
+ * the `--vp-c-*` variables at use time, so this block themes the whole site
+ * in both modes.
+ */
+
+:root {
+  --optix-paper: #f6f3ec;
+  --optix-surface: #ede8dc;
+  --optix-elevated: #fbfaf6;
+  --optix-ink: #1c1f1b;
+  --optix-muted: #5d6158;
+  --optix-faint: #6b6f63;
+  --optix-line: #d8d1c1;
+  --optix-moss: #2f4a3a;
+  --optix-moss-hover: #3f644e;
+  --optix-moss-dark: #22372b;
+  --optix-moss-soft: #dfe5d9;
+  --optix-ochre: #9a6b1f;
+  --optix-ochre-ink: #8a5e17;
+  --optix-danger: #9e3b2f;
+
+  --vp-c-bg: var(--optix-paper);
+  --vp-c-bg-alt: var(--optix-surface);
+  --vp-c-bg-elv: var(--optix-elevated);
+  --vp-c-bg-soft: var(--optix-surface);
+  --vp-c-text-1: var(--optix-ink);
+  --vp-c-text-2: var(--optix-muted);
+  --vp-c-text-3: var(--optix-faint);
+  --vp-c-divider: var(--optix-line);
+  --vp-c-border: var(--optix-line);
+  --vp-c-gutter: var(--optix-line);
+
+  --vp-c-brand-1: var(--optix-moss);
+  --vp-c-brand-2: var(--optix-moss-hover);
+  --vp-c-brand-3: var(--optix-moss);
+  --vp-c-brand-soft: rgba(47, 74, 58, 0.12);
+  --vp-c-brand: var(--vp-c-brand-1);
+
+  --vp-c-tip-1: var(--vp-c-brand-1);
+  --vp-c-tip-2: var(--vp-c-brand-2);
+  --vp-c-tip-3: var(--vp-c-brand-3);
+  --vp-c-tip-soft: var(--vp-c-brand-soft);
+  --vp-c-note-1: var(--vp-c-brand-1);
+  --vp-c-note-2: var(--vp-c-brand-2);
+  --vp-c-note-3: var(--vp-c-brand-3);
+  --vp-c-note-soft: var(--vp-c-brand-soft);
+
+  --vp-c-warning-1: var(--optix-ochre-ink);
+  --vp-c-warning-2: var(--optix-ochre);
+  --vp-c-warning-3: var(--optix-ochre);
+  --vp-c-warning-soft: rgba(154, 107, 31, 0.12);
+  --vp-c-danger-1: var(--optix-danger);
+  --vp-c-danger-2: var(--optix-danger);
+  --vp-c-danger-3: var(--optix-danger);
+  --vp-c-danger-soft: rgba(158, 59, 47, 0.12);
+  --vp-c-caution-1: var(--vp-c-danger-1);
+  --vp-c-caution-2: var(--vp-c-danger-2);
+  --vp-c-caution-3: var(--vp-c-danger-3);
+  --vp-c-caution-soft: var(--vp-c-danger-soft);
+
+  /* Warm neutral tints for alt buttons, inline code, and hover wash. */
+  --vp-c-default-1: #ddd6c6;
+  --vp-c-default-2: #e5dfd2;
+  --vp-c-default-3: #ece7da;
+  --vp-c-default-soft: rgba(93, 97, 88, 0.12);
+}
+
+.dark {
+  --optix-paper: #141713;
+  --optix-surface: #1b1f1a;
+  --optix-elevated: #20251e;
+  --optix-ink: #ece9df;
+  --optix-muted: #a4a89b;
+  --optix-faint: #7e8278;
+  --optix-line: #333a31;
+  --optix-moss: #9cc4a7;
+  --optix-moss-hover: #b7d3bf;
+  --optix-moss-dark: #3f6b52;
+  --optix-moss-soft: #26332a;
+  --optix-ochre: #d6a95f;
+  --optix-ochre-ink: #d6a95f;
+  --optix-danger: #e08a72;
+
+  --vp-c-bg: var(--optix-paper);
+  --vp-c-bg-alt: var(--optix-surface);
+  --vp-c-bg-elv: var(--optix-elevated);
+  --vp-c-bg-soft: var(--optix-surface);
+  --vp-c-text-1: var(--optix-ink);
+  --vp-c-text-2: var(--optix-muted);
+  --vp-c-text-3: var(--optix-faint);
+  --vp-c-divider: var(--optix-line);
+  --vp-c-border: var(--optix-line);
+  --vp-c-gutter: var(--optix-line);
+
+  --vp-c-brand-1: var(--optix-moss);
+  --vp-c-brand-2: var(--optix-moss-hover);
+  --vp-c-brand-3: var(--optix-moss-dark);
+  --vp-c-brand-soft: rgba(156, 196, 167, 0.16);
+  --vp-c-brand: var(--vp-c-brand-1);
+
+  --vp-c-tip-1: var(--vp-c-brand-1);
+  --vp-c-tip-2: var(--vp-c-brand-2);
+  --vp-c-tip-3: var(--vp-c-brand-3);
+  --vp-c-tip-soft: var(--vp-c-brand-soft);
+  --vp-c-note-1: var(--vp-c-brand-1);
+  --vp-c-note-2: var(--vp-c-brand-2);
+  --vp-c-note-3: var(--vp-c-brand-3);
+  --vp-c-note-soft: var(--vp-c-brand-soft);
+
+  --vp-c-warning-1: var(--optix-ochre-ink);
+  --vp-c-warning-2: var(--optix-ochre);
+  --vp-c-warning-3: var(--optix-ochre);
+  --vp-c-warning-soft: rgba(214, 169, 95, 0.16);
+  --vp-c-danger-1: var(--optix-danger);
+  --vp-c-danger-2: var(--optix-danger);
+  --vp-c-danger-3: var(--optix-danger);
+  --vp-c-danger-soft: rgba(224, 138, 114, 0.16);
+  --vp-c-caution-1: var(--vp-c-danger-1);
+  --vp-c-caution-2: var(--vp-c-danger-2);
+  --vp-c-caution-3: var(--vp-c-danger-3);
+  --vp-c-caution-soft: var(--vp-c-danger-soft);
+
+  --vp-c-default-1: #3a4036;
+  --vp-c-default-2: #31372e;
+  --vp-c-default-3: #272d25;
+  --vp-c-default-soft: rgba(164, 168, 155, 0.16);
+}
+
+/* ----------------------------------------------------------------- layout -- */
+
+:root {
+  /* Was 1440px. */
+  --vp-layout-max-width: 100%;
+
+  /* Breathing room at the page edges so full-width text never touches the
+     viewport border; grows with the screen instead of staying at 32px. */
+  --optix-page-gutter: clamp(1.5rem, 3vw, 4.5rem);
+
+  /* Set to a length (e.g. 90rem) to bring back a readable measure, or keep
+     `none` for a truly edge-to-edge prose column. */
+  --optix-content-max: none;
+}
+
+/* ---------------------------------------------------------------- header -- */
+
+/* The nav bar keeps its items aligned with the content below it. */
+.VPNav .container {
+  max-width: none !important;
+  padding-left: var(--optix-page-gutter) !important;
+  padding-right: var(--optix-page-gutter) !important;
+}
+
+/* ------------------------------------------------------------------ home -- */
+
+/* Hero and feature grid span the viewport instead of 1152px. */
+.VPHero .container,
+.VPFeatures .container {
+  max-width: none !important;
+  padding-left: var(--optix-page-gutter) !important;
+  padding-right: var(--optix-page-gutter) !important;
+}
+
+/* Leads with a real margin on ultra-wide screens rather than stretching the
+   headline over the whole width. */
+.VPHero.has-image .main {
+  max-width: 40rem !important;
+}
+
+/* CJK headlines are set in the same large size as the Latin one, but every
+   CJK glyph is a full em wide, so the twelve-character Chinese title overflows
+   even at 56rem and leaves one orphan character on the next line. One size
+   step down plus a full-width block keeps it on a single line. */
+html[lang='zh-CN'] .VPHero.has-image .main {
+  max-width: min(48rem, 60%) !important;
+}
+
+html[lang='zh-CN'] .VPHero .heading {
+  display: block !important;
+}
+
+html[lang='zh-CN'] .VPHero .text {
+  display: block !important;
+  width: 100%;
+  font-size: clamp(2.25rem, 3.4vw, 3rem) !important;
+}
+
+/* The illustration keeps its intrinsic 392px box: letting it flex with the
+   shell scaled the art up to the full viewport height, and a bare
+   `flex: 0 0 auto` collapsed it to zero width. */
+.VPHero .image {
+  flex: 0 0 auto !important;
+  width: min(392px, 85vw) !important;
+}
+
+/* Hero text sits at the left edge and the art at the right edge instead of
+   both hugging the left side. */
+.VPHero .container {
+  justify-content: space-between !important;
+}
+
+/* Eight feature cards in a fixed three-column grid leave a wide hole on
+   ultra-wide screens. VitePress lays the cards out as flex items (`.item`
+   with `width: calc(100% / 3)`), so the column count is a width override,
+   not a grid template. */
+@media (min-width: 1600px) {
+  .VPFeatures .item {
+    /* 25% alone overflows: the flex gap is added on top of the width. */
+    width: calc(25% - 24px) !important;
+  }
+}
+
+/* The grid already uses auto-fit; this only widens the gap on large screens. */
+.VPFeatures .items {
+  gap: clamp(1rem, 1.5vw, 2rem);
+}
+
+/* ------------------------------------------------------------------ docs -- */
+
+/* Removes the 688px / 784px / 1104px caps on the reading column. */
+.VPDoc .container,
+.VPDoc .content,
+.VPDoc .content-container,
+.VPDoc.has-aside .content-container,
+.VPDoc:not(.has-sidebar) .container,
+.VPDoc:not(.has-sidebar) .content {
+  max-width: var(--optix-content-max) !important;
+}
+
+/* Wide tables scroll inside their own box instead of forcing the page to
+   scroll horizontally. */
+.vp-doc div[class*='language-'],
+.vp-doc .table-wrapper {
+  max-width: 100%;
+}
