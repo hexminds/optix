@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.7
+version: 1.8
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -310,5 +310,5 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 
 - **Changes**: the user explicitly accepted ADR-0003 through the option card. Its status is now `Accepted` and `source_of_truth` is `true`; the ADR index, governed document map, snapshot and handoff reflect that. No code changed.
 - **Commands and results**: the option-card answer is the authorization record; implementation cards are now allowed to open under ADR-0003. Governance gates are re-run after the record updates.
-- **Open issues**: the acceptance batch is uncommitted; the FUNDING deletion remains a separate decision.
-- **Commit hash**: none; commit requires explicit authorization.
+- **Open issues**: the only remaining working-tree change is the pre-existing `.github/FUNDING.yml` deletion.
+- **Commit hash**: `673a400`, pushed to `master`.

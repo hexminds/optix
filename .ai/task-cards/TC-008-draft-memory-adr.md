@@ -2,7 +2,7 @@
 card_id: TC-008
 title: Draft the memory ownership and allocation strategy ADR
 level: L2
-status: Confirmed
+status: Done
 owner: maintainers
 created: 2026-12-06
 related_adr: [ADR-0003]
@@ -62,7 +62,7 @@ L2: the ADR defines a future public API addition (an arena adapter) and ownershi
 - [x] The ADR index and governed document map list ADR-0003; all gate checks pass (`check_docs` 32 docs / 155 links / 156 refs / 3 ADRs, `doc_version --check` 0 stale, `check_context_budget` and all three self-tests green).
 - [x] Status 1.10 -> 1.11, chronicle 1.5 -> 1.6, handoff and card index record the proposal.
 - [x] No implementation code was written.
-- [ ] No commit without explicit authorization: the batch remains uncommitted.
+- [x] Commit message includes type prefix and anchor: `673a400` pushed to `origin/master`.
 
 ## Documents to synchronize
 
@@ -78,4 +78,4 @@ L2: the ADR defines a future public API addition (an arena adapter) and ownershi
 - Drafted `docs/adr/0003-memory-ownership-strategy.md` as `Proposed`; the decision keeps `optix_allocator` unchanged, adds an opt-in arena adapter, transfers subcommand values on matching allocators, and routes internal helpers through the resolved allocator or stack storage.
 - Indexed the ADR in both `docs/adr/README.md` and the governed document map `docs/README.md`.
 - The first gate run reported undefined `TC-009`/`TC-010` references and a missing document-map row. Future cards were described without reserved IDs, the ADR was added to `docs/README.md`, and `docs/README.md` was added to the card whitelist. No gate was bypassed.
-- The user explicitly accepted ADR-0003 at 2026-12-06T01:47:38+08:00; its status, both indexes, the snapshot, chronicle and handoff were updated. The card stays `Confirmed` only because the batch is not committed.
+- The user explicitly accepted ADR-0003 at 2026-12-06T01:47:38+08:00; its status, both indexes, the snapshot, chronicle and handoff were updated. The batch was committed as `673a400` and pushed after explicit authorization; the card is `Done`.
