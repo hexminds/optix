@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.0
+version: 1.1
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-05
@@ -14,12 +14,12 @@ source_of_truth: true
 >
 > **Session startup (P0)**: run `python tools/check_context_budget.py --boot` first (exit code 1 above 20,000 tokens; report the number to the user before continuing) -> this file in full -> newest handoff in `.ai/sessions/` -> locate relevant sections via `README.md` and read only 1–3 segments. Never read `development-log.md` whole.
 
-## Current stage: committed abbreviation contract, allocator snapshots restored
+## Current stage: clean handoff, three commits on master
 
 - **Completed**: the AI collaboration model was introduced on 2026-12-04 — `AGENTS.md`, ten process documents, `.ai/` records, three local gates, and this snapshot. The project was then renamed to optix and the engineering baseline in `docs/development/` was written with real project facts. The library, its CTest suite, the VitePress site, the staged-install consumer chain and the complete bilingual usage guide have all been executed and verified. On 2026-12-05 the local AI memory was promoted into the governed record tree and a git repository was initialized on `master`.
 - **Completed**: TC-002 / ADR-0002 was committed as `40fc07e` after the baseline `452963f`. Every abbreviated long spelling warns, lists candidates, continues parsing and blocks execution; shell completion offers full names only. On 2026-12-05 the two allocator-snapshot tests were restored to their original tag-allocator semantics and BUG-002 was closed as not reproducible against the current tree.
 - **Library baseline**: CMake + CTest; Debug and Release configurations are the supported verification paths; C99+ and C++20 consumers must compile.
-- **Repository state**: commits `452963f` (baseline) and `40fc07e` (TC-002) on `master`, no remote. Local test restoration and document updates are uncommitted; a further commit requires explicit authorization.
+- **Repository state**: three commits on `master`, no remote, clean working tree — `452963f` baseline, `40fc07e` TC-002, `cc382eb` allocator-snapshot restoration. No bug ledger entry remains open; a further commit requires explicit authorization.
 
 | Date | Card | Content |
 | --- | --- | --- |
@@ -34,7 +34,8 @@ source_of_truth: true
 | 2026-12-05 | cmocka test framework | Replaced the home-grown `test_framework.h` with vendored cmocka 2.0.2 (Apache-2.0) under `tests/vendor/cmocka/`; all 25 default tests migrated to `assert_*`, `cmocka_unit_test`, and `cmocka_run_group_tests`, so assertion failures now yield a real non-zero exit instead of the old framework's false `[PASS]`. Two allocator-snapshot tests were narrowed after cmocka exposed a latent crash when the process-global default allocator is changed around `optix_register_type` / `optix_i18n_set`. CTest 25/25 pass in Release and `OPTIX_WERROR=ON` is clean. |
 | 2026-12-05 | Complete usage guide | Added `docs/guide/usage-guide.md` and its zh-CN mirror: 30 sections, 28 complete snippets compiled and run with MSVC, both locales linked from navigation and README. Gates and the 151-page VitePress build are green. Documented drift is recorded as "Current limitations", not silently repeated. |
 | 2026-12-05 | TC-002 / ADR-0002 | Implemented the correctness-first abbreviation policy: every non-exact prefix warns, lists candidates, is never applied, and blocks execution while parsing continues. Added `optix_complete_matches()`, the `completion` demo and six dedicated tests. Debug and Release CTest 26/26; BUG-003 closed; committed as `40fc07e`. |
-| 2026-12-05 | BUG-002 closure | Reproduced the historical allocator-snapshot scenario three ways against the current tree (pure C with a valid allocator, pure C with the original tag allocator, and the original tests under cmocka); none crashed. Restored the two tests to their original allocator-ownership assertions and closed BUG-002 as not reproducible. Debug and Release CTest 26/26 with `OPTIX_WERROR=ON`. |
+| 2026-12-05 | BUG-002 closure | Reproduced the historical allocator-snapshot scenario three ways against the current tree (pure C with a valid allocator, pure C with the original tag allocator, and the original tests under cmocka); none crashed. Restored the two tests to their original allocator-ownership assertions and closed BUG-002 as not reproducible. Debug and Release CTest 26/26 with `OPTIX_WERROR=ON`; committed as `cc382eb`. |
+| 2026-12-05 | Stage handoff | Marked the session complete, closed all three bug-ledger entries, corrected stale statements in the handoff and status snapshot, and queued mirror build verification as the next agent's first action. |
 | 2026-12-05 | Cross-agent records | Promoted `.workbuddy/memory/` conclusions into `.ai/sessions/SESSION-20261205-01.md`, `.ai/bug-log.md` and both engineering snapshots; rewrote pointers; deleted duplicated local logs. Initialized git on `master` with no commit. |
 
 ## Key facts (basis for planning)
@@ -48,9 +49,9 @@ source_of_truth: true
 
 ## Next steps (suggested order)
 
-1. Verify the mirror build definitions below; BUG-002 is closed and the allocator-snapshot assertions are active again.
-3. Verify the mirror build definitions (Meson, xmake, Conan, vcpkg) and `OPTIX_BUILD_BENCHMARKS=ON`; `meson.build` now uses `install_subdir()`.
-4. For any product change, start with `AGENTS.md` §2, the context matrix in `process/ai-workflow.md` §3, and the engineering baseline in `development/README.md`.
+1. Verify the mirror build definitions (Meson, xmake, Conan, vcpkg) and `OPTIX_BUILD_BENCHMARKS=ON`; `meson.build` now uses `install_subdir()`. Record measured results and fix only metadata errors with reproducible evidence.
+2. Decide the prose-width cap (`--optix-content-max` in `theme/custom.css`) if the current fluid column is too wide on large displays; rebuild and verify both locales.
+3. For any product change, start with `AGENTS.md` §2, the context matrix in `process/ai-workflow.md` §3, and the engineering baseline in `development/README.md`.
 
 ## Open items
 
@@ -64,4 +65,5 @@ source_of_truth: true
 | Abbreviation contract | Completed 2026-12-05 under TC-002 / ADR-0002; BUG-003 closed, verified in both builds and committed as `40fc07e` | `.ai/task-cards/TC-002-abbreviation-warning.md` |
 | AI memory promotion | Completed 2026-12-05: durable conclusions are in `.ai/` and `docs/`; local dated logs deleted | `.ai/sessions/SESSION-20261205-01.md` |
 | Allocator snapshots | BUG-002 closed on 2026-12-05 as not reproducible; both snapshot tests restored and passing in Debug and Release | `.ai/bug-log.md` |
-| Commit authorization | `452963f` (baseline) and `40fc07e` (TC-002) committed on `master`; current test/document updates uncommitted; no remote | `.ai/sessions/SESSION-20261205-01.md` |
+| Commit authorization | `452963f`, `40fc07e` and `cc382eb` committed on `master`; clean working tree, no remote | `.ai/sessions/SESSION-20261205-01.md` |
+| Bug ledger | BUG-001, BUG-002 and BUG-003 all closed; no open entry remains | `.ai/bug-log.md` |

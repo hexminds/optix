@@ -20,7 +20,7 @@ Entry fields:
 Symptom / Trigger / Root cause / Fix / Verification / Lesson
 ```
 
-## BUG-001 — VitePress preview serves a stale asset list
+## BUG-001 — VitePress preview serves a stale asset list (closed)
 
 - **Date**: 2026-12-04T17:20:00+08:00
 - **Category**: environment
@@ -42,13 +42,13 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 - **Verification**: pure-C repros with a valid tracked allocator and with the original tag allocator both exit 0; the original snapshot tests pass 2/2 under cmocka with `allocator_tag_mismatch == 0`; Debug and Release clean builds with `OPTIX_WERROR=ON` pass CTest 26/26.
 - **Lesson**: reproduce a reported crash against the current tree before changing library code; mixed C/C++ targets and CRT or linkage settings can produce allocator crashes that resemble library defects. Keep the snapshot tests enabled: they are the direct coverage of the allocator-ownership contract.
 
-## BUG-003 — Unique abbreviation reported as ambiguous
+## BUG-003 — Unique abbreviation reported as ambiguous (closed)
 
 - **Date**: 2026-12-05T22:29:00+08:00
 - **Symptom**: `options.exe --nam foo` and `--n foo` print `Error: option is ambiguous` although `name` is the only matching long option; no candidates are listed.
 - **Trigger**: `parse_long_option()` sets `ambiguous` on the first non-exact prefix match and never clears it unless an exact name appears.
 - **Root cause**: the match count is never computed; the flag conflates "one prefix hit" with "several prefix hits". The same code exists in the upstream `muhammad/argparse-c`, so this is inherited rather than introduced by the rename.
-- **Fix**: planned in ADR-0002 / TC-002 — warn on every non-exact prefix, list the full candidates, block execution while continuing to parse. Not implemented yet.
+- **Fix**: implemented in ADR-0002 / TC-002 — warn on every non-exact prefix, list the full candidates, block execution while continuing to parse. See the resolution below.
 - **Verification**: reproduced with `build/debug/examples/options.exe`; `tests/test_abbreviation.c` was written first and failed at the red stage because the new symbols did not exist.
 - **Lesson**: count matches before deciding on ambiguity; the first prefix hit is not evidence of a conflict.
 

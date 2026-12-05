@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 0.5
+version: 0.6
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-05
@@ -207,4 +207,14 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Scope**: two test files and the governed record tree; no library or public API change.
 - **Commands and results**: two standalone C repros exited 0; the original snapshot tests passed 2/2 under cmocka with `allocator_tag_mismatch == 0`. Clean Debug and Release builds with `OPTIX_WERROR=ON` passed CTest 26/26 in both. The only warning remains the pre-existing vendored cmocka `strerror` deprecation.
 - **Open issues**: the mirror build definitions (Meson, xmake, Conan, vcpkg) are still unexecuted; prose width remains a user decision.
-- **Commit hash**: none for this batch; TC-002 was committed separately as `40fc07e`.
+- **Commit hash**: `cc382eb` (test(allocator): BUG-002 restore allocator snapshot assertions).
+
+---
+
+## 2026-12-05T23:20:59+08:00 — Stage handoff
+
+- **Changes**: marked `.ai/sessions/SESSION-20261205-01.md` Complete, replaced its stale pending items with a clean-state summary and a concrete first action, and marked all three bug-ledger entries closed (including an outdated "not implemented" line in BUG-003). Updated `docs/development-status.md` to version 1.1 with the three-commit state, de-duplicated next steps and a bug-ledger row.
+- **Scope**: governed record tree only; no library, test or user-doc change.
+- **Commands and results**: `check_docs` 31 docs / 150 links / 94 refs, `doc_version --check` 0 stale, `check_context_budget --boot` ok, all three self-tests green, working tree clean before this handoff edit.
+- **Open issues**: mirror build definitions and the prose-width decision are queued, not blocking.
+- **Commit hash**: none for this handoff batch; requires explicit authorization.
