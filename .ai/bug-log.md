@@ -56,7 +56,7 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 
 - Fixed under TC-002 / ADR-0002: `parse_long_option()` collects every prefix match, accepts only exact names, and emits a candidate-listing warning for any abbreviation. The result is non-`OPTIX_OK` so callers do not execute, while parsing continues. Verified by six dedicated tests and CTest 26/26 in Debug and Release. BUG-003 is closed.
 
-## BUG-004 — Help/version actions clear an existing abbreviation diagnostic (open)
+## BUG-004 — Help/version actions clear an existing abbreviation diagnostic (closed)
 
 - **Date**: 2026-12-05T23:25:47+08:00
 - **Symptom**: a command line such as `prog --nam foo --version` can return `OPTIX_OK` even though `--nam` already printed an abbreviation or ambiguity warning. ADR-0002 requires the result to stay non-`OPTIX_OK` so the caller does not execute.
@@ -72,6 +72,16 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 - Red evidence: `ctest --test-dir build/debug -R '^test_abbreviation$' --output-on-failure` failed 2 of 8 cases with `10 != 0` for both new cases.
 - Green evidence: the same command passes 8/8; full Debug and Release CTest pass 26/26 in each with `OPTIX_WERROR=ON`.
 - BUG-004 is closed.
+
+## BUG-005 — Meson test sources fail under Clang with MSVC headers (open)
+
+- **Date**: 2026-12-05T23:46:50+08:00
+- **Symptom**: after the Meson metadata repair, `meson compile -C build/meson-options5` still fails on three test objects under Clang 23.1.4 with MSVC/Windows SDK headers: `test_lazy.c`, `test_thread.c` and `test_basic.c`. The CMake/MSVC path remains green at CTest 26/26 in Debug and Release.
+- **Trigger**: `meson setup -Dtests=true -Dexamples=true -Dbenchmarks=true` with `CC=clang`, `CXX=clang++`, C99 and warning level 3; optional targets other than these three objects compile and link.
+- **Root cause**: latent test-source portability issues, not Meson metadata: `getenv()` is used without including `<stdlib.h>` in `tests/test_lazy.c:13`; `_putenv_s()` is undeclared in `tests/test_thread.c:40,48`; and `tests/test_basic.c:276-277` registers two `void(void)` functions as cmocka's `void(void **)` callback type. Clang treats these as errors; MSVC `/W4` does not.
+- **Fix**: not applied in this batch. `docs/development-status.md` limits this step to metadata errors with reproducible evidence; changing test sources needs its own task card and a red/green verification.
+- **Verification**: exact failures captured from the incremental compile; default Meson configure/build, optional configure, examples, benchmarks and staged install all succeeded. No library source or CMake behavior changed.
+- **Lesson**: a second compiler exposes test-source defects that the primary MSVC path hides. Keep mirror-build metadata fixes separate from test-code fixes so the evidence stays attributable.
 
 ## Known limitations (not bugs)
 

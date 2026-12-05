@@ -2,7 +2,7 @@
 card_id: TC-002
 title: Reject abbreviated long options with a non-blocking warning and complete with full names
 level: L2
-status: Confirmed
+status: Done
 owner: maintainers
 created: 2026-12-05
 related_adr: [ADR-0002]

@@ -2,7 +2,7 @@
 card_id: TC-003
 title: Preserve parser diagnostics when help or version actions are parsed
 level: L0
-status: Confirmed
+status: Done
 owner: maintainers
 created: 2026-12-05
 related_adr: [ADR-0002]
@@ -66,16 +66,16 @@ L0: a bug fix matching an existing, accepted definition. The public contract is 
 - [x] Full verification per the corresponding row of AGENTS.md §2.2: Debug and Release clean builds with `OPTIX_WERROR=ON`, CTest 26/26 in each.
 - [x] Generated artifacts regenerated and checked where applicable: none involved.
 - [x] Controlled documents version-bumped once in this task: status 1.2 -> 1.3, log 0.7 -> 0.8.
-- [ ] Commit message includes type prefix and anchor: commit not authorized in this turn.
+- [x] Commit message includes type prefix and anchor: `f2eb6ef` `fix(parser): TC-003 preserve diagnostics through help/version actions`.
 - [x] No new compiler warnings from the changed project sources; pre-existing vendored cmocka and D9025 warnings remain.
 
 ## Documents to synchronize
 
-- [ ] `docs/development-status.md`
-- [ ] `docs/development-log.md`
-- [ ] `.ai/bug-log.md` BUG-004 closure
-- [ ] `.ai/sessions/SESSION-20261205-01.md`
-- [ ] `.ai/task-cards/INDEX.md`
+- [x] `docs/development-status.md`
+- [x] `docs/development-log.md`
+- [x] `.ai/bug-log.md` BUG-004 closure
+- [x] `.ai/sessions/SESSION-20261205-02.md`
+- [x] `.ai/task-cards/INDEX.md`
 
 ## Actual changes / Deviations (fill in on completion)
 
@@ -83,4 +83,4 @@ L0: a bug fix matching an existing, accepted definition. The public contract is 
 - `tests/test_abbreviation.c`: added `test_abbreviation_diagnostic_survives_version_action` and `test_abbreviation_diagnostic_survives_help_action`; both assert the abbreviation code and original `--nam` diagnostic survive a later help/version action.
 - Record tree: `.ai/bug-log.md` BUG-004 closed, `.ai/task-cards/INDEX.md` indexed TC-003, status and log version-bumped, session handoff appended.
 - Red evidence: 2 of 8 `test_abbreviation` cases failed with `10 != 0` before the fix. Green evidence: 8/8 pass after the fix; full Debug and Release CTest 26/26 in each with `OPTIX_WERROR=ON`.
-- Deviations: none. Commit is intentionally pending explicit authorization, so the card stays `Confirmed` until committed.
+- Deviations: none. Committed as `f2eb6ef` after the user authorized the commit and public remote.

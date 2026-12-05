@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 0.8
+version: 0.9
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-05
@@ -237,4 +237,14 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Scope**: L0 fix under ADR-0002 with a Confirmed TC-003 card; no public header, CLI text, diagnostic string or user guide change.
 - **Commands and results**: red `ctest --test-dir build/debug -R '^test_abbreviation$'` failed 2/8 cases with `10 != 0`; green same command passed 8/8; clean Debug and Release builds with `OPTIX_WERROR=ON` passed CTest 26/26 in each. `check_docs` ok (31 docs / 150 links / 111 refs), `doc_version --check` 0 stale, `check_context_budget --boot` ok (~9,338 tokens), all three self-tests green.
 - **Open issues**: TC-003 is uncommitted; mirror build verification, the prose-width decision and the remaining comparison-driven improvements are still queued.
-- **Commit hash**: none; commit requires explicit authorization.
+- **Commit hash**: `f2eb6ef` after the authorized commit in the next batch.
+
+---
+
+## 2026-12-05T23:46:50+08:00 — Publication, TC-004 and Meson mirror verification
+
+- **Changes**: the user authorized a commit and a public remote. `hexminds/optix` was created and `master` pushed with six commits. TC-004 repaired the context-size gate after a rejected pre-commit attempt, and the oversized handoff was split without deleting text. TC-005 repaired measured Meson defects: compiler language IDs, `cmake` config format, library-only `werror`, and three missing sub-build files. Root `README.md` now states the same copyright holder as `LICENSE`.
+- **Scope**: build metadata, governance records and one user-facing copyright line; no library source or CMake contract change.
+- **Commands and results**: Meson 1.12.1 + Clang 23.1.4 + Ninja configured the default tree and compiled `liboptix.a` (27/27 objects); optional configure produced 44 targets, with examples and benchmarks compiling and a staged install containing all headers plus `optix.pc`. `cmake -DOPTIX_BUILD_BENCHMARKS=ON` built and ran `bench_optix.exe` to completion under MSVC. `vcpkg.json` parsed as JSON and `conanfile.py` parsed as Python; xmake/Conan/vcpkg executables were unavailable. `reg.exe` is blocked by the sandbox, so MSVC-based Meson compiler detection was not measured. MSVC compiler detection was replaced with Clang for the Meson run; the CMake/MSVC path remains the primary verification.
+- **Open issues**: BUG-005 records three test sources that fail under Clang with MSVC headers (`test_lazy.c`, `test_thread.c`, `test_basic.c`). The prose-width decision and the comparison-driven backlog remain queued.
+- **Commit hash**: TC-004 `cfa7f9a`, TC-003 `f2eb6ef`; the Meson/README batch is pending explicit authorization.

@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.3
+version: 1.4
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-05
@@ -14,12 +14,13 @@ source_of_truth: true
 >
 > **Session startup (P0)**: run `python tools/check_context_budget.py --boot` first (exit code 1 above 20,000 tokens; report the number to the user before continuing) -> this file in full -> newest handoff in `.ai/sessions/` -> locate relevant sections via `README.md` and read only 1–3 segments. Never read `development-log.md` whole.
 
-## Current stage: clean handoff, three commits on master
+## Current stage: published on master, mirror verification in progress
 
 - **Completed**: the AI collaboration model was introduced on 2026-12-04 — `AGENTS.md`, ten process documents, `.ai/` records, three local gates, and this snapshot. The project was then renamed to optix and the engineering baseline in `docs/development/` was written with real project facts. The library, its CTest suite, the VitePress site, the staged-install consumer chain and the complete bilingual usage guide have all been executed and verified. On 2026-12-05 the local AI memory was promoted into the governed record tree and a git repository was initialized on `master`.
 - **Completed**: TC-002 / ADR-0002 was committed as `40fc07e` after the baseline `452963f`. Every abbreviated long spelling warns, lists candidates, continues parsing and blocks execution; shell completion offers full names only. On 2026-12-05 the two allocator-snapshot tests were restored to their original tag-allocator semantics and BUG-002 was closed as not reproducible against the current tree.
+- **Completed**: TC-003 and TC-004 were committed as `f2eb6ef` and `cfa7f9a` after the user authorized a commit and a public remote. `https://github.com/hexminds/optix` was created and `master` pushed. The first commit attempt was rejected by the pre-commit hook; the size gate was repaired instead of bypassed and the oversized handoff was split without deleting text.
+- **Repository state**: six commits on `master`, tracking `origin/master` — `452963f`, `40fc07e`, `cc382eb`, `4a16df8`, `cfa7f9a`, `f2eb6ef`. The current Meson-mirror and README copyright batch is uncommitted.
 - **Library baseline**: CMake + CTest; Debug and Release configurations are the supported verification paths; C99+ and C++20 consumers must compile.
-- **Repository state**: three commits on `master`, no remote — `452963f` baseline, `40fc07e` TC-002, `cc382eb` allocator-snapshot restoration. TC-003 / BUG-004 changes are present in the working tree and are not committed; a further commit requires explicit authorization.
 
 | Date | Card | Content |
 | --- | --- | --- |
@@ -35,7 +36,11 @@ source_of_truth: true
 | 2026-12-05 | Complete usage guide | Added `docs/guide/usage-guide.md` and its zh-CN mirror: 30 sections, 28 complete snippets compiled and run with MSVC, both locales linked from navigation and README. Gates and the 151-page VitePress build are green. Documented drift is recorded as "Current limitations", not silently repeated. |
 | 2026-12-05 | TC-002 / ADR-0002 | Implemented the correctness-first abbreviation policy: every non-exact prefix warns, lists candidates, is never applied, and blocks execution while parsing continues. Added `optix_complete_matches()`, the `completion` demo and six dedicated tests. Debug and Release CTest 26/26; BUG-003 closed; committed as `40fc07e`. |
 | 2026-12-05 | BUG-002 closure | Reproduced the historical allocator-snapshot scenario three ways against the current tree (pure C with a valid allocator, pure C with the original tag allocator, and the original tests under cmocka); none crashed. Restored the two tests to their original allocator-ownership assertions and closed BUG-002 as not reproducible. Debug and Release CTest 26/26 with `OPTIX_WERROR=ON`; committed as `cc382eb`. |
-| 2026-12-05 | TC-003 / BUG-004 | Help and version actions no longer clear an earlier parser diagnostic. Two red tests first failed with `10 != 0`; both pass after the fix, with full Debug and Release CTest 26/26 in each and `OPTIX_WERROR=ON`. |
+| 2026-12-05 | TC-003 / BUG-004 | Help and version actions no longer clear an earlier parser diagnostic. Two red tests first failed with `10 != 0`; both pass after the fix, with full Debug and Release CTest 26/26 in each and `OPTIX_WERROR=ON`. Committed as `f2eb6ef`. |
+| 2026-12-05 | TC-004 / pre-commit | Context-size gate now skips dependency and generated trees; a red-first selftest covers it. The oversized `SESSION-20261205-01.md` was split into `SESSION-20261205-02.md` with all text preserved. Committed as `cfa7f9a`. |
+| 2026-12-05 | Remote publication | Created the public `hexminds/optix` repository after an explicit option-card choice, added `origin`, and pushed the six existing `master` commits. |
+| 2026-12-05 | TC-005 / Meson mirror | Measured and repaired Meson metadata: valid compiler language IDs, `cmake` format for the vendored config, `werror` scoped to the library only, and missing `tests/`, `examples/`, `benchmarks/` build files. Default and optional configurations succeed; staged install verified; three test sources still fail under Clang and are recorded as BUG-005. |
+| 2026-12-05 | README copyright | Root `README.md` license line now matches `LICENSE`: `Copyright (c) 2026 HexMinds`. |
 | 2026-12-05 | Stage handoff | Marked the session complete, closed all three bug-ledger entries, corrected stale statements in the handoff and status snapshot, and queued mirror build verification as the next agent's first action. |
 | 2026-12-05 | Cross-agent records | Promoted `.workbuddy/memory/` conclusions into `.ai/sessions/SESSION-20261205-01.md`, `.ai/bug-log.md` and both engineering snapshots; rewrote pointers; deleted duplicated local logs. Initialized git on `master` with no commit. |
 
@@ -50,10 +55,11 @@ source_of_truth: true
 
 ## Next steps (suggested order)
 
-1. Verify the mirror build definitions (Meson, xmake, Conan, vcpkg) and `OPTIX_BUILD_BENCHMARKS=ON`; `meson.build` now uses `install_subdir()`. Record measured results and fix only metadata errors with reproducible evidence.
-2. Decide the prose-width cap (`--optix-content-max` in `theme/custom.css`) if the current fluid column is too wide on large displays; rebuild and verify both locales.
-3. Continue the comparison-driven backlog: subcommand callbacks on failed subparses, response-file diagnostics, configurable option ordering, and built-in help/version semantics. Each needs a design decision before code.
-4. For any product change, start with `AGENTS.md` §2, the context matrix in `process/ai-workflow.md` §3, and the engineering baseline in `development/README.md`.
+1. Fix BUG-005 under its own task card: add the missing standard headers and correct the two cmocka callback signatures in `tests/test_lazy.c`, `tests/test_thread.c` and `tests/test_basic.c`, then re-run `meson test` with Clang and the full CMake CTest set.
+2. Execute xmake and Conan with their real toolchains; vcpkg and `conanfile.py` currently have only static validation. Do not change their metadata without a reproducible failure.
+3. Decide the prose-width cap (`--optix-content-max` in `theme/custom.css`) if the current fluid column is too wide on large displays; rebuild and verify both locales.
+4. Continue the comparison-driven backlog: subcommand callbacks on failed subparses, response-file diagnostics, configurable option ordering, and built-in help/version semantics. Each needs a design decision before code.
+5. For any product change, start with `AGENTS.md` §2, the context matrix in `process/ai-workflow.md` §3, and the engineering baseline in `development/README.md`.
 
 ## Open items
 
@@ -62,10 +68,10 @@ source_of_truth: true
 | Baseline docs | Completed on 2026-12-04 as `docs/development/` semantic pages; no numeric prefixes remain outside ADRs | `docs/README.md` §1 |
 | CTest baseline | Completed 2026-12-05: 26/26 pass in Debug and Release with MSVC 14.52, `OPTIX_WERROR=ON` clean | `development-log.md` |
 | VitePress build | Completed 2026-12-05: 151 pages, sitemap, zero dead links; both locales checked in built output | `development-log.md` |
-| Mirror build systems | Not executed: Meson, xmake, Conan, vcpkg, and the benchmarks target | Verify, then record measured results here |
+| Mirror build systems | Meson configured and compiled with Clang/Ninja after TC-005; default and optional targets configure, staged install contains headers and `optix.pc`. Three test sources still fail to compile (BUG-005). `OPTIX_BUILD_BENCHMARKS=ON` built and ran with CMake/MSVC. `vcpkg.json` is valid JSON and `conanfile.py` parses, but neither tool nor xmake was available, so those three remain statically checked only. | Fix BUG-005, then execute xmake/Conan where available |
 | Prose width | Fully fluid; at 2560 CSS px the reading column is ~1874px. `--optix-content-max` in `theme/custom.css` can cap it without affecting the rest of the full-width layout. | Decision needed from the user |
-| Abbreviation contract | Completed 2026-12-05 under TC-002 / ADR-0002 and TC-003; BUG-003 and BUG-004 closed, verified in both builds. TC-002 is committed as `40fc07e`; TC-003 is uncommitted. | `.ai/task-cards/TC-002-abbreviation-warning.md`, `.ai/task-cards/TC-003-preserve-diagnostic-on-help-version.md`, `.ai/bug-log.md` |
-| AI memory promotion | Completed 2026-12-05: durable conclusions are in `.ai/` and `docs/`; local dated logs deleted | `.ai/sessions/SESSION-20261205-01.md` |
+| Abbreviation contract | Completed 2026-12-05 under TC-002 / ADR-0002 and TC-003; BUG-003 and BUG-004 closed, verified in both builds and committed as `40fc07e` and `f2eb6ef`. | `.ai/task-cards/TC-002-abbreviation-warning.md`, `.ai/task-cards/TC-003-preserve-diagnostic-on-help-version.md`, `.ai/bug-log.md` |
+| AI memory promotion | Completed 2026-12-05: durable conclusions are in `.ai/` and `docs/`; the oversized handoff was split into `SESSION-20261205-02.md` with all text preserved | `.ai/sessions/INDEX.md` |
 | Allocator snapshots | BUG-002 closed on 2026-12-05 as not reproducible; both snapshot tests restored and passing in Debug and Release | `.ai/bug-log.md` |
-| Commit authorization | `452963f`, `40fc07e` and `cc382eb` committed on `master`; TC-003 / BUG-004 changes are uncommitted, no remote | `.ai/sessions/SESSION-20261205-01.md` |
-| Bug ledger | BUG-001, BUG-002, BUG-003 and BUG-004 closed; no open entry remains | `.ai/bug-log.md` |
+| Commit authorization | Six commits pushed to `https://github.com/hexminds/optix` on `master`; the TC-005 / README batch is uncommitted and requires authorization | `.ai/sessions/SESSION-20261205-02.md` |
+| Bug ledger | BUG-001 through BUG-004 closed; BUG-005 open — Clang/MSVC test-source portability failures | `.ai/bug-log.md` |

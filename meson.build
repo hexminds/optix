@@ -8,12 +8,11 @@ project(
     'c_std=c99',
     'cpp_std=c++20',
     'warning_level=3',
-    'werror=true',
   ],
   meson_version: '>=0.60.0',
 )
 
-cc = meson.get_compiler('cc')
+cc = meson.get_compiler('c')
 cxx = meson.get_compiler('cpp')
 
 # ---------------------------------------------------------------------------
@@ -76,6 +75,9 @@ optix_lib = library(
   c_args: optix_build_args,
   cpp_args: optix_build_args,
   gnu_symbol_visibility: 'hidden',
+  # CMake applies OPTIX_WERROR to library sources only; third-party and test
+  # targets stay warning-only so the two mirrors keep the same contract.
+  override_options: ['werror=true'],
 )
 
 optix_dep = declare_dependency(

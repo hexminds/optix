@@ -2,7 +2,7 @@
 card_id: TC-004
 title: Exclude dependency and build trees from the context-size gate
 level: L0
-status: Confirmed
+status: Done
 owner: maintainers
 created: 2026-12-05
 related_adr: []
@@ -60,19 +60,21 @@ L0: a bug fix matching an existing definition. The gate is intended to size the 
 
 ## Acceptance
 
-- [ ] Red stage recorded with command and failure message.
-- [ ] Green stage recorded with command and result.
-- [ ] Full context-budget check plus `--boot` and the other two gate self-tests pass.
-- [ ] No cap changed and no first-party file excluded.
-- [ ] Commit message includes type prefix and anchor.
+- [x] Red stage: `python tools/check_context_budget.py --selftest` reported `dependency README should be excluded from the document map`, exit 1.
+- [x] Green stage: the same selftest reported `selftest: ok (small / oversized / archived / new)`.
+- [x] Full context-budget check, `--boot`, and both other gate self-tests pass; document map now measures 4 first-party files, largest 7.2 KB.
+- [x] No cap changed and no first-party file excluded.
+- [x] Commit message includes type prefix and anchor: `cfa7f9a` `fix(build): TC-004 exclude dependencies from context budget`.
 
 ## Documents to synchronize
 
-- [ ] `.ai/sessions/SESSION-20261205-02.md`
-- [ ] `.ai/sessions/INDEX.md`
-- [ ] `docs/development-status.md`
-- [ ] `docs/development-log.md`
+- [x] `.ai/sessions/SESSION-20261205-02.md`
+- [x] `.ai/sessions/INDEX.md`
+- [x] `docs/development-status.md`
+- [x] `docs/development-log.md`
 
 ## Actual changes / Deviations (fill in on completion)
 
-Pending.
+- `tools/check_context_budget.py`: added `EXCLUDED_PARTS` and `is_first_party()`, filtered discovered paths in `measure()`, and added the oversized dependency-README selftest. All five caps are unchanged.
+- `SESSION-20261205-01.md` was split into `SESSION-20261205-02.md`; both follow-ups were moved verbatim, so no handoff text was deleted. Startup estimate fell from ~9,495 to ~8,400 tokens.
+- Deviations: none. The first TC-003 commit attempt was rejected by this gate; the gate was repaired rather than bypassed.

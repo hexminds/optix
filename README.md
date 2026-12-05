@@ -337,4 +337,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ## License
 
-MIT License - Copyright (c) 2026 Muhammad Fiaz - see [LICENSE](LICENSE) for details.
+MIT License - Copyright (c) 2026 HexMinds - see [LICENSE](LICENSE) for details.
