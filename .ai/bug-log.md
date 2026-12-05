@@ -73,7 +73,7 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 - Green evidence: the same command passes 8/8; full Debug and Release CTest pass 26/26 in each with `OPTIX_WERROR=ON`.
 - BUG-004 is closed.
 
-## BUG-005 — Meson test sources fail under Clang with MSVC headers (open)
+## BUG-005 — Meson test sources fail under Clang with MSVC headers (closed)
 
 - **Date**: 2026-12-05T23:46:50+08:00
 - **Symptom**: after the Meson metadata repair, `meson compile -C build/meson-options5` still fails on three test objects under Clang 23.1.4 with MSVC/Windows SDK headers: `test_lazy.c`, `test_thread.c` and `test_basic.c`. The CMake/MSVC path remains green at CTest 26/26 in Debug and Release.
@@ -82,6 +82,11 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 - **Fix**: not applied in this batch. `docs/development-status.md` limits this step to metadata errors with reproducible evidence; changing test sources needs its own task card and a red/green verification.
 - **Verification**: exact failures captured from the incremental compile; default Meson configure/build, optional configure, examples, benchmarks and staged install all succeeded. No library source or CMake behavior changed.
 - **Lesson**: a second compiler exposes test-source defects that the primary MSVC path hides. Keep mirror-build metadata fixes separate from test-code fixes so the evidence stays attributable.
+
+### Resolution (2026-12-05T23:52:06+08:00)
+
+- Fixed under TC-006: `tests/test_lazy.c` and `tests/test_thread.c` include `<stdlib.h>` for `getenv` / `_putenv_s` / `setenv`; `tests/test_basic.c` uses cmocka's `void (void **)` signature for `test_parse_free_null` and `test_free_null`. No assertion, test name or compiler flag was changed.
+- Green evidence: Meson incremental compile reached zero failures; `meson test --no-rebuild` passed 26/26 under Clang with MSVC headers; clean Debug and Release CMake builds with `OPTIX_WERROR=ON` passed CTest 26/26 in each. BUG-005 is closed.
 
 ## Known limitations (not bugs)
 

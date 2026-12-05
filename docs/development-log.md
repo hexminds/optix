@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.0
+version: 1.1
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-05
@@ -257,3 +257,13 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: governance gates re-run before commit; `git status --short --branch` shows `## master...origin/master` with a clean tree.
 - **Open issues**: BUG-005, xmake/Conan execution and the prose-width decision remain queued.
 - **Commit hash**: this documentation batch only.
+
+---
+
+## 2026-12-05T23:52:06+08:00 — TC-006 / BUG-005 test portability
+
+- **Changes**: `tests/test_lazy.c` and `tests/test_thread.c` now include `<stdlib.h>`; `tests/test_basic.c` uses cmocka's `void (void **)` callback signature for two null-free tests. BUG-005 is closed, TC-006 is `Done`, and the status snapshot reflects a fully working Meson path.
+- **Scope**: three test sources plus governed records. No assertion, test name, compiler flag, library source or public contract changed.
+- **Commands and results**: the existing Meson compile failures were the red evidence. Green: incremental `meson compile -C build/meson-options5` reached zero failures; `meson test --no-rebuild` passed 26/26 under Clang 23.1.4 with MSVC headers; clean Debug and Release CMake builds with `OPTIX_WERROR=ON` passed CTest 26/26 in each.
+- **Open issues**: xmake and Conan execution, the prose-width decision and the comparison-driven backlog remain queued.
+- **Commit hash**: this batch.

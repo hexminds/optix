@@ -110,9 +110,15 @@ static void test_parse_no_args(void **state) {
     optix_free(p);
 }
 
-static void test_parse_free_null(void) { optix_result_free(NULL); }
+static void test_parse_free_null(void **state) {
+    (void)state;
+    optix_result_free(NULL);
+}
 
-static void test_free_null(void) { optix_free(NULL); }
+static void test_free_null(void **state) {
+    (void)state;
+    optix_free(NULL);
+}
 
 static void test_get_string_default_returns_null(void **state) {
     (void)state;

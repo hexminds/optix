@@ -7,3 +7,4 @@
 | [TC-003](TC-003-preserve-diagnostic-on-help-version.md) | Preserve parser diagnostics when help or version actions are parsed | L0 | Done | 2026-12-05 |
 | [TC-004](TC-004-exclude-dependencies-from-context-budget.md) | Exclude dependency and build trees from the context-size gate | L0 | Done | 2026-12-05 |
 | [TC-005](TC-005-repair-meson-mirror.md) | Repair the Meson mirror build definitions | L1 | Done | 2026-12-05 |
+| [TC-006](TC-006-clang-test-portability.md) | Make the affected tests compile under Clang with MSVC headers | L0 | Done | 2026-12-05 |

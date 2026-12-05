@@ -1,6 +1,7 @@
 #include <cmocka.h>
 #include <optix/optix.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static const char *lazy_from_user(void *user_data) {
