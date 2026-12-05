@@ -46,11 +46,25 @@ def file_date(path: Path, glob: str) -> str | None:
     return None
 
 
+EXCLUDED_PARTS = frozenset(
+    {"node_modules", ".git", "build", "dist", "vendor", ".vitepress"}
+)
+
+
+def is_first_party(path: Path, root: Path) -> bool:
+    return not any(part in EXCLUDED_PARTS for part in path.relative_to(root).parts)
+
+
 def measure(glob: str, root: Path) -> list[Path]:
     if "/" in glob:
         head, tail = glob.rsplit("/", 1)
         base = root / head
-        return sorted(p for p in base.rglob(tail) if p.is_file()) if base.is_dir() else []
+        if not base.is_dir():
+            return []
+        return sorted(
+            p for p in base.rglob(tail)
+            if p.is_file() and is_first_party(p, root)
+        )
     base = root / glob
     return [base] if base.is_file() else []
 
@@ -153,6 +167,13 @@ def selftest() -> int:
         )
         if not errors:
             failures.append("new oversized handoff should be reported")
+        target.write_text("ok", encoding="utf-8")
+        dependency = root / "docs" / "node_modules" / "dep" / "README.md"
+        dependency.parent.mkdir(parents=True)
+        dependency.write_text("d" * 200, encoding="utf-8")
+        errors, _ = check_root(root, (("docs/README.md", 100, "sample", None),))
+        if errors:
+            failures.append("dependency README should be excluded from the document map")
     for item in failures:
         print(f"selftest: {item}")
     if not failures:
