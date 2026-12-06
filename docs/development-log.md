@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.28
+version: 1.29
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -535,3 +535,13 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Records**: card TC-019 (L1, Done), BUG-014 with the hash comparison as evidence, snapshot 1.26 to 1.27 (two older rows compressed to keep the 20 KB cap), and this entry. The root repository `hexminds/hexminds.github.io` stays empty and untouched: cross-repository writes are not allowed from this session, and the agreed model is per-project deployment with the root repository as a portal.
 - **Open issues**: the portal repository has no default branch and no Pages site yet; it needs a first commit plus its own workflow, which belongs to a session opened in that repository or to an explicit instruction here. `docs/development-status.md` sits at 20,432 bytes of 20,480.
 - **Commit hash**: `2c230f1`, pushed to `origin/master`; the run on it (`47652744899`) completed `build-docs` in 33 s and `Deploy` in 8 s, and `https://hexminds.github.io/optix/` answers 200 with `/zh-CN/` and `/api/options` also 200.
+
+## 2026-12-06T21:11:22+08:00 - TC-020 stops record commits from redeploying the site
+
+- **Objective**: every push to `master` rebuilt and redeployed the VitePress site, including commits that changed only `.ai/` records or the two internal snapshots. The `pages` concurrency group queues those runs (`cancel-in-progress: false`), so an unrelated deployment always waited behind them.
+- **Basis**: `docs/.vitepress/config.ts:221-234` already declares the published scope — `srcDir` is `docs/`, and `srcExclude` removes `README.md`, `development-status.md`, `development-log.md`, `development/**`, `process/**`, `plan/**`, `adr/**` and `zh-CN/TRANSLATION.md`. The workflow simply ignored that declaration.
+- **Changes**: `on.push.paths` now holds `docs/**`, one negation per `srcExclude` entry (`!docs/README.md`, `!docs/development-status.md`, `!docs/development-log.md`, `!docs/development/**`, `!docs/process/**`, `!docs/plan/**`, `!docs/adr/**`, `!docs/zh-CN/TRANSLATION.md`) and `.github/workflows/docs.yml` itself. GitHub evaluates the list in order and the last match wins, so unpublished paths are skipped, every other path under `docs/` still deploys, and a path outside `docs/` never matches. `workflow_dispatch` is untouched, so a manual deployment stays unconditional. The comment beside the list names `config.ts` as the source of truth.
+- **Verification**: the file was parsed back with the `js-yaml` copy in `docs/node_modules` — exactly one `paths` list, order preserved, `workflow_dispatch` intact. A thirteen-path probe then applied the list with the last-match rule: the five published pages and the workflow file trigger; `docs/README.md`, both `development-*.md` snapshots, `docs/adr/**`, `src/**`, `tests/**` and `.ai/**` skip. The same probe asserts that every `srcExclude` entry has a matching negation. Gates: `check_docs` 36 docs / 169 links / 354 refs / 34 indexed, `doc_version` 0 stale, startup 10,734 of 20,000 tokens.
+- **Evidence**: the push that changed the workflow (`7fadaa2`) created exactly one `Deploy Docs` run (`47653449875`, queued at 13:10:50Z). This records-only follow-up is the counter-example: it changes `.ai/**` and the two internal snapshots, so no `Deploy Docs` run may appear for it.
+- **Records**: card TC-020 (L1, `Done`), snapshot 1.28 to 1.29 with the TC-012, TC-013 and TC-007 rows compressed to stay under 20,480 bytes, this entry, `SESSION-20261206-16.md`.
+- **Commit hash**: `7fadaa2`, pushed to `origin/master`.

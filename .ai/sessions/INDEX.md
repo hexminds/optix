@@ -22,3 +22,4 @@
 | 2026-12-06 | [SESSION-20261206-13](SESSION-20261206-13.md) | Repair the CI gates that had never passed (TC-017 / BUG-009 to BUG-012) | Complete | `SESSION-20261206-13.md` |
 | 2026-12-06 | [SESSION-20261206-14](SESSION-20261206-14.md) | Exempt the frozen-parser tests from LeakSanitizer (TC-018 / BUG-013) | Complete | `SESSION-20261206-14.md` |
 | 2026-12-06 | [SESSION-20261206-15](SESSION-20261206-15.md) | Repair the docs lockfile and agree the multi-project publishing model (TC-019 / BUG-014) | Complete | `SESSION-20261206-15.md` |
+| 2026-12-06 | [SESSION-20261206-16](SESSION-20261206-16.md) | Scope the docs deploy trigger to published content (TC-020) | Complete | `SESSION-20261206-16.md` |
