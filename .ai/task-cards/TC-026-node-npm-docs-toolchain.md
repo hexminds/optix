@@ -156,4 +156,7 @@ registration changes. ADR-0011 is accepted first.
 - npm 12 locally reported 10 audit findings and blocked esbuild's postinstall;
   neither blocked the build. The audit findings are a follow-up, not part of
   this toolchain switch.
-- No commit was authorized in this session.
+- CI proof: `Deploy Docs` run 47672093838 succeeded (`build-docs` 47 s,
+  `Deploy` 12 s); `https://hexminds.github.io/optix/` returns 200 and the
+  sitemap has 152 URLs. Commit `c3227ae` pushed. `setup-node@v4` emits a Node
+  20 deprecation annotation; upgrading to v5 is a follow-up.

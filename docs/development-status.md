@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.38
+version: 1.39
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -60,7 +60,7 @@ source_of_truth: true
 | 2026-12-06 | ADR-0009 / TC-024 | Greedy positionals (`STAR`/`PLUS`) continue across interleaved options, `--`, and response files, so `a -v b` stores `[a,b]` and `a @args.rsp` expands the file. New `tests/test_greedy_positional.c` failed 9 of 13 before the change; Debug and Release CTest 33/33 each; both locales updated; BUG-018 fixed. Subcommand placement was later amended by ADR-0010. |
 | 2026-12-06 | ADR-0010 / TC-025 | A declared subcommand is recognized only at the first non-option token, matching git, npm, cargo, go, docker, and kubectl. `prog a commit child` now stores three positional values; global options may still precede the command. Red stage 2 of 15 and 1 of 11 failed; green 15/15 and 11/11; Debug and Release CTest 33/33 each; both locales and the subcommands page updated. |
 | 2026-12-06 | subcommands guide | Documented the first-non-option rule, the measured placement table for git, npm, cargo, go, docker, kubectl, and argparse, the design rationale, and the interactions with `--`, response files, parent options, and unknown commands in both locales. |
-| 2026-12-06 | ADR-0011 / TC-026 | Docs toolchain moved from Bun to Node.js 24 LTS + npm: `package-lock.json` replaces `bun.lock`, CI uses `setup-node` + `npm ci`, direct deps stay at VitePress 1.6.4 and llms 1.14.0. Build passes with 152 pages / 153 HTML / 152 sitemap URLs; docs gates pass. |
+| 2026-12-06 | ADR-0011 / TC-026 | Docs toolchain moved from Bun to Node.js 24 LTS + npm: `package-lock.json` replaces `bun.lock`, CI uses `setup-node` + `npm ci`, direct deps stay at VitePress 1.6.4 and llms 1.14.0. Build passes with 152 pages / 153 HTML / 152 sitemap URLs; docs gates pass. Deploy Docs run 47672093838 succeeded; site returns 200; `setup-node@v4` reports a Node 20 deprecation annotation. |
 
 ## Key facts (basis for planning)
 
