@@ -1,10 +1,10 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.39
+version: 1.40
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-07
 source_of_truth: true
 ---
 
@@ -635,5 +635,15 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Records**: ADR-0011, TC-026, `docs/adr/README.md` 1.1, `docs/README.md` 1.4, `development/tech-selection.md` 0.3, status 1.39, this log 1.39, `SESSION-20261206-25.md`.
 - **Open issues**: BUG-017 (C++ Group and validator stubs) remains open; the npm audit findings and the `setup-node@v4` Node 20 deprecation annotation are follow-ups.
 - **Commit hash**: `c3227ae`, pushed to `origin/master`; `https://hexminds.github.io/optix/` returns HTTP 200 and the sitemap has 152 URLs.
+
+## 2026-12-07T00:35:00+08:00 - TC-027 adds the optix init scaffolding tool
+
+- **Report**: adopting optix still meant hand-writing a build file, a source layout, and the first parser; the installation guide offered five integration methods but no ready-to-build tree. The maintainer requested an `optix init` command modelled on `npm init`, supporting several build systems with CMake first.
+- **Decision**: ADR-0012 (Accepted) adds `tools/optix`, a Python 3 standard-library developer tool whose `init` subcommand generates a layered C or C++ CMake project. It prompts by default, accepts flags for every answer, and takes defaults with `-y` or when no terminal is attached. FetchContent is the default dependency mode; `--optix-package` emits `find_package`. CMake is the first entry in a renderer registry so later build systems do not change the command surface. The tool is not installed with the library.
+- **Changes**: added `tools/optix` (argparse subcommands, prompt helpers, name validation, non-empty refusal, `--force`, CMake renderer, C and C++ templates), `tests/check_optix_init.py`, and the CI step that runs it. Added `docs/guide/project-scaffolding.md` and its Chinese mirror plus both locale sidebar entries. Amended `scope.md` to record developer tooling while keeping library-level prompting and parser-code generation out of scope; added FR-027 and its traceability row; updated both indexes, the CHANGELOG, status, and this log. No library source, header, test, build target, or runtime dependency changed.
+- **Verification**: red stage `python tests/check_optix_init.py` failed all 11 cases with 34 assertions because `tools/optix` did not exist; green stage passed 11/11. A generated C project configured, built (62 steps), passed CTest 1/1, and printed two greeting lines for `capp World -n 2`. A generated C++ project built (62 steps), passed CTest 1/1, and printed `[1] Hello, Alice!` / `[2] Hello, Alice!` for `hello Alice -n 2 -v`. A package-mode project configured against a staged `cmake --install` prefix, built (6 steps), passed CTest 1/1, and printed `Hello, Bob!` for `packaged Bob`. `check_optix_init` 11/11; `check_docs` 42 docs / 41 ids / 180 links / 463 refs / 12 ADRs / 40 indexed / 351 text files / 77 localized pages; `doc_version` 4 changed, 0 stale; `check_context_budget` 18.6 KB / 20 KB and boot 9,783 / 20,000 tokens; VitePress built 153 Markdown files in 15.51 s.
+- **Records**: ADR-0012, TC-027, `docs/adr/README.md` 1.2, `docs/README.md` 1.5, `development/scope.md` 0.3, `development/requirements.md` 0.2, `development/traceability.md` 0.9, status 1.40, this log 1.40, `SESSION-20261207-01.md`.
+- **Open issues**: BUG-017 (C++ Group and validator stubs) remains open; the npm audit findings and the `setup-node@v4` Node 20 annotation remain follow-ups. Additional build systems for `init` are a planned extension, not a defect.
+- **Commit hash**: not yet committed in this session.
 
 

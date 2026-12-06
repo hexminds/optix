@@ -118,7 +118,8 @@ const enSidebar = [
       { text: 'Getting Started', link: '/guide/getting-started' },
       { text: 'Installation', link: '/guide/installation' },
       { text: 'Quick Start', link: '/guide/quick-start' },
-      { text: 'Complete Usage Guide', link: '/guide/usage-guide' }
+      { text: 'Complete Usage Guide', link: '/guide/usage-guide' },
+      { text: 'Project Scaffolding', link: '/guide/project-scaffolding' }
     ]
   },
   {

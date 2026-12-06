@@ -1,10 +1,10 @@
 ---
 title: Requirements
 doc_id: REQUIREMENTS
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-07
 source_of_truth: true
 ---
 
@@ -42,6 +42,7 @@ This is the authoritative list of what optix is required to do. Each item has an
 | FR-024 | Measure UTF-8 string width for help alignment. | `optix_utf8_strlen`; `docs/guide/unicode.md` |
 | FR-025 | Provide a C++20 RAII wrapper over the C API. | `include/optix/optix.hpp`, `src/optix_cpp.cpp`; `examples/cpp_basic.cpp` |
 | FR-026 | Report the library version at compile time and run time. | `optix_version.h`; `tests/test_main.c` |
+| FR-027 | Provide `optix init`, an interactive-or-flag-driven scaffolding tool that generates a layered C or C++ CMake project using optix, fetching a pinned release by default and optionally consuming an installed package. | `tools/optix`; `tests/check_optix_init.py`; `docs/guide/project-scaffolding.md` |
 
 ## Non-functional requirements
 

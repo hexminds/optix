@@ -28,3 +28,4 @@
 | [TC-024](TC-024-greedy-positional-continuation.md) | Let greedy positionals continue across interleaved options | L2 | Done | 2026-12-06 |
 | [TC-025](TC-025-subcommand-first-non-option.md) | Recognize a subcommand only at the first non-option token | L2 | Done | 2026-12-06 |
 | [TC-026](TC-026-node-npm-docs-toolchain.md) | Use Node.js and npm for the documentation site | L2 | Confirmed | 2026-12-06 |
+| [TC-027](TC-027-project-scaffolding-tool.md) | Add an optix init project scaffolding tool | L3 | Done | 2026-12-07 |

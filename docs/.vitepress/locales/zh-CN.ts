@@ -39,7 +39,8 @@ export const sidebar: DefaultTheme.SidebarItem[] = [
       { text: '快速开始', link: '/zh-CN/guide/getting-started' },
       { text: '安装', link: '/zh-CN/guide/installation' },
       { text: '五分钟上手', link: '/zh-CN/guide/quick-start' },
-      { text: '完整使用指南', link: '/zh-CN/guide/usage-guide' }
+      { text: '完整使用指南', link: '/zh-CN/guide/usage-guide' },
+      { text: '项目脚手架', link: '/zh-CN/guide/project-scaffolding' }
     ]
   },
   {

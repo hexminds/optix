@@ -1,10 +1,10 @@
 ---
 title: Scope, Principles and Invariants
 doc_id: SCOPE
-version: 0.2
+version: 0.3
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-07
 source_of_truth: true
 ---
 
@@ -26,13 +26,19 @@ optix is a small, dependency-free C library for turning `argv` into typed values
 - Environment-variable and KEY=VALUE config-file input, shell completion generation, JSON export, man page generation, i18n.
 - Freeze-based thread-safe parsing.
 - Packaging through CMake, pkg-config, Conan, vcpkg, xmake, and Meson metadata.
+- A separate developer tool, `tools/optix`, whose `init` subcommand scaffolds a
+  layered C or C++ project using optix. The tool is Python standard-library
+  only, is not installed with the library, and does not change the public API.
 
 ## Out of scope
 
 - A general-purpose configuration system with schema validation or multiple nested formats. optix reads flat KEY=VALUE files only.
 - Owning the application's lifetime, exit path, or logging. Actions such as help/version print and return; the caller decides what to do next.
-- Terminal UI, argument prompting, or interactive input.
-- A runtime dependency, generated parser code, or a code generator.
+- Terminal UI, argument prompting, or interactive input **inside the library**.
+  Interactive prompting exists only in the separate scaffolding tool described
+  above and is never part of the installed API.
+- A runtime dependency, generated parser code, or a parser-code generator.
+  Project scaffolding is tooling output, not generated library code.
 - Defining behavior that differs per platform. Platform-specific code exists only to implement the same behavior.
 
 ## Invariants

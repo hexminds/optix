@@ -1,10 +1,10 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.39
+version: 1.40
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-07
 source_of_truth: true
 ---
 
@@ -45,14 +45,14 @@ source_of_truth: true
 | 2026-12-06 | ADR-0004 / BUG-006 | Precision made the first design goal: ADR-0004 with four testable rules, added to `scope.md` -> Principles and both indexes; BUG-006 recorded but unfixed. No code changed; gates pass. |
 | 2026-12-06 | TC-011 | Added [`development/input-contract.md`](development/input-contract.md): four-state model, nine-source matrix, precedence, diagnostics, Q-1 to Q-3. The short-option rule fixes the optional-argument contract. No code changed; `check_docs` green; `e3241c8`. |
 | 2026-12-06 | TC-012 / BUG-006 | Optional-argument options: value only from the same argv element, one leading `=` separates, `-vt`/`-vta` fail with `OPTIX_ERROR_OPTION_NOT_STANDALONE`, and `optix_was_given()` uses a dedicated flag. `test_optional_arg` 18/18; CTest 29/29; BUG-006 closed; `e3241c8`. |
-| 2026-12-06 | TC-013 / BUG-007 | A bare `--` ends option scanning: `parse_positional()` takes an internal `positional_only` flag, so `-- -t`, `-- -5` and `-- --tag=x` store the literal token, a response file with `--` behaves the same, and overflow still reports `OPTIX_ERROR_UNEXPECTED_ARGUMENT`. New `tests/test_double_dash.c` failed 6 of 9 then passed 9/9; CTest 30/30 in Debug and Release; `arrays -- -t` prints `[0] -t`. Contract page, both API pages and both guides updated; BUG-007 closed; committed as `e3241c8`. |
-| 2026-12-06 | ADR-0005 / TC-014 | Q-1 is closed: a token whose whole spelling is a number and whose first letter names no declared short option is a positional value. ADR-0005 is `Accepted` and amends the ADR-0004 consequence that made the limitation binding; TC-014 implements it through one `token_is_option()` predicate shared by four dispatch sites. New `tests/test_negative_positional.c` failed 7 of 13 before the change and passes 13/13 after; CTest 31/31 in Debug and Release; `basic -5` prints `Input: -5` and `-q` still fails. The parser change and the documentation sync are committed as `9fee7e3`; the site rebuild stays open. |
-| 2026-12-06 | ADR-0006 / TC-016 | Q-3 closed: a config-file value now ranks below the environment and above both defaults, so the chain is token > environment > config > lazy > declared. `struct optix_option` gained a private `config_value` slot, `optix_load_config()` writes it instead of `default_value`, and one `unset_value()` helper ranks the four sources for options and positionals. New `tests/test_config_precedence.c` failed 3 of 10 before the change and passes 11/11 after, including a counting-allocator balance case; Debug and Release CTest 32/32 each; the site build renders 151 pages. Committed as `7e87aa9` and pushed. |
-| 2026-12-06 | TC-017 / CI repair | Four independent red gates: strict C99 hid `fileno`, cmocka's `fail()` broke `<ios>`, Formatting reported 4,002 violations (3,245 vendored), and Deploy Docs 404'd with no Pages site. Fixed with a guarded `_POSIX_C_SOURCE`, include reorder, reformat under the pinned 22.1.3 plus `tests/vendor` pruned, and Pages enabled. Debug/Release 32/32; BUG-009 to BUG-012. Committed as `2a5acec`. |
-| 2026-12-06 | TC-018 / BUG-013 | `Linux Clang ASAN` was the last red job: `test_thread` leaks 9,299 B because five cases freeze a parser and then call `optix_free()`, a documented no-op on frozen parsers. Leak detection is off for that one binary (`ASAN_OPTIONS=detect_leaks=0`, mirrored in Meson); the other 31 keep it. Committed as `1706e4e`; all 11 CI jobs then passed. |
-| 2026-12-06 | TC-019 / BUG-014 | `Deploy Docs` died at `Install dependencies`: `docs/bun.lock` asked for a nonexistent `optix@2.0.1`; its hash and sort position matched `argparse@2.0.1`, so the dependency had been renamed. Three lines restored; frozen install and a 151-page build pass; committed as `2c230f1`. |
+| 2026-12-06 | TC-013 / BUG-007 | A bare `--` ends option scanning, so `-- -t`, `-- -5` and `-- --tag=x` store literal tokens and response files behave the same. `test_double_dash` 9/9; CTest 30/30; docs synced; BUG-007 closed; `e3241c8`. |
+| 2026-12-06 | ADR-0005 / TC-014 | Numeric tokens such as `-5` fill positional slots when no declared short option matches; `-q` still fails. `test_negative_positional` 13/13; CTest 31/31; `9fee7e3`. |
+| 2026-12-06 | ADR-0006 / TC-016 | Config-file values rank below environment and above defaults: token > environment > config > lazy > declared. `test_config_precedence` 11/11; CTest 32/32; `7e87aa9`. |
+| 2026-12-06 | TC-017 / CI repair | Fixed strict-C99 `fileno`, cmocka/`<ios>` include order, 4,002 formatting violations (3,245 vendored), and a missing Pages site. Debug/Release 32/32; BUG-009 to BUG-012; `2a5acec`. |
+| 2026-12-06 | TC-018 / BUG-013 | `test_thread` freezes parsers before `optix_free()`, a documented no-op, so leak detection is off for that one binary; the other 31 keep it. `1706e4e`; all 11 CI jobs passed. |
+| 2026-12-06 | TC-019 / BUG-014 | Repaired the docs lockfile, whose `argparse@2.0.1` entry had been renamed to a nonexistent `optix@2.0.1`; frozen install and the site build pass; `2c230f1`. |
 
-| 2026-12-06 | TC-020 / docs deploy | `Deploy Docs` runs only when published content changes: `on.push.paths` takes `docs/**` plus one negation per `srcExclude` entry and the workflow file, so records, source and tests no longer deploy while `workflow_dispatch` still forces one. A thirteen-path probe asserted the list and its parity with `srcExclude`; committed as `7fadaa2`. |
+| 2026-12-06 | TC-020 / docs deploy | `Deploy Docs` runs only when published content changes; `on.push.paths` covers `docs/**` plus one negation per `srcExclude` entry, and `workflow_dispatch` still forces one. `7fadaa2`. |
 | 2026-12-06 | ADR-0007 / TC-021 | A subcommand callback runs only after its own parser returns `OPTIX_OK`; a failed subparse keeps its error and values but performs no callback side effect. Red test `0 != 1`, then green; Debug and Release CTest 32/32; header and both API pages updated; `c0ce98f`. |
 | 2026-12-06 | P1 test depth | Golden help/usage/version assertions, JSON content assertions and six C++ wrapper cases were added. They exposed BUG-015 (JSON lost typed values) and BUG-016 (C++ numeric getters returned nullopt); both are fixed. BUG-017 (C++ Group and validator stubs) is logged open. Debug/Release 32/32; committed as `21591ac`. |
 | 2026-12-06 | ADR-0008 / TC-023 | Zero-argument options accept only their bare form: `--verbose=1`, `--verbose=`, `-v=1`, and `-v=` fail with `OPTIX_ERROR_UNEXPECTED_ARGUMENT` and `option '--verbose' does not take an argument` (short-name variant for `-v`); required and optional `=` forms unchanged. Red 3/3 then green; Debug and Release CTest 32/32; docs, input contract, changelog synced. |
@@ -61,6 +61,7 @@ source_of_truth: true
 | 2026-12-06 | ADR-0010 / TC-025 | A declared subcommand is recognized only at the first non-option token, matching git, npm, cargo, go, docker, and kubectl. `prog a commit child` now stores three positional values; global options may still precede the command. Red stage 2 of 15 and 1 of 11 failed; green 15/15 and 11/11; Debug and Release CTest 33/33 each; both locales and the subcommands page updated. |
 | 2026-12-06 | subcommands guide | Documented the first-non-option rule, the measured placement table for git, npm, cargo, go, docker, kubectl, and argparse, the design rationale, and the interactions with `--`, response files, parent options, and unknown commands in both locales. |
 | 2026-12-06 | ADR-0011 / TC-026 | Docs toolchain moved from Bun to Node.js 24 LTS + npm: `package-lock.json` replaces `bun.lock`, CI uses `setup-node` + `npm ci`, direct deps stay at VitePress 1.6.4 and llms 1.14.0. Build passes with 152 pages / 153 HTML / 152 sitemap URLs; docs gates pass. Deploy Docs run 47672093838 succeeded; site returns 200; `setup-node@v4` reports a Node 20 deprecation annotation. |
+| 2026-12-07 | ADR-0012 / TC-027 | Added `tools/optix init`, a standard-library scaffolding command for layered C/C++ CMake projects. Interactive prompts, flag overrides, `-y`, FetchContent default, `--optix-package`, and a CMake renderer registry. New `tests/check_optix_init.py` 11/11; generated C and C++ projects build and pass CTest; package mode builds against a staged install; EN/ZH guide and sidebars added. |
 
 ## Key facts (basis for planning)
 
@@ -69,6 +70,7 @@ source_of_truth: true
 - **User docs**: VitePress under `docs/` (`index.md`, `guide/`, `api/`, `examples/`), excluded from the governed document set and from gate checks. `docs/development/` is governed and excluded from publication via `srcExclude`.
 - **Builds**: CMake primary (`CMakeLists.txt`), with Meson, xmake, and Conan metadata also present. CI matrix covers Linux GCC/Clang (with ASan/UBSan), macOS Clang, and Windows MSVC.
 - **Dependencies**: C standard library only; helper scripts use the Python 3 standard library only (INV-05).
+- **Developer tooling**: `tools/optix init` is a Python 3 standard-library scaffolder for layered C/C++ CMake projects. It is not installed with the library; `tests/check_optix_init.py` covers its command surface, and generated C, C++, and package-mode projects were built and CTest-run.
 - **AI collaboration records**: `AGENTS.md` is the single entry point; `.ai/` holds handoffs, cards and the bug ledger; `docs/development-status.md` and `docs/development-log.md` hold state and history. `.workbuddy/` is a tool-local runtime with no project state, and `.local/environment.md` holds per-machine toolchain facts only.
 
 ## Next steps (suggested order)
@@ -77,7 +79,8 @@ source_of_truth: true
 2. Execute xmake and Conan with their real toolchains; vcpkg and `conanfile.py` currently have only static validation. Do not change their metadata without a reproducible failure.
 3. Decide the prose-width cap (`--optix-content-max` in `theme/custom.css`) if the current fluid column is too wide on large displays; rebuild and verify both locales.
 4. Continue the comparison-driven backlog: subcommand callbacks on failed subparses, response-file diagnostics, configurable option ordering, and built-in help/version semantics. Each needs a design decision before code.
-5. For any product change, start with `AGENTS.md` §2, the context matrix in `process/ai-workflow.md` §3, and the engineering baseline in `development/README.md`.
+5. Extend `optix init` beyond CMake by adding one renderer to the registry in `tools/optix`, with tests and bilingual documentation; the existing flags and exit codes must not change.
+6. For any product change, start with `AGENTS.md` §2, the context matrix in `process/ai-workflow.md` §3, and the engineering baseline in `development/README.md`.
 
 ## Open items
 
