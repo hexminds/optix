@@ -245,15 +245,17 @@ prog -v -t
 
 GNU `getopt` 默认重排 `argv`，在位置参数之后继续寻找选项。POSIX 模式（`optstring` 以 `+` 开头，或设置 `POSIXLY_CORRECT`）在第一个位置参数处停止。
 
-`optix` 始终识别 `--` 之前的任意位置的选项，并且从不重排 `argv`。
+`optix` 从不重排 `argv`。固定位置参数（`OPTIX_NARGS_0` 到 `OPTIX_NARGS_3` 以及 `OPTIX_NARGS_QUESTION`）允许选项出现在值之前、之后或中间。贪婪位置参数（`OPTIX_NARGS_STAR` 或 `OPTIX_NARGS_PLUS`）接受同样的位置，并在选项之后继续收集值，因此值的顺序保持不变。
 
-假设 `input.txt` 是位置参数。
+假设 `input.txt` 和 `extra.txt` 是位置参数值。
 
 | 输入 | getopt（GNU） | getopt（POSIX `+`） | optix |
 | --- | --- | --- | --- |
 | `input.txt -v` | `v` 是选项 | `-v` 是位置参数 | `v` 是选项 |
 | `input.txt -- -v` | `-v` 是位置参数 | `-v` 是位置参数 | `-v` 是位置参数 |
 | `-v input.txt` | `v` 置位 | `v` 置位 | `v` 置位 |
+| `input.txt -v extra.txt`（单个 `STAR`） | `optind` 之后得到两个值 | `-v` 是位置参数 | `[input.txt, extra.txt]`，`v` 置位 |
+| `input.txt -- extra.txt`（单个 `STAR`） | 两个值 | 两个值 | 两个值 |
 
 ```bash
 prog input.txt -v
@@ -261,11 +263,13 @@ prog input.txt -v
 # POSIX getopt: scanning stops at input.txt
 # optix: v is an option; argv is untouched
 
-prog input.txt -- -v
-# all three: -v is positional
+prog input.txt -v extra.txt
+# greedy STAR: files = [input.txt, extra.txt]; v is set
 ```
 
 如果程序依赖 POSIX“在第一个位置参数处停止”的行为，optix 没有对应的单次解析开关。请在需要结束选项扫描的位置使用 `--`。
+
+贪婪位置参数同样遵循顶层分派顺序：值之后的响应文件仍会被展开。但已声明的子命令只在第一个非选项 token 处被识别；位置参数值之后，它就是普通值。要强制按位置参数解析，请使用 `--`。
 
 ## 差异 6：单横线长名称
 

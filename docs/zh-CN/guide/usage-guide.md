@@ -261,6 +261,8 @@ int main(int argc, const char **argv)
 # extra[1]=d.txt
 ```
 
+`OPTIX_NARGS_STAR` 和 `OPTIX_NARGS_PLUS` 是贪婪的：选项、`--` 或响应文件可以出现在值之间，槽位随后继续收集下一个值。贪婪位置参数应声明在所有固定位置参数之后；注册在它之后的位置参数无法被填充。子命令只在第一个非选项 token 处被识别；位置参数值之后，它就是普通值。
+
 ## 5. 类型与取值
 
 | 类型 | 取值函数 | 可接受的值 |
@@ -879,6 +881,8 @@ a.txt b.txt
 ./response @args.rsp
 # verbose=1 output=result.txt inputs=2
 ```
+
+`@file` 在 `--` 之前的任意位置都会被展开，包括位置参数值之后。响应文件内部的 token 只作为值或选项处理，不会分发子命令。
 
 ## 16. Shell 补全
 

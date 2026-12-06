@@ -25,3 +25,5 @@
 | [TC-021](TC-021-subcommand-callback-on-success.md) | Invoke a subcommand callback only after a successful subparse | L2 | Done | 2026-12-06 |
 | [TC-022](TC-022-pages-artifact-node24.md) | Run the Pages artifact upload on Node 24 | L1 | Done | 2026-12-06 |
 | [TC-023](TC-023-reject-values-on-zero-argument-options.md) | Reject an attached value on a zero-argument option | L2 | Done | 2026-12-06 |
+| [TC-024](TC-024-greedy-positional-continuation.md) | Let greedy positionals continue across interleaved options | L2 | Done | 2026-12-06 |
+| [TC-025](TC-025-subcommand-first-non-option.md) | Recognize a subcommand only at the first non-option token | L2 | Done | 2026-12-06 |

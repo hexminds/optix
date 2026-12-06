@@ -180,6 +180,22 @@ static void test_no_subcommand(void **state) {
     optix_free(p);
 }
 
+static void test_fixed_command_after_value_is_positional(void **state) {
+    (void)state;
+    commit_called = 0;
+    struct optix *p = optix_new("prog", NULL);
+    optix_add_positional(p, OPTIX_NARGS_1, OPTIX_TYPE_STRING, "File", "file");
+    optix_add_command(p, "commit", "Record changes", commit_cb);
+
+    const char *argv[] = {"prog", "a", "commit"};
+    struct optix_result *r = optix_parse(p, 3, argv);
+    assert_int_equal(OPTIX_ERROR_UNEXPECTED_ARGUMENT,
+                     optix_result_error_code(r));
+    assert_int_equal(0, commit_called);
+    optix_result_free(r);
+    optix_free(p);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_add_command),
@@ -191,6 +207,7 @@ int main(void) {
         cmocka_unit_test(test_subcommand_append_values),
         cmocka_unit_test(test_subcommand_callback_skipped_on_failure),
         cmocka_unit_test(test_unknown_subcommand),
+        cmocka_unit_test(test_fixed_command_after_value_is_positional),
         cmocka_unit_test(test_no_subcommand),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);

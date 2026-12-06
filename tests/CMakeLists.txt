@@ -7,6 +7,7 @@ set(TEST_SOURCES
   test_options.c
   test_optional_arg.c
   test_double_dash.c
+  test_greedy_positional.c
   test_negative_positional.c
   test_positional.c
   test_types.c

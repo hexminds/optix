@@ -19,6 +19,50 @@ struct optix_command *push_cmd = optix_add_command(
 );
 ```
 
+## 命令位置
+
+子命令只在其父解析器的**第一个非选项 token** 处被识别。全局选项及其值可以出现在它之前：
+
+```bash
+prog commit -m "message"   # commit 是子命令
+prog -v commit -m "msg"    # -v 是全局选项，commit 是子命令
+prog -o out commit         # -o 消费 out，commit 仍是子命令
+prog a commit              # commit 是位置参数值，不是子命令
+prog a -- commit           # -- 强制按位置参数解析
+```
+
+一旦消费过位置参数值，后续的命令名都按普通值处理。帮助输出和示例中应把命令放在最前面。
+
+### 业界常用命令如何放置子命令
+
+“第一个非选项 token”规则来自对常用工具的实际测量。它们都把第一个非选项 token 当作命令，并且多数工具在命令不匹配时直接报错，而不是继续向后寻找。
+
+| 工具 | 放置规则 | 实测证据 |
+| --- | --- | --- |
+| git 2.56.1 | 第一个非选项 | `git -C . status` 正常；`git foo status` 报 `'foo' is not a git command` |
+| npm 12.2.3 | 第一个非选项 | `npm notacommand install` 报 `Unknown command` |
+| cargo 1.99.1 | 第一个非选项 | `cargo -q build` 正常；`cargo foo build` 报 `no such command` |
+| go 1.23.4 | 第一个非选项 | `go -C . version` 正常；`go foo build` 报 `unknown command` |
+| Docker | 第一个非选项（文档） | 用法为 `docker [OPTIONS] COMMAND` |
+| kubectl | 第一个非选项（文档） | 用法为 `kubectl [command] [TYPE] [NAME] [flags]` |
+| Python argparse | 注册位置 | 先注册位置参数时，`prog a commit x` 可用，而 `prog commit x` 会被错误解析 |
+
+这些 CLI 把第一个操作数当作命令，不匹配就停止查找。argparse 是例外，但它仍然是“按位置绑定”，而不是“`--` 之前任意位置都识别命令”。
+
+### optix 为什么采用第一个非选项 token
+
+- 与文档中的 `prog [OPTIONS] COMMAND [ARGS...]` 形式以及上述工具一致。
+- 全局选项可以自然地出现在命令之前；需要值的选项会先消费自己的值，再检查命令。
+- token 的位置仍然有意义：一旦消费过值，后面的词就是数据而不是命令。只有 `commit` 作为第一个非选项 token 时才有歧义，此时用 `--`。
+- optix 从不重排 `argv`，子解析器收到的 `argv[0]` 就是命令名，其余 token 保持原顺序。
+
+### 与其他 token 的交互
+
+- `--` 会禁用命令识别：`prog a -- commit` 把 `commit` 当作值。
+- 响应文件在 `--` 之前的任意位置都会展开，包括位置参数值之后。响应文件内部的 token 不会分发子命令。
+- 命令会结束父解析器的解析：其余 token（包括看起来像选项的词）都交给子解析器。父选项必须放在命令之前。
+- 第一个非选项 token 不匹配任何命令时，没有专门的“未知命令”诊断；它会落入位置参数槽位，没有槽位可用时报 `OPTIX_ERROR_UNEXPECTED_ARGUMENT`。
+
 ## 为子命令添加选项
 
 ```c

@@ -89,6 +89,7 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
 
     int i = 1;
     size_t positional_index = 0;
+    bool positional_seen = false;
 
     while (i < argc) {
         const char *arg = argv[i];
@@ -144,12 +145,16 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
                             return result;
                         }
                     } else {
+                        int before = j;
                         if (parse_positional(parser, result, new_argc, new_argv,
                                              &j, &positional_index,
                                              false) != 0) {
                             optix_free_response_file(parser, new_argc,
                                                      new_argv);
                             return result;
+                        }
+                        if (j != before) {
+                            positional_seen = true;
                         }
                     }
                 }
@@ -159,7 +164,7 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
             continue;
         }
 
-        if (parser->command_count > 0 && arg[0] != '-') {
+        if (parser->command_count > 0 && arg[0] != '-' && !positional_seen) {
             struct optix_command *cmd = optix_find_command(parser, arg);
             if (cmd) {
                 if (!cmd->parser) {
@@ -262,15 +267,34 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
             continue;
         }
 
+        int before = i;
         if (parse_positional(parser, result, argc, argv, &i, &positional_index,
                              false) != 0) {
             return result;
+        }
+        if (i != before) {
+            positional_seen = true;
         }
     }
 
     /* A diagnostic from any token blocks execution. Keep the first one. */
     if (result->error_code != OPTIX_OK) {
         return result;
+    }
+
+    /* A greedy slot stays current until the scan ends. Enforce the PLUS
+     * minimum here because the slot may never have been dispatched. */
+    if (positional_index < parser->positional_count) {
+        struct optix_option *greedy = &parser->positionals[positional_index];
+        if (greedy->nargs == OPTIX_NARGS_PLUS) {
+            optix_value *val = optix_result_find(result, opt_dest_name(greedy));
+            if (!val || val->array_count == 0) {
+                optix_set_error(result, OPTIX_ERROR_MISSING_ARGUMENT,
+                                "at least one argument required",
+                                parser->allocator);
+                return result;
+            }
+        }
     }
 
     if (apply_defaults(parser, result) != 0) {
@@ -586,35 +610,15 @@ static int parse_positional(struct optix *parser, struct optix_result *result,
 
     switch (opt->nargs) {
     case OPTIX_NARGS_STAR:
-    case OPTIX_NARGS_PLUS: {
-        /* For greedy positionals, collect all remaining non-option args */
-        int consumed = 0;
-        while (*index < argc) {
-            const char *a = argv[*index];
-            if (!positional_only && token_is_option(parser, a)) {
-                /* Stop at next option */
-                break;
-            }
-            optix_action_perform(opt, argv[*index], result);
-            (*index)++;
-            consumed++;
-        }
-        if (consumed > 0) {
-            mark_given(result, opt);
-        }
-        if (opt->nargs == OPTIX_NARGS_PLUS) {
-            /* Check we got at least one */
-            optix_value *val = optix_result_find(result, opt_dest_name(opt));
-            if (!val || val->array_count == 0) {
-                optix_set_error(result, OPTIX_ERROR_MISSING_ARGUMENT,
-                                "at least one argument required",
-                                parser->allocator);
-                return -1;
-            }
-        }
-        (*pos)++;
+    case OPTIX_NARGS_PLUS:
+        /* Collect one token per dispatch and keep the cursor on this slot.
+         * The top-level loop applies the `--`, response-file, subcommand and
+         * option rules to every later token, so an interrupted greedy slot
+         * resumes when the next non-option token arrives. */
+        optix_action_perform(opt, value, result);
+        mark_given(result, opt);
+        (*index)++;
         return 0;
-    }
 
     case OPTIX_NARGS_QUESTION:
         if (*index < argc) {

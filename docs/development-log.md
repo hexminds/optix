@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.34
+version: 1.37
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -593,6 +593,36 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Verification**: `check_docs` 38 docs / 172 links / 400 refs / 8 ADRs / 76 localized pages; `doc_version` 0 stale; VitePress build succeeded and both generated pages contain the expected examples.
 - **Records**: status 1.34, this log 1.34, `SESSION-20261206-21.md`; no code or test changes.
 - **Open issues**: none.
+- **Commit hash**: not yet committed in this session.
+
+## 2026-12-06T23:22:00+08:00 - TC-024 lets greedy positionals continue across options
+
+- **Report**: a `STAR`/`PLUS` positional stopped at the first option and advanced its cursor permanently. `prog a -v b` returned `OPTIX_ERROR_UNEXPECTED_ARGUMENT` with `files=[a]`; `prog a -- b` failed the same way; `prog a commit child` swallowed the declared `commit` command; and `prog a @args.rsp` stored the literal token. GNU getopt accepts the first command line and POSIX `+` treats `-v` and `b` as operands, so the old result matched neither.
+- **Decision**: ADR-0009 (Accepted) makes a greedy slot consume one token per dispatch and stay current, so every later token passes through the top-level `--` -> response file -> subcommand -> long -> short -> positional order. `PLUS` keeps its minimum through `check_required()` plus an end-of-scan check. Greedy positionals must be declared after every fixed positional.
+- **Changes**: `parse_positional()` no longer loops or advances the cursor for `STAR`/`PLUS`; an end-of-scan guard reports `at least one argument required` for an empty `PLUS`. Added `tests/test_greedy_positional.c` and registered it. Updated both locale editions of the positional page, the getopt comparison (the "options anywhere before `--`" claim was false for greedy slots), the usage guide positional and response-file sections, `CHANGELOG.md`, the ADR and card indexes, status, and this log.
+- **Verification**: red stage 9 of 13 cases failed (`0 != 3` for the interleaved and response cases, `1 != 3` and `3 != 2` for the command cases); green `test_greedy_positional` 13/13, affected suites 6/6, Debug and Release CTest 33/33 each. Documentation gates are recorded in the handoff.
+- **Records**: ADR-0009, TC-024, `docs/adr/README.md` 0.9, status 1.35, this log 1.35, `SESSION-20261206-22.md`; BUG-018 fixed.
+- **Open issues**: BUG-017 (C++ Group and validator stubs) remains open; no commit was authorized in this session.
+- **Commit hash**: not yet committed in this session.
+
+## 2026-12-06T23:38:41+08:00 - TC-025 limits subcommand recognition to the first non-option token
+
+- **Report**: ADR-0009 kept the top-level rule that every command name before `--` is dispatched, so `prog a commit child` ran `commit` after a positional value. The maintainer asked why a command may follow a positional and requested a comparison with common CLIs.
+- **Evidence**: git 2.56.1 (`git foo status` → `'foo' is not a git command`), npm 12.2.3 (`Unknown command`), cargo 1.99.1 (`no such command`), and go 1.23.4 (`unknown command`) all treat the first non-option token as the command; `git -C` and `go -C` show global options before it. Docker and kubectl document the same shape. Python argparse binds a subparser to its registration position, not an arbitrary later token.
+- **Decision**: ADR-0010 (Accepted) amends ADR-0009's command-placement consequence. A subcommand is dispatched only when it is the first non-option token; once a positional token is consumed, later command names are ordinary values. Greedy continuation and response-file expansion are unchanged.
+- **Changes**: `optix_parse()` tracks `positional_seen`, set when a positional call advances `i`, including inside a response file, and gates the command branch on `!positional_seen`. `test_greedy_positional.c` now expects three values after `prog a commit child` and adds command-after-flag and command-after-value-option guards; `test_commands.c` adds the fixed-positional case. Both locales of the subcommands, positional, getopt comparison, and usage guide pages were corrected; ADR-0009 carries an amendment banner; ADR and card indexes, status, and this log were updated.
+- **Verification**: red stage failed 2 of 15 in `test_greedy_positional` and 1 of 11 in `test_commands`; green 15/15 and 11/11; Debug and Release CTest 33/33 each; pinned clang-format 22.1.3 exit 0; `check_docs` 40 docs / 39 ids / 176 links / 423 refs / 10 ADRs / 38 indexed / 339 text files / 76 localized pages; `doc_version` 4 changed, 0 stale; VitePress built 151 Markdown files.
+- **Records**: ADR-0010, TC-025, `docs/adr/README.md` 1.0, `docs/README.md` 1.3, status 1.36, this log 1.36, `SESSION-20261206-23.md`; BUG-018 wording aligned with the amended rule.
+- **Open issues**: BUG-017 (C++ Group and validator stubs) remains open; no commit was authorized in this session.
+- **Commit hash**: not yet committed in this session.
+
+## 2026-12-06T23:45:00+08:00 - Document the subcommand placement design
+
+- **Report**: the user asked that the current subcommand design, its rationale, and the comparison with common CLIs be recorded in the user documentation with the analysis table.
+- **Changes**: both locales of `guide/subcommands.md` now contain the first-non-option rule, a measured placement table for git 2.56.1, npm 12.2.3, cargo 1.99.1, go 1.23.4, Docker, kubectl, and Python argparse, the reasons for the rule, and the interactions with `--`, response files, parent options, and unknown commands.
+- **Verification**: `check_docs` and `doc_version` pass; VitePress builds all Markdown files. No code or test change, so no CTest run was required.
+- **Records**: status 1.37 (older rows compressed to stay under the 20 KB snapshot cap), this log 1.37, `SESSION-20261206-24.md`.
+- **Open issues**: BUG-017 (C++ Group and validator stubs) remains open; no commit was authorized in this session.
 - **Commit hash**: not yet committed in this session.
 
 

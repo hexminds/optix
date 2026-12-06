@@ -19,6 +19,67 @@ struct optix_command *push_cmd = optix_add_command(
 );
 ```
 
+## Command position
+
+A subcommand is recognized only at the **first non-option token** of its
+parent. Global options and their values may precede it:
+
+```bash
+prog commit -m "message"   # commit is the command
+prog -v commit -m "msg"    # -v is a global option, commit is the command
+prog -o out commit         # -o consumes out, commit is still the command
+prog a commit              # commit is a positional value, not a command
+prog a -- commit           # -- forces positional parsing
+```
+
+Once a positional value has been consumed, later command names are ordinary
+values. Put the command first in help output and examples.
+
+### How common CLIs place subcommands
+
+The first-non-option rule was chosen after measuring widely used tools. They
+all treat the first non-option token as the command, and most of them reject an
+unknown command instead of searching later tokens.
+
+| Tool | Placement rule | Evidence |
+| --- | --- | --- |
+| git 2.56.1 | first non-option | `git -C . status` runs; `git foo status` reports `'foo' is not a git command` |
+| npm 12.2.3 | first non-option | `npm notacommand install` reports `Unknown command` |
+| cargo 1.99.1 | first non-option | `cargo -q build` runs; `cargo foo build` reports `no such command` |
+| go 1.23.4 | first non-option | `go -C . version` runs; `go foo build` reports `unknown command` |
+| Docker | first non-option (documented) | usage is `docker [OPTIONS] COMMAND` |
+| kubectl | first non-option (documented) | usage is `kubectl [command] [TYPE] [NAME] [flags]` |
+| Python argparse | registration position | with a positional registered before the subparser, `prog a commit x` works but `prog commit x` is misparsed |
+
+The CLI tools treat the first operand as the command and stop looking when it
+does not match. argparse is the exception, but it is still position-based
+rather than "a command name anywhere before `--`".
+
+### Why optix uses the first non-option token
+
+- It matches the documented shape `prog [OPTIONS] COMMAND [ARGS...]` and the
+  behavior of the tools above.
+- Global options work before the command without special cases; a value-taking
+  option consumes its own value before the command check runs.
+- Token position stays meaningful: once a value has been consumed, a later word
+  is data, not a command. A file named `commit` is only ambiguous when it is
+  the first non-option token; use `--` in that case.
+- optix never reorders `argv`, so the child parser receives the command name as
+  its own `argv[0]` and the remaining tokens in order.
+
+### Interaction with other tokens
+
+- `--` disables command recognition: `prog a -- commit` stores `commit` as a
+  value.
+- A response file is expanded wherever `@file` appears before `--`, including
+  after positional values. Tokens inside a response file never dispatch a
+  subcommand.
+- A command ends the parent parse: the remaining tokens, including option-like
+  words, are parsed by the child. Parent options must come before the command.
+- An unknown first non-option token is not a dedicated "unknown command"
+  diagnostic. It falls through to the positional slots; if no slot can take
+  it, the error is `OPTIX_ERROR_UNEXPECTED_ARGUMENT`.
+
 ## Adding Options to Commands
 
 ```c

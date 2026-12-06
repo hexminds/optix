@@ -30,9 +30,12 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - A token that is entirely a number and whose first letter names no declared short option is now a positional value, so `-5`, `-0.5`, `-.5`, and `-1e3` fill a positional slot without `--`. Unregistered non-numeric spellings (`-q`, `-5x`, `-inf`) still fail with `OPTIX_ERROR_UNKNOWN`, a declared digit option still wins, and a numeric token with no free positional slot reports `OPTIX_ERROR_UNEXPECTED_ARGUMENT`.
 - A configuration-file value now outranks a lazy default and a declared default, while staying below the environment: the order is command line, environment, config file, lazy default, declared default. `optix_load_config()` no longer overwrites the declared default, so help, the man page, and `--json` keep reporting it.
 - A zero-argument option now accepts only its bare form: `--verbose=1`, `--verbose=`, `-v=1`, and `-v=` fail with `OPTIX_ERROR_UNEXPECTED_ARGUMENT` and `option '--verbose' does not take an argument` (or the short-name variant). Bare `--verbose` and `-v` are unchanged, as are required and optional values such as `--output=file` and `--tag=`.
+- Greedy positionals (`OPTIX_NARGS_STAR` and `OPTIX_NARGS_PLUS`) now continue collecting values when an option, `--`, or a response file appears between values. `prog a -v b` stores `[a, b]`, `prog a -- b` stores `[a, b]`, and `prog a @args.rsp` expands the file. Declare greedy positionals after every fixed positional.
+- A declared subcommand is now recognized only at the first non-option token. `prog commit child` and `prog -v commit child` dispatch `commit`; `prog a commit child` treats all three tokens as positional values. Use the command first, or `--` to force positional parsing.
 
 ### Fixed
 
+- BUG-018: a greedy positional no longer stops permanently at an interleaved option; the slot resumes with the next non-option token, and subcommand and response-file tokens are no longer swallowed.
 - BUG-007: a `--` terminator no longer rejects option-shaped tokens that follow it, so `-- -t` and `-- -5` store the literal token.
 - BUG-006: an option registered with `OPTIX_NARGS_QUESTION` no longer reports `option requires an argument` and no longer consumes the following token.
 - Restored the Python standard-library `argparse` imports in the three local gate scripts after the bulk rename.

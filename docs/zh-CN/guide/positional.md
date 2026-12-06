@@ -84,6 +84,28 @@ optix_add_positional(parser, OPTIX_NARGS_1, OPTIX_TYPE_STRING,
 // prog input.txt --verbose
 ```
 
+### 贪婪位置参数
+
+`OPTIX_NARGS_STAR` 和 `OPTIX_NARGS_PLUS` 是贪婪的：每个未被已声明子命令接管的非选项 token 都属于该槽位；当选项、`--` 或响应文件出现在值之间时，槽位保持原有顺序继续收集。
+
+```c
+optix_add_option(parser, 'v', "verbose", OPTIX_NARGS_0,
+                    OPTIX_TYPE_NONE, "Verbose mode", NULL);
+optix_add_positional(parser, OPTIX_NARGS_STAR, OPTIX_TYPE_STRING,
+                        "Additional files", "FILES");
+
+// prog a -v b        → FILES = [a, b]，verbose 置位
+// prog a -- -x       → FILES = [a, -x]
+// prog a @args.rsp   → 文件被展开，其中的 token 并入 FILES
+```
+
+贪婪收集带来两条规则：
+
+- 贪婪位置参数应声明在所有固定位置参数之后。值总会进入贪婪槽位，因此注册在它之后的位置参数无法被填充。
+- 已声明的子命令只在第一个非选项 token 处被识别，全局选项可以出现在它之前。消费过位置参数值之后，`commit` 这类命令名就是普通值：`prog a commit` 把两者都作为值，而 `prog commit` 会分发命令。要强制按位置参数解析，请写 `prog a -- commit`。
+
+响应文件内部的 token 只作为值或选项处理，不会启动子命令。
+
 ## 示例：文件处理器
 
 ```c

@@ -84,6 +84,36 @@ optix_add_positional(parser, OPTIX_NARGS_1, OPTIX_TYPE_STRING,
 // prog input.txt --verbose
 ```
 
+### Greedy positionals
+
+`OPTIX_NARGS_STAR` and `OPTIX_NARGS_PLUS` are greedy: every non-option token
+that is not claimed by a subcommand belongs to the slot, and the slot keeps its
+order when an option, `--`, or a response file appears between values.
+
+```c
+optix_add_option(parser, 'v', "verbose", OPTIX_NARGS_0,
+                    OPTIX_TYPE_NONE, "Verbose mode", NULL);
+optix_add_positional(parser, OPTIX_NARGS_STAR, OPTIX_TYPE_STRING,
+                        "Additional files", "FILES");
+
+// prog a -v b        → FILES = [a, b], verbose
+// prog a -- -x       → FILES = [a, -x]
+// prog a @args.rsp   → the file is expanded; its tokens join FILES
+```
+
+Two rules follow from greedy collection:
+
+- Declare a greedy positional after every fixed positional. Values always go to
+  the greedy slot, so a positional registered after it is unreachable.
+- A declared subcommand is recognized only at the first non-option token.
+  Global options may precede it. After a positional value, a command name such
+  as `commit` is an ordinary value: `prog a commit` keeps both as values,
+  while `prog commit` dispatches the command. Write `prog a -- commit` to force
+  positional parsing.
+
+Tokens inside a response file are values or options; they do not start a
+subcommand.
+
 ## Example: File Processor
 
 ```c

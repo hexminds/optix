@@ -261,6 +261,12 @@ int main(int argc, const char **argv)
 # extra[1]=d.txt
 ```
 
+`OPTIX_NARGS_STAR` and `OPTIX_NARGS_PLUS` are greedy: an option, `--`, or a
+response file may appear between values, and the slot resumes with the next
+value. Declare a greedy positional after every fixed positional; a positional
+registered after it is unreachable. A subcommand is recognized only at the
+first non-option token; after a positional value it is an ordinary value.
+
 ## 5. Types and value access
 
 | Type | Getter | Accepted values |
@@ -879,6 +885,10 @@ a.txt b.txt
 ./response @args.rsp
 # verbose=1 output=result.txt inputs=2
 ```
+
+`@file` is expanded wherever it appears before `--`, including after positional
+values. Tokens inside a response file are values or options; they do not
+dispatch subcommands.
 
 ## 16. Shell completion
 

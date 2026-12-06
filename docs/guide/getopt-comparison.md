@@ -274,16 +274,21 @@ GNU `getopt` permutes `argv` by default and keeps looking for options after a
 positional. POSIX mode (an `optstring` starting with `+`, or
 `POSIXLY_CORRECT`) stops at the first positional.
 
-`optix` always recognizes options anywhere before `--`, and it never reorders
-`argv`.
+`optix` never reorders `argv`. Fixed positionals (`OPTIX_NARGS_0` through
+`OPTIX_NARGS_3` and `OPTIX_NARGS_QUESTION`) accept an option before, after, or
+between values. A greedy positional (`OPTIX_NARGS_STAR` or `OPTIX_NARGS_PLUS`)
+accepts the same placements and resumes collecting values after the option, so
+the value order is preserved.
 
-Assume `input.txt` is a positional.
+Assume `input.txt` and `extra.txt` are positional values.
 
 | Input | getopt (GNU) | getopt (POSIX `+`) | optix |
 | --- | --- | --- | --- |
 | `input.txt -v` | `v` is an option | `-v` is positional | `v` is an option |
 | `input.txt -- -v` | `-v` is positional | `-v` is positional | `-v` is positional |
 | `-v input.txt` | `v` set | `v` set | `v` set |
+| `input.txt -v extra.txt` (one `STAR`) | both values after `optind` | `-v` is positional | `[input.txt, extra.txt]`, `v` set |
+| `input.txt -- extra.txt` (one `STAR`) | both values | both values | both values |
 
 ```bash
 prog input.txt -v
@@ -291,13 +296,18 @@ prog input.txt -v
 # POSIX getopt: scanning stops at input.txt
 # optix: v is an option; argv is untouched
 
-prog input.txt -- -v
-# all three: -v is positional
+prog input.txt -v extra.txt
+# greedy STAR: files = [input.txt, extra.txt]; v is set
 ```
 
 If a program relies on POSIX "stop at the first positional", optix has no
 per-parse switch for that. Use `--` at the point where option scanning should
 end.
+
+A greedy positional also keeps the top-level dispatch order: a response file
+after a value is still expanded. A declared subcommand, however, is recognized
+only at the first non-option token; after a positional value it is an ordinary
+value. Write `--` to force positional parsing.
 
 ## Difference 6: single-dash long names
 

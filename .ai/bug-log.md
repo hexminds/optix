@@ -221,6 +221,17 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 - **Verification**: confirmed by reading `src/optix_cpp.cpp:78-112`; the new P1 tests cover `add_group`, `add_mutex` and `Mutex::add_option`, which do work. Full CTest remains 32/32.
 - **Lesson**: a wrapper that silently substitutes a stub is worse than one that omits the method, because the compiler and the documentation both claim the capability exists. Either implement it or remove it from the public surface.
 
+## BUG-018 — a greedy positional stops at an option and never resumes (fixed)
+
+- **Date**: 2026-12-06
+- **Category**: parser
+- **Symptom**: with a single `OPTIX_NARGS_STAR` positional, `prog a -v b` returned `OPTIX_ERROR_UNEXPECTED_ARGUMENT` and stored only `files=[a]`; `prog a -- b` failed the same way. `prog a commit child` never dispatched the declared `commit` command, and `prog a @args.rsp` stored the literal token instead of expanding the file.
+- **Trigger**: any option, `--`, subcommand name, or response-file prefix that appears after the first value of a `STAR`/`PLUS` positional and before more values.
+- **Root cause**: `parse_positional()` collected a whole run in one call, broke at the first option, then advanced the positional cursor unconditionally (`src/optix_parser.c:588-616`). The swallowed run also bypassed the top-level `--`, response-file, and subcommand checks (`src/optix_parser.c:93-178`), and response-file tokens shared the same cursor.
+- **Fix**: under ADR-0009 / TC-024, a `STAR`/`PLUS` slot consumes one token per dispatch and keeps the cursor, so the top-level order applies to every later token and the slot resumes after an option, `--`, or a response file. An end-of-scan guard keeps `at least one argument required` for an empty `PLUS`. Subcommand placement is governed by ADR-0010: only the first non-option token is a command, so a command name after a value is an ordinary value rather than a swallowed one.
+- **Verification**: the TC-024 red stage failed 9 of 13 cases; after ADR-0010 the suite has 15 cases and passes 15/15, and `test_commands` passes 11/11; Debug and Release CTest 33/33 each.
+- **Lesson**: a greedy slot needs a resume rule, not a one-shot loop; consuming tokens inside a nested loop also bypasses every dispatch rule written for the top-level loop.
+
 ## Known limitations (not bugs)
 
 Behavior that is intentional by design and should not be re-investigated as a defect is registered here:
