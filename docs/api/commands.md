@@ -23,7 +23,8 @@ Add a subcommand with its own parser.
 **Parameters:**
 - `name` — Subcommand name as it appears on the command line
 - `help` — Help text for this subcommand
-- `callback` — Function called when this subcommand is selected
+- `callback` — Function called after this subcommand parses successfully; not
+  called when the subparse fails
 
 **Returns:** Command pointer, or NULL on failure.
 
@@ -95,4 +96,7 @@ mytool build --target release
 - Each subcommand has its own isolated parser
 - Options are not shared between subcommands and the parent
 - The subcommand's callback receives the parent parse result
+- The callback runs only after the subcommand's own arguments parse
+  successfully; a failed subparse returns its error through the result without
+  invoking the callback
 - Subcommands can have their own subcommands (nested)

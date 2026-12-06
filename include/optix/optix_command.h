@@ -22,14 +22,16 @@ extern "C" {
  *
  * Creates a new subcommand with its own dedicated parser. The subcommand's
  * parser can have its own options and positional arguments. When the
- * subcommand is matched, its callback is invoked.
+ * subcommand is matched and its remaining arguments parse successfully, its
+ * callback is invoked. If that subparse fails, the parent result carries the
+ * error code and message and the callback is not called.
  *
  * @param[in,out] parser   The parent parser. Must not be NULL.
  * @param[in] name         The subcommand name as it appears on the command
  *                         line. Must not be NULL.
  * @param[in] help         Help text shown for this subcommand. May be NULL.
- * @param[in] callback     Function called when this subcommand is selected.
- *                         May be NULL.
+ * @param[in] callback     Function called after this subcommand parses
+ *                         successfully. May be NULL.
  *
  * @return Pointer to the new command, or NULL on allocation failure.
  *

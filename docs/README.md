@@ -1,7 +1,7 @@
 ---
 title: Governance Document Index
 doc_id: INDEX
-version: 0.9
+version: 1.0
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -43,6 +43,7 @@ This index covers the **governed documents**: the collaboration contract, proces
 | [`adr/0004-precision-before-convenience.md`](adr/0004-precision-before-convenience.md) | Precision-first principle and its four parsing rules | Accepted | Yes (decision) |
 | [`adr/0005-numeric-positional-exception.md`](adr/0005-numeric-positional-exception.md) | Numeric exception for positional values, amending ADR-0004 | Accepted | Yes (decision) |
 | [`adr/0006-config-before-lazy-default.md`](adr/0006-config-before-lazy-default.md) | Rank a configuration value above a lazy default | Accepted | Yes (decision) |
+| [`adr/0007-subcommand-callback-on-success.md`](adr/0007-subcommand-callback-on-success.md) | Invoke a subcommand callback only after a successful subparse | Accepted | Yes (decision) |
 | [`development/README.md`](development/README.md) | Engineering documentation index | Accepted | No (index) |
 | [`development/scope.md`](development/scope.md) | Mission, scope, non-goals, INV-01–08 | Accepted | Yes (scope) |
 | [`development/glossary.md`](development/glossary.md) | Canonical domain terminology | Accepted | Yes (terminology) |

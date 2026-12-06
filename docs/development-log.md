@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.29
+version: 1.30
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -545,3 +545,14 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Evidence**: the push that changed the workflow (`7fadaa2`) created exactly one `Deploy Docs` run (`47653449875`, queued at 13:10:50Z). This records-only follow-up is the counter-example: it changes `.ai/**` and the two internal snapshots, so no `Deploy Docs` run may appear for it.
 - **Records**: card TC-020 (L1, `Done`), snapshot 1.28 to 1.29 with the TC-012, TC-013 and TC-007 rows compressed to stay under 20,480 bytes, this entry, `SESSION-20261206-16.md`.
 - **Commit hash**: `7fadaa2`, pushed to `origin/master`.
+
+## 2026-12-06T22:05:00+08:00 - TC-021 runs a subcommand callback only after a successful subparse
+
+- **Objective**: a matched subcommand called its callback even when the subparser had rejected the remaining arguments. The callback has no result parameter, so it could not see the failure and would perform side effects for a command line the library already diagnosed.
+- **Basis**: ADR-0007, accepted on the maintainer's explicit selection of the recommended comparison-backlog option; FR-008 and `include/optix/optix_command.h` define subcommand dispatch. The measured case was `git commit --unknown`: error `OPTIX_ERROR_UNKNOWN`, callback still invoked.
+- **Changes**: `src/optix_parser.c` records `sub->error_code == OPTIX_OK` before freeing the sub-result and gates `cmd->callback` on it. Value transfer and error propagation are untouched. `tests/test_commands.c` gains `test_subcommand_callback_skipped_on_failure`; the header plus both API pages state the success condition.
+- **Verification**: the new case failed with `0 != 1` before the change and passes after it; the two existing success-path callback tests still observe exactly one call. Debug and Release CTest 32/32 each; pinned `clang-format --dry-run --Werror` exit 0; `check_docs` 37 docs / 171 links / 372 refs / 7 ADRs / 35 indexed; `doc_version` 1 changed, 0 stale; startup 10,518 of 20,000 tokens.
+- **Records**: card TC-021 (L2, `Done`), ADR-0007, both indexes, `docs/README.md`, snapshot 1.29 to 1.30 (cmocka row compressed to stay under 20,480 bytes), `SESSION-20261206-17.md`.
+- **Open issues**: no commit was authorized, so this batch carries no hash; the Meson mirror was not executed because the tool is absent; the status snapshot now has five bytes of headroom.
+- **Commit hash**: none (pending explicit maintainer authorization).
+

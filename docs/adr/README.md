@@ -1,7 +1,7 @@
 ---
 title: Architecture Decision Record Index
 doc_id: ADR-INDEX
-version: 0.6
+version: 0.7
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -20,6 +20,7 @@ Only ADRs with `status: Accepted` are binding. A `Proposed` ADR records a decisi
 | [ADR-0004](0004-precision-before-convenience.md) | Make precision the first design goal | Accepted | 2026-12-06 |
 | [ADR-0005](0005-numeric-positional-exception.md) | Admit a numeric exception for positional values | Accepted | 2026-12-06 |
 | [ADR-0006](0006-config-before-lazy-default.md) | Rank a configuration value above a lazy default | Accepted | 2026-12-06 |
+| [ADR-0007](0007-subcommand-callback-on-success.md) | Invoke a subcommand callback only after a successful subparse | Accepted | 2026-12-06 |
 
 ## Rules
 

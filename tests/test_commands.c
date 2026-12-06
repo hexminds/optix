@@ -137,6 +137,25 @@ static void test_subcommand_append_values(void **state) {
     optix_free(p);
 }
 
+static void test_subcommand_callback_skipped_on_failure(void **state) {
+    (void)state;
+    commit_called = 0;
+    struct optix *p = optix_new("git", "Git version control");
+    struct optix_command *cmd =
+        optix_add_command(p, "commit", "Record changes", commit_cb);
+    struct optix *sub = optix_command_get_parser(cmd);
+    optix_add_option(sub, 'm', "message", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
+                     "Message", "message");
+
+    const char *argv[] = {"git", "commit", "--unknown"};
+    struct optix_result *r = optix_parse(p, 3, argv);
+    assert_non_null(r);
+    assert_int_not_equal(OPTIX_OK, optix_result_error_code(r));
+    assert_int_equal(0, commit_called);
+    optix_result_free(r);
+    optix_free(p);
+}
+
 static void test_unknown_subcommand(void **state) {
     (void)state;
     struct optix *p = optix_new("git", "Git version control");
@@ -170,6 +189,7 @@ int main(void) {
         cmocka_unit_test(test_multiple_subcommands),
         cmocka_unit_test(test_subcommand_positional),
         cmocka_unit_test(test_subcommand_append_values),
+        cmocka_unit_test(test_subcommand_callback_skipped_on_failure),
         cmocka_unit_test(test_unknown_subcommand),
         cmocka_unit_test(test_no_subcommand),
     };

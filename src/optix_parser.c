@@ -238,9 +238,10 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
                     }
                 }
 
+                const bool sub_ok = (sub->error_code == OPTIX_OK);
                 optix_free_result(sub);
 
-                if (cmd->callback) {
+                if (sub_ok && cmd->callback) {
                     cmd->callback(parser, cmd->callback_data);
                 }
                 return result;

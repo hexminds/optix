@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.29
+version: 1.30
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -32,7 +32,7 @@ source_of_truth: true
 | 2026-12-04 | Site layout | Full-width custom VitePress theme (`theme/index.ts`, `theme/custom.css`); 149 HTML pages, sitemap, zero dead links; `hreflang` and `<html lang>` verified in both locales; layout measured at 2560 / 1280 / 900 CSS px. |
 | 2026-12-04 | Repair pass | Workflows retargeted from `main` to `master`; a Chinese comment in `.clang-format` that turned the gate red removed; probe artefacts deleted and ignore rules extended. |
 | 2026-12-04 | Coverage gaps closed | Added `tests/test_complete.c`, `tests/test_unicode.c`, and `tests/test_cpp.cpp` for FR-023/024/025; CTest 25/25 pass. The C++ target needed an explicit `cxx_std_20`; `optix_unicode.h` comments were corrected to describe codepoint counting rather than display width. |
-| 2026-12-05 | cmocka test framework | Replaced the home-grown `test_framework.h` with vendored cmocka 2.0.2 (Apache-2.0) under `tests/vendor/cmocka/`; all 25 default tests migrated to `assert_*`, `cmocka_unit_test`, and `cmocka_run_group_tests`, so assertion failures now yield a real non-zero exit instead of the old framework's false `[PASS]`. Two allocator-snapshot tests were narrowed after cmocka exposed a latent crash when the process-global default allocator is changed around `optix_register_type` / `optix_i18n_set`. CTest 25/25 pass in Release and `OPTIX_WERROR=ON` is clean. |
+| 2026-12-05 | cmocka test framework | Replaced `test_framework.h` with vendored cmocka 2.0.2; all 25 tests migrated so assertion failures exit non-zero. Two allocator-snapshot tests were narrowed after cmocka exposed a latent crash around the process-global allocator. CTest 25/25 Release, `OPTIX_WERROR=ON` clean. |
 | 2026-12-05 | Complete usage guide | Added `docs/guide/usage-guide.md` and its zh-CN mirror: 30 sections, 28 snippets compiled and run with MSVC, both locales linked from navigation and README. Gates and the 151-page build are green; drift is recorded as "Current limitations". |
 | 2026-12-05 | TC-002 / ADR-0002 | Implemented the correctness-first abbreviation policy: every non-exact prefix warns, lists candidates, is never applied, and blocks execution while parsing continues. Added `optix_complete_matches()`, the `completion` demo and six dedicated tests. Debug and Release CTest 26/26; BUG-003 closed; committed as `40fc07e`. |
 | 2026-12-05 | BUG-002 closure | Reproduced the historical allocator-snapshot scenario three ways against the current tree (pure C with a valid allocator, pure C with the original tag allocator, and the original tests under cmocka); none crashed. Restored the two tests to their original allocator-ownership assertions and closed BUG-002 as not reproducible. Debug and Release CTest 26/26 with `OPTIX_WERROR=ON`; committed as `cc382eb`. |
@@ -57,6 +57,7 @@ source_of_truth: true
 | 2026-12-06 | TC-019 / BUG-014 | `Deploy Docs` died at `Install dependencies`: `docs/bun.lock` asked for `optix@2.0.1`, which does not exist. The entry's hash equals `argparse@2.0.1` and its sort position is `argparse`'s, so the lockfile had that dependency renamed. Three lines restored; frozen install and a 151-page build pass; committed as `2c230f1`, and `https://hexminds.github.io/optix/` serves it. |
 
 | 2026-12-06 | TC-020 / docs deploy | `Deploy Docs` runs only when published content changes: `on.push.paths` takes `docs/**` plus one negation per `srcExclude` entry and the workflow file, so records, source and tests no longer deploy while `workflow_dispatch` still forces one. A thirteen-path probe asserted the list and its parity with `srcExclude`; committed as `7fadaa2`. |
+| 2026-12-06 | ADR-0007 / TC-021 | A subcommand callback runs only after its own parser returns `OPTIX_OK`; a failed subparse keeps its error and values but performs no callback side effect. Red test `0 != 1`, then green; Debug and Release CTest 32/32; header and both API pages updated; not yet committed. |
 
 ## Key facts (basis for planning)
 
