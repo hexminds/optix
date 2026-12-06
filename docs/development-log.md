@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.12
+version: 1.13
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -394,3 +394,12 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: red `ctest -R '^test_double_dash$'` failed 6 of 9 cases; after the change the same test passed 9/9, Debug CTest 30/30 and Release CTest 30/30. `arrays -- -t` prints `[0] -t`, `-- -5` prints `[0] -5`, `-- a -b` collects both, and `-t -- -x` leaves `tag` without a value and stores `-x`.
 - **Open issues**: `Q-1` (a bare `-5` without `--`) and `Q-3` (config value versus lazy default) remain open. Meson tests remain unexecuted because Meson is not installed. Nothing is committed.
 - **Commit hash**: none; commit requires explicit authorization.
+
+---
+
+## 2026-12-06T19:19:03+08:00 — TC-010 to TC-013 batch committed and pushed
+
+- **Changes**: committed the accumulated batch as `e3241c8` (`feat(parser): TC-010/TC-012/TC-013 optional arguments, -- terminator, subcommand ownership`, 41 files, 1,989 insertions, 55 deletions) and pushed `master` to `origin/master`. The batch contains TC-010 subcommand ownership transfer, ADR-0004 with the precision principle, TC-011 input contract, TC-012 optional-argument rules with `optix_was_given()`, and TC-013 `--` terminator. The status snapshot and this chronicle now cite the hash; the pre-existing `.github/FUNDING.yml` deletion was deliberately left outside the commit.
+- **Commands and results**: the pre-commit hook ran all seven gates (three self-tests plus `check_docs`, `doc_version --check`, `context_budget`, `--boot`) and passed before the commit; `git push origin master` moved the remote from `1ab5cb2` to `e3241c8`.
+- **Open issues**: `Q-1` and `Q-3` remain open in `docs/development/input-contract.md` §5; Meson tests are still unexecuted on this machine; the TDD red-stage gap recorded for TC-012 was not retroactively filled.
+- **Commit hash**: `e3241c8`, pushed to `origin/master`.

@@ -96,7 +96,7 @@ L2: this changes parser core code, a documented CLI contract, a diagnostic strin
 - [x] Controlled documents: `docs/development/input-contract.md` 0.1 to 0.2; `docs/api/options.md` and both usage-guide editions carry no version field, so nothing to bump; `traceability.md`, `docs/README.md`, the snapshot and the chronicle were bumped earlier in the uncommitted batch and were not bumped twice.
 - [x] BUG-006 closed in `.ai/bug-log.md` with this card as the fix evidence.
 - [x] No new compiler warnings from the changed sources; the only warnings are the pre-existing vendored cmocka C4819/C4267/C4996 set.
-- [ ] Commit message includes type prefix and anchor; commit and push are not authorized until asked.
+- [x] Commit message includes type prefix and anchor; committed as `e3241c8` with the TC-010 to TC-013 batch and pushed to `origin/master`.
 
 ## Documents to synchronize
 

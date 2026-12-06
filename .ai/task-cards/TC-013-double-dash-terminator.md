@@ -84,7 +84,7 @@ L2: this changes a CLI-visible rule, is user-documented behavior, and touches pa
 - [x] Documents synchronized: `input-contract.md` 0.2 to 0.3; both API pages and both guides updated (no version field); `traceability.md`, the snapshot and the chronicle were already bumped in this uncommitted batch and were not bumped twice.
 - [x] BUG-007 recorded and closed with this card as evidence.
 - [x] No new compiler warnings beyond the pre-existing vendored cmocka set.
-- [ ] Commit message includes type prefix and anchor; commit and push are not authorized until asked.
+- [x] Commit message includes type prefix and anchor; committed as `e3241c8` with the TC-010 to TC-013 batch and pushed to `origin/master`.
 
 ## Documents to synchronize
 
