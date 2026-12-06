@@ -1,7 +1,7 @@
 ---
 title: Governance Document Index
 doc_id: INDEX
-version: 0.7
+version: 0.8
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -89,6 +89,8 @@ source_of_truth: true | false
 ```
 
 ADRs use `adr_id: ADR-NNNN` instead of `doc_id`. `version` is `x.y`; `last_reviewed` is a pure date. Instant timestamps (in handoffs and the bug ledger) use ISO 8601 with seconds and timezone, `YYYY-MM-DDTHH:MM:SS+08:00`.
+
+`owner` names the party accountable for the document, and it is required on every governed file. This project has one maintainer group, so the value is always `maintainers`, and `tests/check_docs.py` validates only that the field is non-empty. Narrowing it to an enumeration, or splitting it per module, was considered and deliberately deferred on 2026-12-06: with a single accountable party either change would add a constraint that carries no information. Treat the constant value as a decision, not as an unfinished field.
 
 ## 5. Maintenance
 

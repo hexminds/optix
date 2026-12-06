@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.18
+version: 1.19
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -451,3 +451,14 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Deviations**: none in code. The earlier records attributed the failure to the sandbox bulk-delete guard and to a consumed per-turn budget; both statements were wrong and are corrected in the card and the handoff rather than left standing.
 - **Open issues**: `Q-3` remains open; Meson remains unexecuted; BUG-008 (`check_docs` does not exclude `.vitepress/.temp`) is still open and is the one gate defect this episode exposed.
 - **Commit hash**: none; the card and handoff update await authorization.
+
+---
+
+## 2026-12-06T20:02:38+08:00 - owner stays a constant field by decision
+
+- **Changes**: `docs/README.md` 0.7 to 0.8 adds one paragraph to §4 stating what `owner` means, that every governed file carries `maintainers` because there is one maintainer group, that `check_docs.py` validates only non-emptiness, and that narrowing it to an enumeration or splitting it per module was considered and deliberately deferred on this date. No field, no schema and no gate changed; the 49 governed files keep `maintainers`.
+- **Basis**: `tests/check_docs.py:216` `governed_files()` defines the governed set as `AGENTS.md` plus the three root documents and `docs/process`, `docs/plan`, `docs/adr`, `docs/development`; its docstring excludes the VitePress user docs. The 49 files carrying `owner` are exactly that set plus the 14 task cards, so the distribution is a mirror of the governed set rather than an omission. `tests/check_docs.py:273` is the only owner check and it rejects only emptiness.
+- **Decision and rejected alternatives**: keep the constant value (chosen). Rejected: an enumeration for `owner` (it would enforce a one-element set and still carry no information), and per-module owners aligned with `docs/guide/internals.md` (there is no second accountable party to point at, so the split would be fiction).
+- **Commands and results**: `check_docs` ok, `doc_version` 0 stale, context budget ok.
+- **Open issues**: `Q-3`, Meson, BUG-008 unchanged.
+- **Commit hash**: none; the paragraph awaits authorization.
