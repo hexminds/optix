@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.33
+version: 1.34
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -584,6 +584,15 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Verification**: red stage failed `3 != 0` for both long forms and `3 != 1` for the short form; green `test_options` 19/19; Debug and Release CTest 32/32 each; pinned clang-format 22.1.3 exit 0.
 - **Records**: ADR-0008, TC-023, `docs/README.md` map, ADR and card indexes, status 1.33, this log 1.33, `SESSION-20261206-20.md`.
 - **Open issues**: none for this change; BUG-017 (C++ Group and validator stubs) remains open.
+- **Commit hash**: not yet committed in this session.
+
+## 2026-12-06T16:35:00+08:00 - Dedicated getopt comparison guide
+
+- **Report**: the site had only a section inside the usage guide; there was no dedicated page comparing every shared behavior and difference with `getopt`/`getopt_long`, and the API table stated the wrong getopt results for `-t=x` and `-t==x`.
+- **Changes**: added `docs/guide/getopt-comparison.md` and its Chinese mirror, with a shared-behavior matrix, nine differences (short `=`, negative numbers, abbreviations, optional short options in clusters, options after positionals, single-dash long names, error handling, global state, repetition/validation), migration checklist, and error-code mapping. Added both pages to the sidebars and linked them from section 31 of the usage guide. Corrected `-t=x` → `"=x"` and `-t==x` → `"==x"` for GNU getopt in `docs/api/options.md` and its mirror.
+- **Verification**: `check_docs` 38 docs / 172 links / 400 refs / 8 ADRs / 76 localized pages; `doc_version` 0 stale; VitePress build succeeded and both generated pages contain the expected examples.
+- **Records**: status 1.34, this log 1.34, `SESSION-20261206-21.md`; no code or test changes.
+- **Open issues**: none.
 - **Commit hash**: not yet committed in this session.
 
 

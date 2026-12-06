@@ -73,6 +73,7 @@ export const sidebar: DefaultTheme.SidebarItem[] = [
       { text: '插件系统', link: '/zh-CN/guide/plugin' },
       { text: '性能', link: '/zh-CN/guide/performance' },
       { text: '内部实现', link: '/zh-CN/guide/internals' },
+      { text: '与 getopt 对比', link: '/zh-CN/guide/getopt-comparison' },
       { text: '进阶用法', link: '/zh-CN/guide/advanced' }
     ]
   },

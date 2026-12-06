@@ -1437,57 +1437,20 @@ int main(void)
 
 ## 31. 与 getopt 和 getopt_long 的差异
 
-optix 实现了常见的 `getopt`/`getopt_long` 命令行语法，但对若干歧义场景采用不同规则，并通过结果对象报告失败。下表假设 `-v` 是开关，`-o`/`--output` 带值，`-t`/`--tag` 带可选值。
+optix 实现了常见的 `getopt`/`getopt_long` 命令行语法，但对若干歧义场景采用不同规则，并通过结果对象报告失败。专门的 [getopt 与 getopt_long 对比](./getopt-comparison) 页面逐一列出了相同行为、所有差异和可运行示例，包括 `=`、负数、缩写、重排、单横线长名称和错误映射。
+
+最可能改变现有命令行的差异如下：
 
 | 场景 | getopt / getopt_long | optix |
 | --- | --- | --- |
-| 短选项必填值 | `-o file`、`-ofile` | 相同 |
 | 短选项必填值带 `=` | `-o=file` 得到 `"=file"` | `-o=file` 得到 `"file"` |
-| 长选项必填值 | `--output file`、`--output=file` | 相同 |
-| 长选项可选值 | `--tag`、`--tag=value`；从不取下一个 token | 相同 |
-| 短选项可选值 | `-t`、`-tvalue`；从不取下一个 token | 相同 |
-| 短选项簇 | `-ab 1` 得到 `a`、`b=1` | 相同 |
-| `--` 终止符 | 结束选项扫描 | 相同 |
-| 负数 | 除非 `--` 或 `optstring` 以 `-`/`+` 开头，否则 `-1` 是选项 | 未声明 `'1'` 且整个词是数字时，按位置参数处理 |
-| 无参长选项带 `=value` | 报错：该选项不接受参数 | 报错：该选项不接受参数 |
-| 唯一长选项前缀 | 静默接受 | 输出警告并记录 `OPTIX_ERROR_ABBREVIATED_OPTION`；不应用值；最终解析失败 |
-| 歧义长选项前缀 | 报错 | 报错并列出候选；不应用值 |
-| 位置参数之后的选项 | GNU getopt 会重排；POSIX `+` 在首个位置参数处停止 | `--` 之前任何位置都识别选项 |
-| 单横线长名称 | `getopt_long_only` 接受；普通 `getopt` 按短选项簇读 | 始终按短选项簇读；没有 long-only 模式 |
-| 未知选项 | 返回 `?`，由调用方决定是否继续 | `OPTIX_ERROR_UNKNOWN` 并给出拼写建议；停止解析 |
-| 状态 | 全局 `optind`、`optarg`、`optopt` | 每次解析一个 `optix_result` |
-| 内置能力 | 无 | 类型、必填、枚举、环境变量/配置文件、响应文件、子命令、帮助/JSON/manpage |
+| 负数 | `-1.44` 被当作选项词 | 未声明 `'1'` 且整个词是数字时，按位置参数处理 |
+| 唯一长选项前缀 | `--out` 静默匹配 `--output` | `OPTIX_ERROR_ABBREVIATED_OPTION`；最终解析失败 |
+| 位置参数之后的选项 | GNU 会重排；POSIX `+` 停止 | `--` 之前任何位置都识别选项 |
+| 单横线长名称 | `getopt_long_only` 接受 `-output` | 始终按短选项簇读 |
+| 错误状态 | 全局 `optind` / `optarg` / `optopt` | 每次解析一个 `optix_result` |
 
-```bash
-# 两者行为相同
-prog --output out.txt
-prog --output=out.txt
-prog -o out.txt
-prog -oout.txt
-prog -v -- -1.44
-prog --verbose=1    # 两者都拒绝：该选项不接受参数
-
-# optix 的处理不同
-prog -o=out.txt      # optix: out.txt；getopt: =out.txt
-prog -1.44           # optix: 位置参数；getopt: 选项 '1'
-prog --out out.txt   # optix: 警告 + 错误（缩写），值不应用
-prog input.txt -v    # optix: v 仍是选项；POSIX getopt 在 input.txt 停止
-```
-
-未知选项会停止解析，并把第一条诊断保存在 `optix_result` 中。缩写长选项是例外：它会记录错误但继续扫描，因此结果仍然失败。请只在 `optix_parse()` 之后检查一次 `optix_result_error_code()`，不要逐 token 判断。
-
-### 31.1 替换 getopt 循环
-
-| getopt / getopt_long | optix |
-| --- | --- |
-| `getopt_long()` 加 `switch` | `optix_add_option()`，再 `optix_parse()` 和 `optix_get_*()` |
-| `optarg` | 按目标键取值 |
-| `optind` 位置参数循环 | `optix_add_positional()` 加类型化 getter |
-| `getopt` 返回 `'?'` 或 `':'` | `optix_result_error_code()` 和 `optix_result_error()` |
-| 手工处理重复选项 | `OPTIX_APPEND` 或 `OPTIX_COUNT` |
-| 手工范围检查 | `OPTIX_TYPE_*`、枚举、校验器 |
-| `getenv()` 回退 | `optix_option_set_env()` 和 `optix_load_config()` |
-| 手写 usage 文本 | `optix_print_help()`（可选；不会自动生成 `-h`） |
+完整的对照矩阵、迁移指南和错误码映射见 [getopt 与 getopt_long 对比](./getopt-comparison)。
 
 ## 下一步
 

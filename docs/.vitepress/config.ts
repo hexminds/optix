@@ -152,6 +152,7 @@ const enSidebar = [
       { text: 'Plugin System', link: '/guide/plugin' },
       { text: 'Performance', link: '/guide/performance' },
       { text: 'Internals', link: '/guide/internals' },
+      { text: 'getopt Comparison', link: '/guide/getopt-comparison' },
       { text: 'Advanced Usage', link: '/guide/advanced' }
     ]
   },

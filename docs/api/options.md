@@ -41,13 +41,13 @@ An option registered with `OPTIX_NARGS_QUESTION` takes its value from the same a
 - `-tvalue` and `-t=value` both supply `value`; `-t` supplies no value; `-t=` supplies the empty string; `-t==value` supplies `=value`.
 - Long form: `--tag=value`, `--tag=` (empty), `--tag` (no value). A following token is never consumed, so `--tag file` parses `file` as a positional.
 - One leading `=` is a separator for every short option, so `-I=path` equals `-Ipath`. A value passed as a separate token is used verbatim: `-I =path` stores `=path`.
-- This differs from GNU getopt, which treats the whole attached text as the value: `-t=` yields `"="` and `-t==x` yields `"=x"`. A zero-argument option accepts only its bare form: `-a=` and `-a=1` fail with `option '-a' does not take an argument`, and the long form `--verbose=1` fails with `option '--verbose' does not take an argument` (`OPTIX_ERROR_UNEXPECTED_ARGUMENT`).
+- This differs from GNU getopt, which treats the whole attached text after the option letter as the value: `-t=x` yields `"=x"`, `-t==x` yields `"==x"`, and `-t=` yields `"="`. optix removes one leading `=` instead, so the same inputs yield `"x"`, `"=x"`, and `""`. A zero-argument option accepts only its bare form: `-a=` and `-a=1` fail with `option '-a' does not take an argument`, and the long form `--verbose=1` fails with `option '--verbose' does not take an argument` (`OPTIX_ERROR_UNEXPECTED_ARGUMENT`).
 
 | Input | optix | GNU getopt |
 | --- | --- | --- |
 | `-t=` | empty string | `"="` |
-| `-t==x` | `"x"` | `"=x"` |
-| `-t=x` | `"x"` | `"x"` |
+| `-t==x` | `"=x"` | `"==x"` |
+| `-t=x` | `"x"` | `"=x"` |
 | `-a=` (`a` takes no value) | `option '-a' does not take an argument` | invalid option `=` |
 | `--verbose=1` (no value) | `option '--verbose' does not take an argument` | option does not allow an argument |
 | `-I =path` | `"=path"` | `"=path"` |

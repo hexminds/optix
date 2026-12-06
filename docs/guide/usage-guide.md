@@ -1437,57 +1437,20 @@ These are properties of the current implementation, not usage advice:
 
 ## 31. Differences from getopt and getopt_long
 
-optix implements the common `getopt`/`getopt_long` command-line syntax but resolves several ambiguous cases differently and reports failures through the result object. The comparison assumes `-v` is a flag, `-o`/`--output` require a value, and `-t`/`--tag` have an optional value.
+optix implements the common `getopt`/`getopt_long` command-line syntax but resolves several ambiguous cases differently and reports failures through the result object. The dedicated [getopt and getopt_long comparison](./getopt-comparison) page covers every shared behavior and every difference with runnable examples, including `=` handling, negative numbers, abbreviations, permutation, single-dash long names, and error mapping.
+
+The differences most likely to change an existing command line are:
 
 | Situation | getopt / getopt_long | optix |
 | --- | --- | --- |
-| Required short value | `-o file`, `-ofile` | same |
 | Required short value with `=` | `-o=file` gives `"=file"` | `-o=file` gives `"file"` |
-| Required long value | `--output file`, `--output=file` | same |
-| Optional long value | `--tag`, `--tag=value`; never the next token | same |
-| Optional short value | `-t`, `-tvalue`; never the next token | same |
-| Short cluster | `-ab 1` gives `a`, `b=1` | same |
-| `--` terminator | ends option scanning | same |
-| Negative number | `-1` is an option unless `--` or a leading `-`/`+` in `optstring` | positional when `'1'` is not declared and the token is a number |
-| No-argument long option with `=value` | error: option does not allow an argument | error: option does not take an argument |
-| Unique long prefix | accepted silently | warning plus `OPTIX_ERROR_ABBREVIATED_OPTION`; value not applied; the run fails |
-| Ambiguous long prefix | error | error listing the candidates; value not applied |
-| Options after positionals | GNU getopt permutes; POSIX `+` stops at the first positional | options are recognized anywhere before `--` |
-| Single-dash long name | `getopt_long_only` accepts it; plain `getopt` reads a short cluster | always a short cluster; no long-only mode |
-| Unknown option | returns `?`; the caller decides whether to continue | `OPTIX_ERROR_UNKNOWN` with a did-you-mean hint; parsing stops |
-| State | global `optind`, `optarg`, `optopt` | one `optix_result` per parse |
-| Built-in features | none | types, required, choices, environment/config, response files, subcommands, help/JSON/manpage |
+| Negative number | `-1.44` is an option word | positional when `'1'` is not declared and the token is a number |
+| Unique long prefix | `--out` matches `--output` silently | `OPTIX_ERROR_ABBREVIATED_OPTION`; the run fails |
+| Options after positionals | GNU permutes; POSIX `+` stops | options are recognized anywhere before `--` |
+| Single-dash long name | `getopt_long_only` accepts `-output` | always a short cluster |
+| Error state | global `optind` / `optarg` / `optopt` | one `optix_result` per parse |
 
-```bash
-# The same in both
-prog --output out.txt
-prog --output=out.txt
-prog -o out.txt
-prog -oout.txt
-prog -v -- -1.44
-prog --verbose=1    # both reject: the option takes no argument
-
-# optix resolves these differently
-prog -o=out.txt      # optix: out.txt; getopt: =out.txt
-prog -1.44           # optix: positional; getopt: option '1'
-prog --out out.txt   # optix: warning + error (abbreviated), value not applied
-prog input.txt -v    # optix: v is an option; POSIX getopt stops at input.txt
-```
-
-An unknown option stops parsing and keeps the first diagnostic in `optix_result`. An abbreviated long option is the exception: it sets the error but scanning continues, so the result still fails. Check `optix_result_error_code()` once, after `optix_parse()`, instead of testing each token.
-
-### 31.1 Replacing a getopt loop
-
-| getopt / getopt_long | optix |
-| --- | --- |
-| `getopt_long()` plus `switch` | `optix_add_option()` then `optix_parse()` and `optix_get_*()` |
-| `optarg` | value by destination key |
-| `optind` positional loop | `optix_add_positional()` plus typed getters |
-| `'?'` or `':'` from `getopt` | `optix_result_error_code()` and `optix_result_error()` |
-| Manual repeat handling | `OPTIX_APPEND` or `OPTIX_COUNT` |
-| Manual range checks | `OPTIX_TYPE_*`, choices, validators |
-| `getenv()` fallback | `optix_option_set_env()` and `optix_load_config()` |
-| Hand-written usage text | `optix_print_help()` (opt-in; no automatic `-h`) |
+For the complete matrix, migration guide, and error-code mapping, continue with [getopt and getopt_long comparison](./getopt-comparison).
 
 ## Next steps
 

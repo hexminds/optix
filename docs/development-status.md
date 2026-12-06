@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.33
+version: 1.34
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -56,6 +56,7 @@ source_of_truth: true
 | 2026-12-06 | ADR-0007 / TC-021 | A subcommand callback runs only after its own parser returns `OPTIX_OK`; a failed subparse keeps its error and values but performs no callback side effect. Red test `0 != 1`, then green; Debug and Release CTest 32/32; header and both API pages updated; `c0ce98f`. |
 | 2026-12-06 | P1 test depth | Golden help/usage/version assertions, JSON content assertions and six C++ wrapper cases were added. They exposed BUG-015 (JSON lost typed values) and BUG-016 (C++ numeric getters returned nullopt); both are fixed. BUG-017 (C++ Group and validator stubs) is logged open. Debug/Release 32/32; committed as `21591ac`. |
 | 2026-12-06 | ADR-0008 / TC-023 | Zero-argument options accept only their bare form: `--verbose=1`, `--verbose=`, `-v=1`, and `-v=` fail with `OPTIX_ERROR_UNEXPECTED_ARGUMENT` and `option '--verbose' does not take an argument` (short-name variant for `-v`); required and optional `=` forms unchanged. Red 3/3 then green; Debug and Release CTest 32/32; docs, input contract, changelog synced. |
+| 2026-12-06 | getopt guide | Dedicated EN/ZH getopt and getopt_long comparison page: shared-behavior matrix, nine differences with runnable examples, migration checklist, and error-code mapping. Corrected documented getopt values for `-t=x` / `-t==x`; sidebar and VitePress build verified. |
 
 ## Key facts (basis for planning)
 

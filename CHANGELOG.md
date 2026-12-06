@@ -14,6 +14,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - This changelog.
 - `optix_was_given()` reports whether a command-line token supplied a destination, so "no value" is distinguishable from "never supplied" when defaults, environment, or config files also set a value.
 - Opt-in `optix_arena` allocator adapter with create/destroy/reset/bytes-used and a borrowed `optix_allocator` view, documented in both language editions.
+- A dedicated English and Chinese "getopt and getopt_long comparison" guide that lists every shared behavior and every difference with runnable examples, a migration checklist, and an error-code mapping.
 
 ### Changed
 
@@ -35,6 +36,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - BUG-007: a `--` terminator no longer rejects option-shaped tokens that follow it, so `-- -t` and `-- -5` store the literal token.
 - BUG-006: an option registered with `OPTIX_NARGS_QUESTION` no longer reports `option requires an argument` and no longer consumes the following token.
 - Restored the Python standard-library `argparse` imports in the three local gate scripts after the bulk rename.
+- Corrected the documented GNU getopt results for `-t=x` and `-t==x`: they are `"=x"` and `"==x"`, not `"x"` and `"=x"`.
 - Aligned the CMake package config template with the installed `optix-targets.cmake` export name.
 
 ### Removed
