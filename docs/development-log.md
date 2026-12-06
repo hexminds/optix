@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.26
+version: 1.27
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -521,4 +521,17 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Records**: card TC-018 (L1, Done) carries the design, the four rejected alternatives (drop the freeze guard, split the binary, arena-back the allocator, leave the job red) and the whitelist; BUG-013 is in the ledger with the measured composition; the snapshot gains the row and moves to 1.26.
 - **Deviations**: none. `tests/meson.build` was mirrored even though Meson has no sanitizer configuration, so the statement does not exist in one build system only.
 - **Open issues**: only a CI run proves the `Linux Clang ASAN` job; the Meson mirror set (TC-010, TC-012, TC-013, TC-014, TC-016, TC-018) remains unexecuted because no Meson is installed; `docs/development-status.md` is at 20,261 of its 20,480-byte cap.
+- **Commit hash**: pending authorization.
+
+---
+
+## 2026-12-06T21:02:39+08:00 - TC-019 repairs the docs lockfile so Deploy Docs can publish to hexminds.github.io/optix
+
+- **Report**: the CI run `47651671943` on `1706e4e` made all eleven jobs green for the first time, and the only remaining red workflow was `Deploy Docs` (run `47651671870`), which stopped at `Install dependencies` with `error: GET https://registry.npmjs.org/optix/-/optix-2.0.1.tgz - 404`. The maintainer then created the organisation root repository `hexminds/hexminds.github.io` and asked for the multi-project publishing model; they chose per-project deployment with the root repository as a portal, and asked for `hexminds.github.io/optix` first.
+- **Diagnosis**: `docs/bun.lock` from the baseline commit `452963f` references a package `optix@2.0.1` three times — a package entry plus one dependency each under `js-yaml` and `markdown-it`. The npm registry has only `optix` 0.1.0, 1.0.0 and 1.1.0, so the tarball 404s. The entry's integrity hash is byte-identical to `npm view argparse@2.0.1 dist.integrity`, the string `argparse` appears zero times in the file, and the entry sorts between `algoliasearch` and `bail`, which is where `argparse` belongs: the lockfile had the dependency renamed. Both `js-yaml@4.x` and `markdown-it@14` ship command-line front ends that depend on `argparse@^2.0.1`, so the rename is consistent with the rest of the file. The defect was invisible because `Deploy Docs` used to stop one step earlier at `configure-pages` (BUG-012), and every local build reused an existing `docs/node_modules`.
+- **Changes**: three lines of `docs/bun.lock` — `"optix": ["optix@2.0.1", …]` back to `"argparse": ["argparse@2.0.1", …]` and the two dependency maps back to `"argparse": "^2.0.1"`. Integrity hashes were already `argparse`'s and were left untouched. `docs/package.json`, the workflow and `docs/.vitepress/config.ts` needed no change: `base` is already `/optix/` and the sitemap hostname is already `https://hexminds.github.io/optix/`.
+- **Tooling**: `bun 1.4.5` — the same version `oven-sh/setup-bun@v2` installs — was added locally through `npm install -g --allow-scripts=bun bun`, after the first `npm install -g bun` left the postinstall blocked and produced no binary, so the reproduction and the fix ran on the CI version rather than a different one.
+- **Verification**: `bun install --frozen-lockfile` reported `1 package installed`; a second plain `bun install` reported `Checked 209 installs across 256 packages (no changes)`, which also proves no other entry is fabricated; `bun run docs:build` completed in 21.37 s and emitted 151 HTML pages plus the sitemap. `check_docs` ok, `doc_version --check` 0 stale, context budget ok. The published proof is the `Deploy Docs` run on this commit.
+- **Records**: card TC-019 (L1, Done), BUG-014 with the hash comparison as evidence, snapshot 1.26 to 1.27 (two older rows compressed to keep the 20 KB cap), and this entry. The root repository `hexminds/hexminds.github.io` stays empty and untouched: cross-repository writes are not allowed from this session, and the agreed model is per-project deployment with the root repository as a portal.
+- **Open issues**: the portal repository has no default branch and no Pages site yet; it needs a first commit plus its own workflow, which belongs to a session opened in that repository or to an explicit instruction here. `docs/development-status.md` sits at 20,412 bytes of 20,480.
 - **Commit hash**: pending authorization.

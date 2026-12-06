@@ -175,6 +175,19 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 
 
 
+## BUG-014 — `docs/bun.lock` names a package that does not exist, so the docs build cannot install (fixed)
+
+- **Date**: 2026-12-06T21:05:00+08:00
+- **Category**: build
+- **Symptom**: `Deploy Docs` fails at `Install dependencies` with `error: GET https://registry.npmjs.org/optix/-/optix-2.0.1.tgz - 404`, so the site never builds and never deploys. Local `npx vitepress build` succeeds because `docs/node_modules` already exists, which is why the defect stayed invisible.
+- **Trigger**: any fresh `bun install` in `docs/`. It had never run before, because `Deploy Docs` used to stop one step earlier at `configure-pages` (BUG-012).
+- **Root cause**: the lockfile from the baseline commit `452963f` contains three references to a package `optix@2.0.1` — a package entry and one dependency each under `js-yaml` and `markdown-it`. `npm view optix versions` lists only 0.1.0, 1.0.0 and 1.1.0, and the entry's integrity hash is byte-identical to `argparse@2.0.1` (`sha512-8+9Wq…`), while the string `argparse` appears nowhere in the file. The entry also sits between `algoliasearch` and `bail`, which is exactly where `argparse` sorts. The lockfile had the dependency `argparse` renamed to `optix`; no package by that name was ever resolved.
+- **Fix**: renamed the three references back to `argparse` in `docs/bun.lock` (three lines, no other byte changed). `bun install --frozen-lockfile` then reports `1 package installed` and a plain `bun install` reports `Checked 209 installs across 256 packages (no changes)`, which also proves no other entry is fabricated.
+- **Verification**: `bun run docs:build` completes in 21.37 s and emits 151 HTML pages plus the sitemap; the lock diff is three lines. The published proof is the `Deploy Docs` run on the commit that carries this entry.
+- **Lesson**: a lockfile is generated data and must be proven by a clean install, not by a build that reuses an existing `node_modules`. When one entry disagrees with its declared dependencies, the whole file is suspect until `--frozen-lockfile` succeeds.
+
+
+
 ## Known limitations (not bugs)
 
 Behavior that is intentional by design and should not be re-investigated as a defect is registered here:
