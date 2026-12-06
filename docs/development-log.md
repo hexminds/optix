@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.13
+version: 1.14
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -403,3 +403,12 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: the pre-commit hook ran all seven gates (three self-tests plus `check_docs`, `doc_version --check`, `context_budget`, `--boot`) and passed before the commit; `git push origin master` moved the remote from `1ab5cb2` to `e3241c8`.
 - **Open issues**: `Q-1` and `Q-3` remain open in `docs/development/input-contract.md` §5; Meson tests are still unexecuted on this machine; the TDD red-stage gap recorded for TC-012 was not retroactively filled.
 - **Commit hash**: `e3241c8`, pushed to `origin/master`.
+
+---
+
+## 2026-12-06T19:39:52+08:00 — ADR-0005 accepted, TC-014 opened for Q-1
+
+- **Changes**: Q-1 (`basic -5` rejected as an unknown option) is decided: a token whose whole spelling is a number and whose character after `-` names no declared short option is a positional value. `docs/adr/0005-numeric-positional-exception.md` is written and `Accepted` on the maintainer's explicit instruction, amending the ADR-0004 consequence that had made the limitation binding; `docs/adr/README.md` moved 0.4 to 0.5 with the new row; `docs/README.md` moved 0.6 to 0.7 with the new governed-document row. `.ai/task-cards/TC-014-negative-positional-values.md` is `Confirmed` with the five-item design, a thirteen-case test plan and the CLI-visible acceptance row; no implementation code was written. `docs/development-status.md` moved 1.18 to 1.19 and this chronicle 1.13 to 1.14, and both were corrected where they still described TC-010 as uncommitted and BUG-006 as open.
+- **Commands and results**: `python tests/check_docs.py` — 35 docs, 5 ADRs, 165 links, 249 refs, 33 indexed, ok; the first run failed on the missing `docs/README.md` row for ADR-0005, which is the error the gate exists to catch. `python tests/doc_version.py --check` — 2 changed docs, 0 stale. `python tools/check_context_budget.py` — ok, snapshot 18.9 KB / 20 KB, handoffs largest 7.9 KB / 8 KB. Baseline measurements before the decision, with the already-built Debug examples: `basic -5` → `unknown option '-5'`, `basic -0.5` → `unknown option '-0'`, `basic -- -5` → stored, `basic -o -5 x` → `-5` as the option value.
+- **Open issues**: TC-014 is not implemented, so `basic -5` still fails; `Q-3` remains open; Meson is still unexecuted; the pre-existing `.github/FUNDING.yml` deletion is still outside every commit.
+- **Commit hash**: none; commit requires explicit authorization.

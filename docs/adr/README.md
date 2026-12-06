@@ -1,7 +1,7 @@
 ---
 title: Architecture Decision Record Index
 doc_id: ADR-INDEX
-version: 0.4
+version: 0.5
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -18,6 +18,7 @@ Only ADRs with `status: Accepted` are binding. A `Proposed` ADR records a decisi
 | [ADR-0002](0002-abbreviation-warning-policy.md) | Reject abbreviated long options with a non-blocking warning | Accepted | 2026-12-05 |
 | [ADR-0003](0003-memory-ownership-strategy.md) | Define memory ownership and allocation strategy | Accepted | 2026-12-06 |
 | [ADR-0004](0004-precision-before-convenience.md) | Make precision the first design goal | Accepted | 2026-12-06 |
+| [ADR-0005](0005-numeric-positional-exception.md) | Admit a numeric exception for positional values | Accepted | 2026-12-06 |
 
 ## Rules
 

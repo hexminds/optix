@@ -1,7 +1,7 @@
 ---
 title: Make precision the first design goal
 adr_id: ADR-0004
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -35,7 +35,7 @@ Four operational rules follow. Each one is observable from outside, so each one 
 
 - Every parsing surface is specified and tested as a three-case matrix: value present, value absent, value ambiguous. Surfaces: short options, long options, positionals, the `--` terminator, environment variables, the config file, response files, and subcommands.
 - `OPTIX_NARGS_QUESTION` must mean one thing for options and for positionals. The option path currently violates rules 1 and 2, so it needs the defect record (BUG-006), a fix card, and regression tests before the two paths can be called consistent (INV-01).
-- Shipped convenience behaviour is measured against the rules instead of being preserved by default. Greedy collection by `*` and `+` stops at a token that looks like an option, which satisfies rule 4; a negative number that begins with `-` is not exempt, so an optional positional cannot receive one. That is a documented limitation, not a silent guess, and the limitation must appear in the user documentation rather than only in code.
+- Shipped convenience behaviour is measured against the rules instead of being preserved by default. Greedy collection by `*` and `+` stops at a token that looks like an option, which satisfies rule 4; a negative number that begins with `-` is not exempt, so an optional positional cannot receive one. That is a documented limitation, not a silent guess, and the limitation must appear in the user documentation rather than only in code. (Amended by [ADR-0005](0005-numeric-positional-exception.md): the limitation now holds only while the declaration table and a whole-token numeric parse cannot prove the token is not an option.)
 - Diagnostics added to satisfy a rule are part of the public contract (INV-04): wording, error code, and category are decided together, and Golden output changes in the same batch.
 - Where a rule cannot be satisfied without removing a documented behaviour, the change is L2 and needs its own ADR. This ADR does not by itself authorize changing any existing documented behaviour.
 - The principle enters through `docs/development/scope.md` -> Principles, which outranks this ADR (AGENTS.md §1); task cards must state the three-case matrix for any new parsing surface (AGENTS.md §2.1).
@@ -56,3 +56,4 @@ Four operational rules follow. Each one is observable from outside, so each one 
 ## Status history
 
 - 2026-12-06T17:24:31+08:00: Proposed and accepted on the maintainer's explicit instruction for this principle in the same session; no separate review cycle was requested.
+- 2026-12-06T19:39:52+08:00: Consequences amended by [ADR-0005](0005-numeric-positional-exception.md) — a numeric token whose character after `-` names no declared short option is a positional value. Rules 1 and 4 stand; rule 4 gains the exhaustive shape proof as a second admissible resolver.

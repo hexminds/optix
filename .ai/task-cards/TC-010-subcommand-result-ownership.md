@@ -2,7 +2,7 @@
 card_id: TC-010
 title: Transfer subcommand result values when allocators match
 level: L2
-status: Confirmed
+status: Done
 owner: maintainers
 created: 2026-12-06
 related_adr: [ADR-0003]
@@ -83,7 +83,7 @@ L2: this changes parser core code and is explicitly decided by an accepted ADR. 
 - [ ] Meson verification could not be executed: no `meson` executable is available in this session, and the existing Meson directories contain only configure metadata. The `tests/meson.build` registration was added but remains unexecuted; this is recorded as an open verification gap rather than a pass.
 - [x] Generated artifacts: VitePress rebuilt 151 HTML pages plus sitemap and llms output after the bilingual memory-page edits.
 - [x] Controlled documents: `docs/development/traceability.md` bumped 0.5 to 0.6; status and log remain at 1.17 / 1.12 from the uncommitted card-opening batch, so no document was bumped twice before commit.
-- [ ] Commit message includes type prefix and anchor; commit and push are not authorized in this turn.
+- [x] Commit message includes type prefix and anchor; committed as `e3241c8` with the TC-010 to TC-013 batch and pushed to `origin/master`.
 - [x] No new compiler warnings from changed sources. Pre-existing vendored-cmocka C4819 code-page warnings and CMake `/W3`→`/W4` override notices remain unchanged.
 - [x] `.github/FUNDING.yml` remains untouched.
 
