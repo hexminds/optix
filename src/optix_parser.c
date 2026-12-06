@@ -428,6 +428,15 @@ static int parse_long_option(struct optix *parser, struct optix_result *result,
     if (opt->nargs == OPTIX_NARGS_0 || opt->action == OPTIX_STORE_TRUE ||
         opt->action == OPTIX_STORE_FALSE || opt->action == OPTIX_COUNT ||
         opt->action == OPTIX_HELP || opt->action == OPTIX_VERSION) {
+        if (value) {
+            char msg[256];
+            snprintf(msg, sizeof(msg),
+                     "option '--%s' does not take an argument",
+                     opt->long_name ? opt->long_name : "");
+            optix_set_error(result, OPTIX_ERROR_UNEXPECTED_ARGUMENT, msg,
+                            parser->allocator);
+            return -1;
+        }
         int ret = optix_action_perform(opt, value, result);
         if (ret == 1 || ret == 2) {
             (*index)++;
@@ -513,6 +522,14 @@ static int parse_short_option(struct optix *parser, struct optix_result *result,
         if (opt->nargs == OPTIX_NARGS_0 || opt->action == OPTIX_STORE_TRUE ||
             opt->action == OPTIX_STORE_FALSE || opt->action == OPTIX_COUNT ||
             opt->action == OPTIX_HELP || opt->action == OPTIX_VERSION) {
+            if (*p == '=') {
+                char msg[128];
+                snprintf(msg, sizeof(msg),
+                         "option '-%c' does not take an argument", short_name);
+                optix_set_error(result, OPTIX_ERROR_UNEXPECTED_ARGUMENT, msg,
+                                parser->allocator);
+                return -1;
+            }
             int ret = optix_action_perform(opt, NULL, result);
             if (ret == 1 || ret == 2) {
                 (*index)++;

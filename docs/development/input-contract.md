@@ -1,7 +1,7 @@
 ---
 title: Input Contract
 doc_id: INPUT-CONTRACT
-version: 0.5
+version: 0.6
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -36,8 +36,8 @@ Four rules hold for every source:
 
 | # | Source | How a value arrives | No-value outcome | Ambiguity and resolution | Diagnostic |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Short option | remainder of the same argv element, with one leading `=` used as separator: `-tv` → `"v"`, `-t=v` → `"v"`, `-t==v` → `"=v"`, `-t=` → `""` | the option is the last letter of its word (`-t`); the next argv element is never consumed, so `-t -I v` leaves `-t` without a value and parses `-I` | an option with `OPTIX_NARGS_QUESTION` must be the first option letter of its word (`p == argv[optind] + 1`); `-vt` and `-vta` are rejected; trailing characters are always the value even when they spell registered letters (`-tI` → `"I"`, `-I` is not parsed) | `OPTIX_ERROR_OPTION_NOT_STANDALONE`; `-t` alone is not an error |
-| 2 | Long option | only after `=`: `--tag=v` → `"v"`, `--tag=` → `""` | `--tag` alone; `--tag v` leaves `v` as a positional | abbreviations are rejected, full names only | `OPTIX_ERROR_ABBREVIATED_OPTION` |
+| 1 | Short option | remainder of the same argv element, with one leading `=` used as separator: `-tv` → `"v"`, `-t=v` → `"v"`, `-t==v` → `"=v"`, `-t=` → `""` | the option is the last letter of its word (`-t`); the next argv element is never consumed, so `-t -I v` leaves `-t` without a value and parses `-I` | an option with `OPTIX_NARGS_QUESTION` must be the first option letter of its word (`p == argv[optind] + 1`); `-vt` and `-vta` are rejected; trailing characters are always the value even when they spell registered letters (`-tI` → `"I"`, `-I` is not parsed); a zero-argument letter rejects an attached `=...` (`-v=1`, `-v=` → `option '-v' does not take an argument`) | `OPTIX_ERROR_OPTION_NOT_STANDALONE`; `OPTIX_ERROR_UNEXPECTED_ARGUMENT` for a zero-argument letter with `=`; `-t` alone is not an error |
+| 2 | Long option | only after `=`: `--tag=v` → `"v"`, `--tag=` → `""` | `--tag` alone; `--tag v` leaves `v` as a positional | abbreviations are rejected, full names only; a zero-argument long option rejects `--verbose=1` and `--verbose=` | `OPTIX_ERROR_ABBREVIATED_OPTION`; `OPTIX_ERROR_UNEXPECTED_ARGUMENT` (`option '--verbose' does not take an argument`) |
 | 3 | Positional | a token not consumed as an option; a `-` token counts as an option only when its first letter names a declared short option or its spelling is not a whole number | a `?` positional is skipped when the next token really is an option, and consumes a numeric `-` token; `*` and `+` accept zero or more tokens | a whole-number token whose first letter names no declared short option is a positional value (`-5`, `-0.5`, `-.5`, `-1e3`); every other unregistered `-` token stays a diagnostic (`-q`, `-5x`, `-inf`); a bare token matching a command name is dispatched as a subcommand before positional matching | `OPTIX_ERROR_UNKNOWN` (`unknown option '-q'`), `OPTIX_ERROR_UNEXPECTED_ARGUMENT` (`unexpected positional argument`, also for a numeric token with no free slot), `OPTIX_ERROR_MISSING_ARGUMENT` |
 | 4 | `--` | every following token is forced to positional parsing, whatever its spelling | not applicable | none: the terminator ends option scanning, so `-t`, `-5` and `--tag=x` are data; a token that overflows the positional list still fails | `OPTIX_ERROR_UNEXPECTED_ARGUMENT` |
 | 5 | Environment | `OPTIX_<PREFIX>_<DEST>` or an explicitly named variable; the string is copied into the result with `is_set` left false, and only for options with a destination | an unset variable has no effect; a variable never overrides a value already recorded as set | an empty variable supplies `empty`, not `no value` | none |
@@ -59,7 +59,7 @@ Derived from `apply_defaults()`: an environment value arrives as `string_value` 
 | `OPTIX_ERROR_OPTION_NOT_STANDALONE` | `optional-argument option '-t' must be the first option letter of its word` | short-option parsing |
 | `OPTIX_ERROR_MISSING_ARGUMENT` | `option requires an argument` | current `?` behavior; must not survive for `?` after Phase B |
 | `OPTIX_ERROR_UNKNOWN` | `unknown option '-q'` | a `-` token that is not a whole number and names no declared short option |
-| `OPTIX_ERROR_UNEXPECTED_ARGUMENT` | `unexpected positional argument` | positional overflow, a numeric `-` token with no free slot, and `--` followed by a token with no free slot |
+| `OPTIX_ERROR_UNEXPECTED_ARGUMENT` | `unexpected positional argument`; `option '-v' does not take an argument`; `option '--verbose' does not take an argument` | positional overflow, a numeric `-` token with no free slot, `--` followed by a token with no free slot, and an attached `=` value on a zero-argument option |
 | `OPTIX_ERROR_ABBREVIATED_OPTION` | per ADR-0002 | long-option resolution |
 | `OPTIX_ERROR_INVALID_CONFIG` | per `optix_load_config()` | unreadable config file |
 | `OPTIX_ERROR_INVALID_VALUE` | `invalid default value for '<name>'` | default conversion failure |

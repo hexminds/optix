@@ -41,14 +41,15 @@ struct optix_option *optix_add_option(
 - `-tvalue` 与 `-t=value` 都得到 `value`；`-t` 表示无值；`-t=` 表示空串；`-t==value` 得到 `=value`。
 - 长选项写法：`--tag=value`、`--tag=`（空串）、`--tag`（无值）。后面的词不会被消费，所以 `--tag file` 会把 `file` 当作位置参数。
 - 所有短选项都把首个 `=` 当作分隔符，因此 `-I=path` 等同于 `-Ipath`；作为独立词给出的值保持原样：`-I =path` 得到 `=path`。
-- 这一点与 GNU getopt 不同：getopt 把 `=` 之后的整段都当作值，`-t=` 得到 `"="`，`-t==x` 得到 `"=x"`。对无参选项，`-a=` 不是空值，`=` 会被当作下一个短选项字母，报 `unknown option '-='`。
+- 这一点与 GNU getopt 不同：getopt 把 `=` 之后的整段都当作值，`-t=` 得到 `"="`，`-t==x` 得到 `"=x"`。零参数选项只接受裸形式：`-a=` 与 `-a=1` 报 `option '-a' does not take an argument`，长选项 `--verbose=1` 报 `option '--verbose' does not take an argument`（`OPTIX_ERROR_UNEXPECTED_ARGUMENT`）。
 
 | 输入 | optix | GNU getopt |
 | --- | --- | --- |
 | `-t=` | 空串 | `"="` |
 | `-t==x` | `"x"` | `"=x"` |
 | `-t=x` | `"x"` | `"x"` |
-| `-a=`（`a` 无参） | `unknown option '-='` | invalid option `=` |
+| `-a=`（`a` 无参） | `option '-a' does not take an argument` | invalid option `=` |
+| `--verbose=1`（无参） | `option '--verbose' does not take an argument` | option does not allow an argument |
 | `-I =path` | `"=path"` | `"=path"` |
 
 - 该选项必须是所在词中的第一个选项字母。`-vt` 与 `-vta` 会报 `OPTIX_ERROR_OPTION_NOT_STANDALONE`，因为这类词存在两种都成立的读法。

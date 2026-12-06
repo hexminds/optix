@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.32
+version: 1.33
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -575,5 +575,15 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Records**: TC-022, `SESSION-20261206-19.md`, card and handoff indexes; snapshot 1.31 to 1.32 corrects the TC-021 and P1 rows to their pushed hashes.
 - **Open issues**: none for this change.
 - **Commit hash**: `9fd8ad4`, pushed to `origin/master`; this record update follows in a records-only commit.
+
+## 2026-12-06T23:55:00+08:00 - TC-023 rejects attached values on zero-argument options
+
+- **Report**: `--verbose=1` succeeded and set the flag; `--verbose=0` also set it; `-v=1` failed as `unknown option '-='`; `getopt_long` rejects the long form.
+- **Decision**: ADR-0008 (Accepted) makes `OPTIX_NARGS_0` mean exactly no value: bare `--verbose` and `-v` stay valid, attached `=text` (including empty) fails with `OPTIX_ERROR_UNEXPECTED_ARGUMENT` and `option '--verbose' does not take an argument` (short-name variant for `-v`). Required and optional `=` forms are unchanged.
+- **Changes**: `parse_long_option()` rejects `value != NULL` in the value-less branch; `parse_short_option()` rejects `=` after a value-less letter. Four tests added; `docs/api/options.md`, both usage guides, `input-contract.md` 0.6, and `CHANGELOG.md` updated.
+- **Verification**: red stage failed `3 != 0` for both long forms and `3 != 1` for the short form; green `test_options` 19/19; Debug and Release CTest 32/32 each; pinned clang-format 22.1.3 exit 0.
+- **Records**: ADR-0008, TC-023, `docs/README.md` map, ADR and card indexes, status 1.33, this log 1.33, `SESSION-20261206-20.md`.
+- **Open issues**: none for this change; BUG-017 (C++ Group and validator stubs) remains open.
+- **Commit hash**: not yet committed in this session.
 
 

@@ -195,7 +195,7 @@ int main(int argc, const char **argv)
 - 短选项可以合并（`-vv`）；带值的短选项支持 `-oFILE`。
 - 在短选项簇中，第一个需要值的字母会吞掉本词剩余部分；如果它位于词尾，则取下一个 token。设 `-a` 无值、`-b FILE` 带值，则 `-ab 1`、`-ab1`、`-ab=1` 都会置位 `a` 并把 `1` 存入 `b`。若 `-b` 在前，`-ba 1` 会把 `a` 存入 `b`，并让 `1` 成为位置参数。词尾带值选项若没有下一个 token，报 `option requires an argument`。
 - 带 `OPTIX_NARGS_QUESTION` 的选项不参与合并：它必须是所在词中的第一个选项字母，取词内剩余部分（或 `=` 之后的文本），且从不吞掉下一个 token。`-t` 表示无值，`-t=` 表示空串，`-vt` 会报 `OPTIX_ERROR_OPTION_NOT_STANDALONE`。
-- 零参数选项如果使用默认的 `OPTIX_STORE` 动作，并不会自动变成布尔 `true`；请显式设置 `OPTIX_STORE_TRUE`（或 `OPTIX_COUNT`）。
+- 零参数选项如果使用默认的 `OPTIX_STORE` 动作，并不会自动变成布尔 `true`；请显式设置 `OPTIX_STORE_TRUE`（或 `OPTIX_COUNT`）。这类选项只接受裸形式：`--verbose=1` 和 `-v=1` 会报 `OPTIX_ERROR_UNEXPECTED_ARGUMENT`。
 
 下表列出全部写法，假设 `-v` 是开关，`-o`/`-b` 带值，`-t`/`--tag` 带可选值：
 
@@ -211,6 +211,7 @@ int main(int argc, const char **argv)
 | `--tag` / `--tag=` / `--tag=FILE` | 长选项可选值：无值、空串、`FILE` | `--tag=auto` |
 | `-t` / `-tFILE` / `-t=` | 短选项可选值：无值、紧贴、空串 | `-tauto` |
 | `--` | 结束选项扫描 | `-- -5` |
+| `--verbose=1` | 零参数选项带紧贴文本：拒绝 | `OPTIX_ERROR_UNEXPECTED_ARGUMENT` |
 | `-1`、`-1.44` | 未声明 `'1'` 时的负位置参数 | `prog -1.44` |
 | `prog input.txt -v` | 位置参数之后的选项（GNU 风格） | `v` 置位 |
 
@@ -1433,7 +1434,6 @@ int main(void)
 - 冻结后的解析器不会被 `optix_free()` 释放。
 - 更换全局默认分配器后再调用 `optix_register_type()` 或 `optix_i18n_set()` 可能崩溃；使用这些全局注册表的程序请保留默认分配器。
 - 配置读取器只处理 `KEY = VALUE` 文件；不会把 JSON、INI 节、YAML、TOML 当作配置格式解析。
-- 零参数长选项会接受并忽略紧贴的值：`--verbose=1` 仍会置位 `verbose`。`getopt_long` 会拒绝这种写法。
 
 ## 31. 与 getopt 和 getopt_long 的差异
 
@@ -1449,7 +1449,7 @@ optix 实现了常见的 `getopt`/`getopt_long` 命令行语法，但对若干�
 | 短选项簇 | `-ab 1` 得到 `a`、`b=1` | 相同 |
 | `--` 终止符 | 结束选项扫描 | 相同 |
 | 负数 | 除非 `--` 或 `optstring` 以 `-`/`+` 开头，否则 `-1` 是选项 | 未声明 `'1'` 且整个词是数字时，按位置参数处理 |
-| 无参长选项带 `=value` | 报错：该选项不接受参数 | 接受并忽略值 |
+| 无参长选项带 `=value` | 报错：该选项不接受参数 | 报错：该选项不接受参数 |
 | 唯一长选项前缀 | 静默接受 | 输出警告并记录 `OPTIX_ERROR_ABBREVIATED_OPTION`；不应用值；最终解析失败 |
 | 歧义长选项前缀 | 报错 | 报错并列出候选；不应用值 |
 | 位置参数之后的选项 | GNU getopt 会重排；POSIX `+` 在首个位置参数处停止 | `--` 之前任何位置都识别选项 |
@@ -1465,13 +1465,13 @@ prog --output=out.txt
 prog -o out.txt
 prog -oout.txt
 prog -v -- -1.44
+prog --verbose=1    # 两者都拒绝：该选项不接受参数
 
 # optix 的处理不同
 prog -o=out.txt      # optix: out.txt；getopt: =out.txt
 prog -1.44           # optix: 位置参数；getopt: 选项 '1'
 prog --out out.txt   # optix: 警告 + 错误（缩写），值不应用
 prog input.txt -v    # optix: v 仍是选项；POSIX getopt 在 input.txt 停止
-prog --verbose=1     # optix: verbose=true，忽略文本；getopt_long: 报错
 ```
 
 未知选项会停止解析，并把第一条诊断保存在 `optix_result` 中。缩写长选项是例外：它会记录错误但继续扫描，因此结果仍然失败。请只在 `optix_parse()` 之后检查一次 `optix_result_error_code()`，不要逐 token 判断。

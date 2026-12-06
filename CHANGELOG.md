@@ -28,6 +28,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - Subcommand parse results now transfer value ownership to the parent result when both results use the same allocator; mixed-allocator parses still copy values with the parent allocator.
 - A token that is entirely a number and whose first letter names no declared short option is now a positional value, so `-5`, `-0.5`, `-.5`, and `-1e3` fill a positional slot without `--`. Unregistered non-numeric spellings (`-q`, `-5x`, `-inf`) still fail with `OPTIX_ERROR_UNKNOWN`, a declared digit option still wins, and a numeric token with no free positional slot reports `OPTIX_ERROR_UNEXPECTED_ARGUMENT`.
 - A configuration-file value now outranks a lazy default and a declared default, while staying below the environment: the order is command line, environment, config file, lazy default, declared default. `optix_load_config()` no longer overwrites the declared default, so help, the man page, and `--json` keep reporting it.
+- A zero-argument option now accepts only its bare form: `--verbose=1`, `--verbose=`, `-v=1`, and `-v=` fail with `OPTIX_ERROR_UNEXPECTED_ARGUMENT` and `option '--verbose' does not take an argument` (or the short-name variant). Bare `--verbose` and `-v` are unchanged, as are required and optional values such as `--output=file` and `--tag=`.
 
 ### Fixed
 

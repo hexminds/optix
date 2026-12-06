@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.32
+version: 1.33
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -24,13 +24,9 @@ source_of_truth: true
 
 | Date | Card | Content |
 | --- | --- | --- |
-| 2026-12-04 | TC-001 / ADR-0001 | Adopt the governance skeleton: contract, process docs, records, gates, status/log. All self-tests green, pre-commit 7/7, startup ~4,864 tokens. Details in `SESSION-20261204-01.md`. |
-| 2026-12-04 | G2 (baseline) | Renamed to optix; index moved to `docs/README.md`; eight engineering baseline pages plus `CHANGELOG.md` added. All self-tests green; startup ~5,716 tokens. |
-| 2026-12-04 | Language policy | English-only rule in `CONTRIBUTING.md` and `AGENTS.md` §2.4, enforced by a repository-wide CJK scan in `check_docs.py` with an allowlist for two Unicode examples. |
-| 2026-12-04 | Site theme | Palette applied in `.vitepress/theme/custom.css` with light and dark `--vp-c-*` mappings and two `theme-color` tags in `config.ts`; VitePress build and browser checks pass. Source: [`development/site-theme.md`](development/site-theme.md). |
-| 2026-12-04 | Build baseline | First full build: CMake 4.3.1 + Ninja + MSVC 14.52 Release, `/W4` zero warnings, CTest 22/22; staged install plus a `find_package(optix)` consumer linking `optix::optix` and `optix::static`. Seven build defects fixed. |
-| 2026-12-04 | Site layout | Full-width custom VitePress theme (`theme/index.ts`, `theme/custom.css`); 149 HTML pages, sitemap, zero dead links; `hreflang` and `<html lang>` verified in both locales; layout measured at 2560 / 1280 / 900 CSS px. |
-| 2026-12-04 | Repair pass | Workflows retargeted from `main` to `master`; a Chinese comment in `.clang-format` that turned the gate red removed; probe artefacts deleted and ignore rules extended. |
+| 2026-12-04 | TC-001 / G2 baseline | Governance contract, rename to optix, engineering baseline, `docs/README.md` map, and `CHANGELOG.md` delivered; self-tests green (`SESSION-20261204-01.md`). |
+| 2026-12-04 | Language and site | English-only CJK gate; palette and full-width theme; 149-page build, zero dead links, both locales and three widths verified. |
+| 2026-12-04 | Build baseline | CMake + Ninja + MSVC Release, `/W4` clean, CTest 22/22, staged `find_package` consumer; workflows retargeted to `master`. |
 | 2026-12-04 | Coverage gaps closed | Added `tests/test_complete.c`, `tests/test_unicode.c`, and `tests/test_cpp.cpp` for FR-023/024/025; CTest 25/25 pass. The C++ target needed an explicit `cxx_std_20`; `optix_unicode.h` comments were corrected to describe codepoint counting rather than display width. |
 | 2026-12-05 | cmocka test framework | Replaced `test_framework.h` with vendored cmocka 2.0.2; all 25 tests migrated so assertion failures exit non-zero. Two allocator-snapshot tests were narrowed after cmocka exposed a latent crash around the process-global allocator. CTest 25/25 Release, `OPTIX_WERROR=ON` clean. |
 | 2026-12-05 | Complete usage guide | Added `docs/guide/usage-guide.md` and its zh-CN mirror: 30 sections, 28 snippets compiled and run with MSVC, both locales linked from navigation and README. Gates and the 151-page build are green; drift is recorded as "Current limitations". |
@@ -59,6 +55,7 @@ source_of_truth: true
 | 2026-12-06 | TC-020 / docs deploy | `Deploy Docs` runs only when published content changes: `on.push.paths` takes `docs/**` plus one negation per `srcExclude` entry and the workflow file, so records, source and tests no longer deploy while `workflow_dispatch` still forces one. A thirteen-path probe asserted the list and its parity with `srcExclude`; committed as `7fadaa2`. |
 | 2026-12-06 | ADR-0007 / TC-021 | A subcommand callback runs only after its own parser returns `OPTIX_OK`; a failed subparse keeps its error and values but performs no callback side effect. Red test `0 != 1`, then green; Debug and Release CTest 32/32; header and both API pages updated; `c0ce98f`. |
 | 2026-12-06 | P1 test depth | Golden help/usage/version assertions, JSON content assertions and six C++ wrapper cases were added. They exposed BUG-015 (JSON lost typed values) and BUG-016 (C++ numeric getters returned nullopt); both are fixed. BUG-017 (C++ Group and validator stubs) is logged open. Debug/Release 32/32; committed as `21591ac`. |
+| 2026-12-06 | ADR-0008 / TC-023 | Zero-argument options accept only their bare form: `--verbose=1`, `--verbose=`, `-v=1`, and `-v=` fail with `OPTIX_ERROR_UNEXPECTED_ARGUMENT` and `option '--verbose' does not take an argument` (short-name variant for `-v`); required and optional `=` forms unchanged. Red 3/3 then green; Debug and Release CTest 32/32; docs, input contract, changelog synced. |
 
 ## Key facts (basis for planning)
 

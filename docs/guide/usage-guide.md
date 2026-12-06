@@ -195,7 +195,7 @@ int main(int argc, const char **argv)
 - Short flags can be combined (`-vv`), and a short option with a value accepts `-oFILE`.
 - In a cluster, the first letter that needs a value consumes the rest of the word; if it is the last letter, it takes the next token. With `-a` (no value) and `-b FILE`, `-ab 1`, `-ab1`, and `-ab=1` all set `a` and store `1` in `b`. With `-b` first, `-ba 1` stores `a` in `b` and leaves `1` as a positional. A word ending in a value-taking option with no following token fails with `option requires an argument`.
 - An option with `OPTIX_NARGS_QUESTION` does not join a cluster: it must be the first letter of its word, takes the rest of the word (or the text after `=`), and never consumes the next token. `-t` means no value, `-t=` means empty, and `-vt` is rejected with `OPTIX_ERROR_OPTION_NOT_STANDALONE`.
-- A zero-argument option with the default `OPTIX_STORE` action does **not** become a boolean `true`; set `OPTIX_STORE_TRUE` (or `OPTIX_COUNT`) explicitly.
+- A zero-argument option with the default `OPTIX_STORE` action does **not** become a boolean `true`; set `OPTIX_STORE_TRUE` (or `OPTIX_COUNT`) explicitly. Such an option accepts only its bare form: `--verbose=1` and `-v=1` fail with `OPTIX_ERROR_UNEXPECTED_ARGUMENT`.
 
 The full set of forms, assuming `-v` is a flag, `-o`/`-b` take a value, and `-t`/`--tag` have an optional value:
 
@@ -211,6 +211,7 @@ The full set of forms, assuming `-v` is a flag, `-o`/`-b` take a value, and `-t`
 | `--tag` / `--tag=` / `--tag=FILE` | optional long value: absent, empty, or `FILE` | `--tag=auto` |
 | `-t` / `-tFILE` / `-t=` | optional short value: absent, attached, or empty | `-tauto` |
 | `--` | end of option scanning | `-- -5` |
+| `--verbose=1` | zero-argument option with attached text: rejected | `OPTIX_ERROR_UNEXPECTED_ARGUMENT` |
 | `-1`, `-1.44` | negative positional when `'1'` is not declared | `prog -1.44` |
 | `prog input.txt -v` | option after a positional (GNU-style) | `v` is set |
 
@@ -1433,7 +1434,6 @@ These are properties of the current implementation, not usage advice:
 - `optix_free()` does not free a frozen parser.
 - Replacing the global default allocator and then calling `optix_register_type()` or `optix_i18n_set()` can crash; keep the default allocator for programs that use those registries.
 - The config reader handles `KEY = VALUE` files only; JSON, INI sections, YAML, and TOML are not parsed as configuration formats.
-- A zero-argument long option accepts an attached value and ignores it: `--verbose=1` sets `verbose`. `getopt_long` rejects this form.
 
 ## 31. Differences from getopt and getopt_long
 
@@ -1449,7 +1449,7 @@ optix implements the common `getopt`/`getopt_long` command-line syntax but resol
 | Short cluster | `-ab 1` gives `a`, `b=1` | same |
 | `--` terminator | ends option scanning | same |
 | Negative number | `-1` is an option unless `--` or a leading `-`/`+` in `optstring` | positional when `'1'` is not declared and the token is a number |
-| No-argument long option with `=value` | error: option does not allow an argument | accepted; the text is ignored |
+| No-argument long option with `=value` | error: option does not allow an argument | error: option does not take an argument |
 | Unique long prefix | accepted silently | warning plus `OPTIX_ERROR_ABBREVIATED_OPTION`; value not applied; the run fails |
 | Ambiguous long prefix | error | error listing the candidates; value not applied |
 | Options after positionals | GNU getopt permutes; POSIX `+` stops at the first positional | options are recognized anywhere before `--` |
@@ -1465,13 +1465,13 @@ prog --output=out.txt
 prog -o out.txt
 prog -oout.txt
 prog -v -- -1.44
+prog --verbose=1    # both reject: the option takes no argument
 
 # optix resolves these differently
 prog -o=out.txt      # optix: out.txt; getopt: =out.txt
 prog -1.44           # optix: positional; getopt: option '1'
 prog --out out.txt   # optix: warning + error (abbreviated), value not applied
 prog input.txt -v    # optix: v is an option; POSIX getopt stops at input.txt
-prog --verbose=1     # optix: verbose=true, text ignored; getopt_long: error
 ```
 
 An unknown option stops parsing and keeps the first diagnostic in `optix_result`. An abbreviated long option is the exception: it sets the error but scanning continues, so the result still fails. Check `optix_result_error_code()` once, after `optix_parse()`, instead of testing each token.

@@ -221,6 +221,83 @@ static void test_long_only_option(void **state) {
     optix_free(p);
 }
 
+static void test_long_flag_rejects_equals_value(void **state) {
+    (void)state;
+    struct optix *p = optix_new("prog", NULL);
+    struct optix_option *opt =
+        optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
+                         "Verbose", "verbose");
+    optix_option_set_action(opt, OPTIX_STORE_TRUE);
+    const char *argv[] = {"prog", "--verbose=1"};
+    struct optix_result *r = optix_parse(p, 2, argv);
+    assert_non_null(r);
+    assert_int_equal(OPTIX_ERROR_UNEXPECTED_ARGUMENT,
+                     optix_result_error_code(r));
+    assert_non_null(optix_result_error(r));
+    assert_string_equal("option '--verbose' does not take an argument",
+                        optix_result_error(r));
+    assert_false(optix_was_given(r, "verbose"));
+    optix_result_free(r);
+    optix_free(p);
+}
+
+static void test_long_flag_rejects_empty_equals(void **state) {
+    (void)state;
+    struct optix *p = optix_new("prog", NULL);
+    struct optix_option *opt =
+        optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
+                         "Verbose", "verbose");
+    optix_option_set_action(opt, OPTIX_STORE_TRUE);
+    const char *argv[] = {"prog", "--verbose="};
+    struct optix_result *r = optix_parse(p, 2, argv);
+    assert_non_null(r);
+    assert_int_equal(OPTIX_ERROR_UNEXPECTED_ARGUMENT,
+                     optix_result_error_code(r));
+    assert_non_null(optix_result_error(r));
+    assert_string_equal("option '--verbose' does not take an argument",
+                        optix_result_error(r));
+    assert_false(optix_was_given(r, "verbose"));
+    optix_result_free(r);
+    optix_free(p);
+}
+
+static void test_long_flag_bare_form(void **state) {
+    (void)state;
+    struct optix *p = optix_new("prog", NULL);
+    struct optix_option *opt =
+        optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
+                         "Verbose", "verbose");
+    optix_option_set_action(opt, OPTIX_STORE_TRUE);
+    const char *argv[] = {"prog", "--verbose"};
+    struct optix_result *r = optix_parse(p, 2, argv);
+    assert_non_null(r);
+    assert_int_equal(OPTIX_OK, optix_result_error_code(r));
+    assert_true(optix_get_bool(r, "verbose"));
+    assert_true(optix_was_given(r, "verbose"));
+    optix_result_free(r);
+    optix_free(p);
+}
+
+static void test_short_flag_rejects_equals_value(void **state) {
+    (void)state;
+    struct optix *p = optix_new("prog", NULL);
+    struct optix_option *opt =
+        optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
+                         "Verbose", "verbose");
+    optix_option_set_action(opt, OPTIX_STORE_TRUE);
+    const char *argv[] = {"prog", "-v=1"};
+    struct optix_result *r = optix_parse(p, 2, argv);
+    assert_non_null(r);
+    assert_int_equal(OPTIX_ERROR_UNEXPECTED_ARGUMENT,
+                     optix_result_error_code(r));
+    assert_non_null(optix_result_error(r));
+    assert_string_equal("option '-v' does not take an argument",
+                        optix_result_error(r));
+    assert_false(optix_was_given(r, "verbose"));
+    optix_result_free(r);
+    optix_free(p);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_short_option),
@@ -238,6 +315,10 @@ int main(void) {
         cmocka_unit_test(test_short_only_option),
         cmocka_unit_test(test_long_only_option),
         cmocka_unit_test(test_option_set_callback),
+        cmocka_unit_test(test_long_flag_rejects_equals_value),
+        cmocka_unit_test(test_long_flag_rejects_empty_equals),
+        cmocka_unit_test(test_long_flag_bare_form),
+        cmocka_unit_test(test_short_flag_rejects_equals_value),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }
