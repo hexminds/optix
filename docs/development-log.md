@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.21
+version: 1.22
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -482,4 +482,4 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: red stage at 2026-12-06T20:08 with `docs/.vitepress/.temp/probe-zh.md` (19 CJK characters) in place -> exit 1, `non-English text (19 CJK characters)` naming the probe, 310 text files. Green stage at 2026-12-06T20:09 with the probe still in place -> `check_docs: ok`, 309 text files. Probe then removed; `check_docs --selftest` passes 12 injected error classes, `doc_version --check` 0 stale, context budget ok.
 - **Deviations**: the test plan predicted 309 text files at the red stage; the measured value was 310 because TC-015 is itself a new English text file. Recorded as measured, not adjusted to match the plan.
 - **Open issues**: `Q-3` and the Meson mirror set remain. Bug ledger is now fully closed through BUG-008.
-- **Commit hash**: none yet; the batch is uncommitted.
+- **Commit hash**: `c8ae9e1`, pushed to `origin/master`; the row records the batch as committed rather than pending.
