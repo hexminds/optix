@@ -2,7 +2,7 @@
 card_id: TC-016
 title: Rank a config-file value above a lazy default
 level: L2
-status: In Progress
+status: Done
 owner: maintainers
 created: 2026-12-06
 related_adr: [ADR-0006]
@@ -97,7 +97,7 @@ L2: the change is language-visible (a value that used to win now loses) and it f
 - [x] Green stage at 2026-12-06T20:25:00+08:00: 11/11 pass, including the counting-allocator case; Debug CTest 32/32 and Release CTest 32/32.
 - [x] CLI/JSON row: `build/probe-q3/probe.exe` rebuilt against the new library prints `out=from-config` in both scenarios with and without a lazy default; the JSON schema case keeps `from-declared` and never shows `from-config`.
 - [x] Controlled documents bumped once (`input-contract.md` 0.4 to 0.5, `traceability.md` 0.7 to 0.8, `docs/README.md` 0.8 to 0.9, snapshot 1.22 to 1.23, chronicle 1.22 to 1.23, ADR index 0.5 to 0.6); Q-3 recorded as resolved in §5 and §6.
-- [ ] Commit message includes type prefix and anchor; push after authorization.
+- [x] Commit message includes type prefix and anchor; committed as `7e87aa9` (27 files, 668 insertions, 58 deletions) and pushed to `origin/master`.
 - [x] No new compiler warnings: only the pre-existing vendored-cmocka C4819 code-page notices appear, and both build trees keep `OPTIX_WERROR=ON`.
 
 ## Documents to synchronize

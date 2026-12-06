@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.23
+version: 1.24
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -495,4 +495,4 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Deviations**: the first ownership case called the internal `optix_new_with_allocator()` without a declaration in scope, so the compiler assumed an `int` return and the pointer was truncated — the test died with cmocka exception 11. Rewritten to use `optix_set_default_allocator()` the way `tests/test_memory.c` does. The card whitelist gained `docs/README.md` after `check_docs` reported the new ADR as a governed document missing from the map; the card records that as a design fix, not a backfill.
 - **Commands and results**: `check_docs` ok (36 docs, 35 ids, 169 links, 324 refs, 6 ADRs, 313 text files, 75 localized pages), `doc_version --check` 2 changed / 0 stale, context budget ok, VitePress `build complete in 20.71s` with no dead-link report.
 - **Open issues**: Meson registration is unexecuted because Meson is not installed; the local ASan tree has no test targets configured, so the ASan/UBSan job remains CI-only for this change. `docs/development-status.md` is at 20,350 bytes of its 20,480-byte cap.
-- **Commit hash**: pending authorization.
+- **Commit hash**: `7e87aa9`, pushed to `origin/master` as `af05044..7e87aa9`; a `docs(records)` commit records the hash in the card, the snapshot and the handoff.

@@ -18,4 +18,4 @@
 | 2026-12-06 | [SESSION-20261206-09](SESSION-20261206-09.md) | Authorize a numeric exception for positional values and open TC-014 | Complete | `SESSION-20261206-09.md` |
 | 2026-12-06 | [SESSION-20261206-10](SESSION-20261206-10.md) | Implement the numeric positional exception and close Q-1 | Complete | `SESSION-20261206-10.md` |
 | 2026-12-06 | [SESSION-20261206-11](SESSION-20261206-11.md) | Verify the sandbox change, remove FUNDING, close BUG-008 through TC-015 | Complete | `SESSION-20261206-11.md` |
-| 2026-12-06 | [SESSION-20261206-12](SESSION-20261206-12.md) | Rank a config value above a lazy default (ADR-0006 / TC-016) | Partial | `SESSION-20261206-12.md` |
+| 2026-12-06 | [SESSION-20261206-12](SESSION-20261206-12.md) | Rank a config value above a lazy default (ADR-0006 / TC-016) | Complete | `SESSION-20261206-12.md` |
