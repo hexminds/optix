@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.41
+version: 1.42
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-07
@@ -63,6 +63,8 @@ source_of_truth: true
 | 2026-12-06 | ADR-0011 / TC-026 | Docs toolchain moved from Bun to Node.js 24 LTS + npm: `package-lock.json` replaces `bun.lock`, CI uses `setup-node` + `npm ci`, direct deps stay at VitePress 1.6.4 and llms 1.14.0. Build passes with 152 pages / 153 HTML / 152 sitemap URLs; docs gates pass. Deploy Docs run 47672093838 succeeded; site returns 200; `setup-node@v4` reports a Node 20 deprecation annotation. |
 | 2026-12-07 | ADR-0012 / TC-027 | Added `tools/optix init`, a standard-library scaffolding command for layered C/C++ CMake projects. Interactive prompts, flag overrides, `-y`, FetchContent default, `--optix-package`, and a CMake renderer registry. New `tests/check_optix_init.py` 11/11; generated C and C++ projects build and pass CTest; package mode builds against a staged install; EN/ZH guide and sidebars added. |
 | 2026-12-07 | ADR-0012 / TC-028 | `optix init` now runs without a `python` prefix: logic moved to `tools/optix_cli.py`, with `tools/optix` and `tools/optix.cmd` repository launchers plus an installable `optix` console script in `pyproject.toml`. `check_optix_init` 12/12; `.cmd` launcher works; installed command ran `--version` and `init` from another directory. |
+| 2026-12-07 | BUG-019 | Published annotated tag `v0.1.0` at `1027c83`; the tag was missing, so generated FetchContent projects failed at checkout. A fresh generated project now clones the tag, builds 62/62, passes CTest 1/1, and prints `Hello, World!`. |
+| 2026-12-07 | ADR-0012 / TC-029 / TC-032 / FR-027 | Vendored sources are the default: optix is copied to `third_party/optix` and consumed with `add_subdirectory(... EXCLUDE_FROM_ALL)`; `--optix-fetchcontent` opts into configure-time downloads. `check_optix_init` 13/13; the default project built offline with no `build/_deps`, CTest 1/1. |
 
 ## Key facts (basis for planning)
 

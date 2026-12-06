@@ -232,6 +232,17 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 - **Verification**: the TC-024 red stage failed 9 of 13 cases; after ADR-0010 the suite has 15 cases and passes 15/15, and `test_commands` passes 11/11; Debug and Release CTest 33/33 each.
 - **Lesson**: a greedy slot needs a resume rule, not a one-shot loop; consuming tokens inside a nested loop also bypasses every dispatch rule written for the top-level loop.
 
+## BUG-019 — generated projects fetch a tag that does not exist on origin (fixed)
+
+- **Date**: 2026-12-07
+- **Category**: tooling / scaffolding
+- **Symptom**: `cmake -S . -B build` in a generated project stops in FetchContent with `fatal: invalid reference: v0.1.0` and `Failed to checkout tag: 'v0.1.0'`; configuration never reaches the optix targets.
+- **Trigger**: any generated project using the default FetchContent mode, and every documentation example that writes `GIT_TAG v0.1.0` (`README.md`, `docs/guide/usage-guide.md`, `docs/guide/faq.md` and their Chinese mirrors).
+- **Root cause**: `DEFAULT_OPTIX_TAG` and the documentation assumed a published `v0.1.0` tag, but `git ls-remote --tags origin` returns no tags. The only remote ref is `refs/heads/master` at `1027c83`; the release tag was never created or pushed.
+- **Fix**: created annotated tag `v0.1.0` at `1027c83` (the published remote master) and pushed it with `git push origin v0.1.0`. No scaffold or documentation code changed; the existing `v0.1.0` defaults became valid. Existing build trees that cached the failed clone must delete `build/` before reconfiguring.
+- **Verification**: `git ls-remote --tags origin` now lists `refs/tags/v0.1.0` and the peeled `refs/tags/v0.1.0^{}` at `1027c83`. A freshly generated project configured with the default FetchContent, cloned the tag, built 62/62, passed CTest 1/1, and printed `Hello, World!`.
+- **Lesson**: a scaffold default is a promise about the remote. Validate it against `git ls-remote` before shipping; a release tag is a publishing action, not an assumption.
+
 ## Known limitations (not bugs)
 
 Behavior that is intentional by design and should not be re-investigated as a defect is registered here:

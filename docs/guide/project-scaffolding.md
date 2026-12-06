@@ -36,8 +36,8 @@ tools/optix init myapp
 Adding the `tools` directory to your `PATH` lets you type `optix init` from any
 directory without installing anything.
 
-To install the command into your Python environment, run this from the
-repository root:
+The distribution is named `optix-cli`; installing it provides the `optix`
+command. From the repository root, run:
 
 ```sh
 pipx install .
@@ -66,7 +66,9 @@ optix init myapp
 ```
 
 The command asks for the project name, language, build system, and dependency
-mode, then writes the project. Press Enter to accept a default.
+mode, then writes the project. Press Enter to accept a default. The dependency
+default is vendored sources; pass `--optix-fetchcontent` or `--optix-package`
+to change it.
 
 To run in the current directory, omit the directory:
 
@@ -89,14 +91,17 @@ python tools/optix init myapp -y
 | `--name NAME` | Project and executable name. | Directory name |
 | `--lang {c,cpp}` | Project language. | `c` |
 | `--build-system cmake` | Build system. CMake is implemented first; more will follow. | `cmake` |
-| `--optix-package` | Use `find_package(optix CONFIG)` instead of FetchContent. | Off |
-| `--optix-tag TAG` | Git tag fetched by FetchContent. | `v0.1.0` |
+| `--optix-vendor` | Copy optix sources into `third_party/optix` for an offline build. | On |
+| `--optix-fetchcontent` | Download optix at configure time with FetchContent. | Off |
+| `--optix-package` | Use an installed optix package with `find_package`. | Off |
+| `--optix-tag TAG` | Git ref fetched by FetchContent or a vendored download. | `v0.1.0` |
 | `-y`, `--yes` | Accept defaults without prompting. | Off |
 | `--force` | Write into a directory that is not empty. | Off |
 
 The tool refuses to write into a non-empty directory unless `--force` is
-given. It never deletes files, and it validates the project name before writing
-anything.
+given. With `--force`, a previous vendored `third_party/optix` is replaced; no
+other existing files are deleted. The project name is validated before anything
+is written.
 
 ## Generated layout
 
@@ -113,6 +118,7 @@ myapp/
   src/main.c
   tests/CMakeLists.txt
   tests/test_app.c
+  third_party/optix/    # only with --optix-vendor
 ```
 
 `src/app.c` holds a small function that the test covers. `src/main.c` builds a
@@ -122,7 +128,8 @@ optional positional name. The C++ template uses the same options through the
 
 ## Build, run, and test
 
-FetchContent mode needs Git and network access on the first configure:
+The default vendored mode needs neither Git nor network access. FetchContent
+mode needs both on the first configure:
 
 ```sh
 cd myapp
@@ -153,8 +160,37 @@ Then point CMake at the optix install prefix:
 cmake -B build -DCMAKE_PREFIX_PATH=/path/to/optix
 ```
 
-Both modes link `optix::static` when it exists and fall back to `optix::optix`,
+All modes link `optix::static` when it exists and fall back to `optix::optix`,
 so a static-only or shared-only installation works.
+
+## Vendored sources (default)
+
+Vendored sources are the default, so `optix init myapp` already copies optix
+into `third_party/optix`. Pass `--optix-vendor` to select the mode explicitly:
+
+```sh
+python tools/optix init myapp --optix-vendor
+```
+
+When the command runs from an optix checkout, it copies that checkout. When it
+runs from an installed command, it downloads the `--optix-tag` archive from
+GitHub. The generated project calls `add_subdirectory(third_party/optix
+EXCLUDE_FROM_ALL)` and disables optix tests, examples, benchmarks, and install
+rules. Configure and build need no network, and nothing is written to
+`build/_deps`.
+
+The trade-off is repository size: the vendored tree is committed with the
+project. Update it by regenerating with `--force` or by replacing
+`third_party/optix` with a newer checkout.
+
+To download at configure time instead, pass `--optix-fetchcontent`:
+
+```sh
+python tools/optix init myapp --optix-fetchcontent
+```
+
+That layout downloads into `build/_deps` and needs Git and network access on
+the first configure.
 
 ## Exit codes
 

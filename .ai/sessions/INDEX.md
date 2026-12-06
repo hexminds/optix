@@ -34,3 +34,6 @@
 | 2026-12-06 | [SESSION-20261206-25](SESSION-20261206-25.md) | Move the documentation site from Bun to Node.js and npm (ADR-0011 / TC-026) | Complete | `SESSION-20261206-25.md` |
 | 2026-12-07 | [SESSION-20261207-01](SESSION-20261207-01.md) | Add the optix init scaffolding tool (ADR-0012 / TC-027) | Complete | `SESSION-20261207-01.md` |
 | 2026-12-07 | [SESSION-20261207-02](SESSION-20261207-02.md) | Make the optix developer command directly runnable (ADR-0012 / TC-028) | Complete | `SESSION-20261207-02.md` |
+| 2026-12-07 | [SESSION-20261207-03](SESSION-20261207-03.md) | Publish the missing v0.1.0 tag for generated projects (BUG-019) | Complete | `SESSION-20261207-03.md` |
+| 2026-12-07 | [SESSION-20261207-04](SESSION-20261207-04.md) | Vendor optix sources under `third_party` (TC-029) | Complete | `SESSION-20261207-04.md` |
+| 2026-12-07 | [SESSION-20261207-05](SESSION-20261207-05.md) | Default `optix init` to vendored sources (TC-032) | Complete | `SESSION-20261207-05.md` |

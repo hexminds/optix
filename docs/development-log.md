@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.41
+version: 1.42
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-07
@@ -655,5 +655,55 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Records**: ADR-0012 0.2, TC-028, requirements 0.3, traceability 1.0, status 1.41, this log 1.41.
 - **Open issues**: BUG-017 remains open; TC-028 is not committed.
 - **Commit hash**: TC-027 is `7427b24`; TC-028 is uncommitted.
+
+## 2026-12-07T01:40:00+08:00 - BUG-019 published v0.1.0 for generated projects
+
+- **Report**: a generated project stopped in FetchContent with `fatal: invalid reference: v0.1.0`; the only remote ref was `master` at `1027c83`, and no tags existed.
+- **Root cause**: the scaffold default and every FetchContent example assumed a published `v0.1.0` tag that had never been created.
+- **Fix**: created annotated tag `v0.1.0` at `1027c83` and pushed it. No code or documentation change was needed; existing defaults became valid.
+- **Verification**: `git ls-remote --tags origin` lists `refs/tags/v0.1.0` and its peeled commit `1027c83`. A freshly generated project cloned the tag with default settings, built 62/62, passed CTest 1/1, and printed `Hello, World!`. Existing build trees must delete `build/` to discard the failed clone.
+- **Records**: BUG-019, status 1.42, this log 1.42, `SESSION-20261207-03.md`.
+- **Open issues**: BUG-017 remains open; local commits `7427b24` and `1e71b10` are still unpushed, and these record files are uncommitted.
+- **Commit hash**: tag `v0.1.0` pushed to `origin`; records not committed.
+
+## 2026-12-07T02:20:00+08:00 - TC-029 vendored optix sources
+
+- **Feature**: `optix init --optix-vendor` copies optix into `third_party/optix` and generates `add_subdirectory(third_party/optix EXCLUDE_FROM_ALL)` with optix tests, examples, benchmarks, and install rules disabled. Configure and build no longer need network access or `build/_deps`.
+- **Implementation**: local checkouts are copied from `CMakeLists.txt`, `LICENSE`, `cmake/`, `include/`, and `src/`; an installed command downloads the `--optix-tag` archive with `urllib` and extracts the same allowlist with `tarfile`. Staging happens in a temporary directory before `third_party/optix` is replaced.
+- **Verification**: the new case failed before the flag existed, then `check_optix_init` passed 13/13. A generated vendor project configured and built 34/34 with no `build/_deps`, passed CTest 1/1, and printed `Hello, World!`. A copy of `optix_cli.py` outside the repository exercised the tag download and produced complete sources.
+- **Records**: TC-029, ADR-0012 0.3, FR-027, traceability 1.1, status/log 1.42, `SESSION-20261207-04.md`.
+- **Open issues**: BUG-017 remains open; TC-029 and the BUG-019 records are uncommitted; `7427b24` and `1e71b10` remain unpushed.
+- **Commit hash**: not committed.
+
+## 2026-12-07T03:00:00+08:00 - TC-030 renamed the distribution to optix-cli
+
+- **Decision**: publish the tool as `optix-cli`, keeping the module `optix_cli` and the `optix` console command. PyPI `optix` is occupied by an unrelated optics library (`0.2.3`); `optix-tools` and `optix-cli` were free. `-cli` is accurate, matches the module, and distinguishes the package from the library.
+- **Changes**: `pyproject.toml` name, EN/ZH install text, ADR-0012, FR-027, traceability, CHANGELOG. No module, entry-point, launcher, or generated-project change.
+- **Migration**: uninstalled `optix-tools` before installing `optix-cli`, so only one distribution owns `optix.exe`.
+- **Verification**: `pip show optix-cli` succeeds and `pip show optix-tools` fails; `optix --version`, `init --help`, and a vendor-mode generation work; `check_optix_init` 13/13; documentation gates and site build pass.
+- **Records**: TC-030, ADR-0012 0.3, requirements 0.4, traceability 1.1, log 1.42, `SESSION-20261207-04.md`.
+- **Open issues**: BUG-017 remains open; all TC-029/TC-030 records are uncommitted; `7427b24` and `1e71b10` remain unpushed.
+- **Commit hash**: not committed.
+
+## 2026-12-07T03:45:00+08:00 - TC-031 publishing metadata and local artifacts
+
+- **Scope**: prepared the `optix-cli` distribution for a future PyPI upload without uploading anything.
+- **Metadata**: added `tools/README.md` as the long description, SPDX `license = "MIT"` with `license-files`, authors, keywords, classifiers, project URLs, and `setuptools>=77` for PEP 639. Removed the legacy license classifier.
+- **Artifacts**: `dist/optix_cli-0.1.0-py3-none-any.whl` (10,936 bytes) and `dist/optix_cli-0.1.0.tar.gz` (15,684 bytes); `twine check` passed both. The wheel contains `optix_cli.py`, `entry_points.txt`, and `dist-info/licenses/LICENSE`; the sdist contains the tool source, PyPI README, license, and pyproject.
+- **Verification**: a clean venv installed the wheel; `optix --version`, default FetchContent generation, and `--optix-vendor` generation all passed. No upload.
+- **Records**: TC-031, log 1.42, `SESSION-20261207-04.md`.
+- **Open issues**: BUG-017 remains open; all TC-029/TC-030/TC-031 records are uncommitted; `7427b24` and `1e71b10` remain unpushed.
+- **Commit hash**: not committed.
+
+## 2026-12-07T04:30:00+08:00 - TC-032 default vendored sources
+
+- **Behavior**: `optix init` with no dependency flag now vendors optix under `third_party/optix`. `--optix-fetchcontent` opts into configure-time downloads; `--optix-package` is unchanged; `--optix-vendor` remains an explicit alias for the default.
+- **Implementation**: `vendor = not (package or fetchcontent)`; `ProjectSpec` gained `fetchcontent`; the interactive prompt defaults to vendor and lists `vendor/fetchcontent/package`.
+- **Tests**: 29 failures in the red stage before the flag existed, then `check_optix_init` 13/13. The default project built offline (34/34, CTest 1/1, no `build/_deps`); `--optix-fetchcontent` built 62/62 with CTest 1/1 and `build/_deps` present.
+- **Global command**: reinstalled `optix-cli`; a no-flag `optix init` created a vendored project and `--optix-fetchcontent` created a FetchContent project.
+- **Artifacts**: rebuilt wheel 11,058 bytes and sdist 15,862 bytes; `twine check` passed both.
+- **Records**: TC-032, ADR-0012 0.3, requirements 0.4, traceability 1.1, status 1.42, log 1.42, `SESSION-20261207-05.md`.
+- **Open issues**: BUG-017 remains open; all TC-029–TC-032 records are uncommitted; `7427b24` and `1e71b10` remain unpushed.
+- **Commit hash**: not committed.
 
 

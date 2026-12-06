@@ -1,7 +1,7 @@
 ---
 title: Add a project scaffolding tool
 adr_id: ADR-0012
-version: 0.2
+version: 0.3
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-07
@@ -43,9 +43,10 @@ C++ project that uses optix. The command is interactive by default, accepts
 flags for every answer, and takes defaults with `-y` when no terminal is
 attached. CMake is the first build system behind a
 registry, so additional build systems can be added without changing the command
-surface. The generated CMake project fetches a pinned optix release with
-`FetchContent` by default and can use an installed package instead with
-`--optix-package`.
+surface. The generated CMake project vendors optix under `third_party/optix` by
+default for a self-contained, offline build; `--optix-fetchcontent` opts into
+fetching a pinned release at configure time, and `--optix-package` uses an
+installed package.
 
 The tool lives outside the library: it is not installed with the headers, it
 does not change the public C or C++ API, and interactive prompting remains
@@ -54,9 +55,12 @@ boundary.
 
 The command is runnable without a `python` prefix through two additive paths:
 `tools/optix.cmd` (Windows) or `./tools/optix` (Unix) inside the clone, and an
-installed `optix` console script declared in `pyproject.toml`. The installed
-entry point is optional; the repository launcher needs no install. The logic
-lives in `tools/optix_cli.py`, so both paths call the same `main()`.
+installed `optix` console script from the `optix-cli` distribution declared in
+`pyproject.toml`. The distribution name is `optix-cli` because `optix` is taken
+on PyPI by an unrelated optics library, while the package only provides the
+command-line interface. The installed entry point is optional; the repository
+launcher needs no install. The logic lives in `tools/optix_cli.py`, so both
+paths call the same `main()`.
 
 ## Consequences
 
@@ -70,7 +74,8 @@ lives in `tools/optix_cli.py`, so both paths call the same `main()`.
 - A new build system means one new renderer in the registry plus tests and
   documentation; it does not change the `optix init` flags that already exist.
 - The generated project chooses `optix::static` when available and falls back
-  to `optix::optix`, so both FetchContent and installed-package layouts work.
+  to `optix::optix`, so FetchContent, installed-package, and vendored layouts
+  all work.
 - `tests/check_optix_init.py` becomes a required gate for changes to the tool.
 - The library scope document and the requirement list gain an explicit tooling
   item; no runtime dependency is added (INV-05 and INV-08 are unaffected).

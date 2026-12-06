@@ -30,3 +30,7 @@
 | [TC-026](TC-026-node-npm-docs-toolchain.md) | Use Node.js and npm for the documentation site | L2 | Confirmed | 2026-12-06 |
 | [TC-027](TC-027-project-scaffolding-tool.md) | Add an optix init project scaffolding tool | L3 | Done | 2026-12-07 |
 | [TC-028](TC-028-direct-optix-command.md) | Make the optix developer command directly runnable | L2 | Done | 2026-12-07 |
+| [TC-029](TC-029-vendor-optix-sources.md) | Add a vendored optix dependency mode to optix init | L2 | Done | 2026-12-07 |
+| [TC-030](TC-030-optix-cli-distribution-name.md) | Name the installable distribution optix-cli | L2 | Done | 2026-12-07 |
+| [TC-031](TC-031-publishing-metadata.md) | Prepare optix-cli publishing metadata and local artifacts | L2 | Done | 2026-12-07 |
+| [TC-032](TC-032-default-vendor.md) | Default optix init to vendored sources | L2 | Done | 2026-12-07 |

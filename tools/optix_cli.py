@@ -15,16 +15,25 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import io
 import re
+import shutil
 import sys
+import tarfile
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+from urllib import error as urllib_error
+from urllib import parse as urllib_parse
+from urllib import request as urllib_request
 
 TOOL_VERSION = "0.1.0"
 DEFAULT_OPTIX_TAG = "v0.1.0"
 SUPPORTED_BUILD_SYSTEMS = ("cmake",)
 SUPPORTED_LANGUAGES = ("c", "cpp")
-DEPENDENCY_MODES = ("fetchcontent", "package")
+DEPENDENCY_MODES = ("vendor", "fetchcontent", "package")
+VENDOR_ALLOWLIST = ("CMakeLists.txt", "LICENSE", "cmake", "include", "src")
+VENDOR_ARCHIVE_URL = "https://github.com/hexminds/optix/archive/refs/tags/{ref}.tar.gz"
 
 NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.+-]*$")
 
@@ -38,6 +47,8 @@ class ProjectSpec:
     build_system: str
     package: bool
     optix_tag: str
+    vendor: bool = True
+    fetchcontent: bool = False
 
     @property
     def ext(self) -> str:
@@ -102,6 +113,13 @@ FetchContent_MakeAvailable(optix)
 PACKAGE_BLOCK = """find_package(optix 0.1 CONFIG REQUIRED)
 """
 
+VENDOR_BLOCK = """set(OPTIX_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(OPTIX_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(OPTIX_BUILD_BENCHMARKS OFF CACHE BOOL "" FORCE)
+set(OPTIX_INSTALL OFF CACHE BOOL "" FORCE)
+add_subdirectory(third_party/optix EXCLUDE_FROM_ALL)
+"""
+
 
 def render_cmake_project(spec: ProjectSpec) -> dict[str, str]:
     ext = spec.ext
@@ -121,7 +139,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 """
     )
-    optix_block = PACKAGE_BLOCK if spec.package else render_fetchcontent(spec.optix_tag)
+    if spec.vendor:
+        optix_block = VENDOR_BLOCK
+    elif spec.package:
+        optix_block = PACKAGE_BLOCK
+    else:
+        optix_block = render_fetchcontent(spec.optix_tag)
 
     cmake = f"""cmake_minimum_required(VERSION 3.23)
 
@@ -171,14 +194,15 @@ endif()
         else CPP_TEST.replace("@NAME@", spec.name)
     )
     readme = render_readme(spec)
-    tree = "\n".join(
-        (
-            f"include/{spec.name}/app.{header_ext}",
-            f"src/app.{ext}",
-            f"src/main.{ext}",
-            f"tests/test_app.{ext}",
-        )
-    )
+    tree_entries = [
+        f"include/{spec.name}/app.{header_ext}",
+        f"src/app.{ext}",
+        f"src/main.{ext}",
+        f"tests/test_app.{ext}",
+    ]
+    if spec.vendor:
+        tree_entries.insert(0, "third_party/optix/")
+    tree = "\n".join(tree_entries)
 
     return {
         "CMakeLists.txt": cmake,
@@ -195,19 +219,22 @@ endif()
 
 
 def render_readme(spec: ProjectSpec) -> str:
-    dependency = (
-        """This project expects an installed optix package. Point CMake at the
+    if spec.vendor:
+        dependency = """The optix sources are vendored under `third_party/optix`, so
+configuring and building this project need no network access.
+"""
+    elif spec.package:
+        dependency = """This project expects an installed optix package. Point CMake at the
 install prefix when configuring:
 
 ```sh
 cmake -B build -DCMAKE_PREFIX_PATH=/path/to/optix
 ```
 """
-        if spec.package
-        else f"""The default build fetches the optix release tagged `{spec.optix_tag}`
+    else:
+        dependency = f"""This build fetches the optix ref `{spec.optix_tag}`
 from GitHub. CMake 3.23 or newer and Git are required.
 """
-    )
     lang_label = "C" if spec.lang == "c" else "C++"
     return README.replace("@NAME@", spec.name).replace("@LANG@", lang_label).replace(
         "@DEPENDENCY@", dependency
@@ -231,12 +258,78 @@ def write_files(target: Path, files: dict[str, str]) -> None:
         path.write_text(content, encoding="utf-8", newline="\n")
 
 
+def local_optix_root() -> Path | None:
+    """Return the checkout that contains this module, if it is the repository."""
+    root = Path(__file__).resolve().parent.parent
+    if (root / "CMakeLists.txt").is_file() and (root / "src" / "optix_parser.c").is_file():
+        return root
+    return None
+
+
+def copy_local_sources(source: Path, staging: Path) -> None:
+    staging.mkdir(parents=True, exist_ok=True)
+    for name in VENDOR_ALLOWLIST:
+        entry = source / name
+        if not entry.exists():
+            continue
+        if entry.is_dir():
+            shutil.copytree(entry, staging / name)
+        else:
+            shutil.copy2(entry, staging / name)
+
+
+def download_sources(ref: str, staging: Path) -> None:
+    url = VENDOR_ARCHIVE_URL.format(ref=urllib_parse.quote(ref, safe=""))
+    staging.mkdir(parents=True, exist_ok=True)
+    with urllib_request.urlopen(url, timeout=60) as response:
+        payload = response.read()
+    with tarfile.open(fileobj=io.BytesIO(payload), mode="r:gz") as archive:
+        for member in archive.getmembers():
+            parts = Path(member.name).parts
+            if len(parts) < 2:
+                continue
+            relative = Path(*parts[1:])
+            if relative.parts[0] not in VENDOR_ALLOWLIST:
+                continue
+            if relative.is_absolute() or ".." in relative.parts:
+                raise tarfile.TarError(f"unsafe archive member: {member.name}")
+            destination = staging / relative
+            if member.isdir():
+                destination.mkdir(parents=True, exist_ok=True)
+            elif member.isfile():
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                handle = archive.extractfile(member)
+                if handle is not None:
+                    destination.write_bytes(handle.read())
+
+
+def vendor_sources(spec: ProjectSpec, target: Path) -> None:
+    destination = target / "third_party" / "optix"
+    with tempfile.TemporaryDirectory() as tmp_name:
+        staging = Path(tmp_name) / "optix"
+        local = local_optix_root()
+        if local is not None:
+            copy_local_sources(local, staging)
+        else:
+            download_sources(spec.optix_tag, staging)
+        if not (staging / "CMakeLists.txt").is_file() or not (
+            staging / "src" / "optix_parser.c"
+        ).is_file():
+            raise OSError("the optix sources are incomplete")
+        if destination.exists():
+            shutil.rmtree(destination)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(staging, destination)
+
+
 def cmd_init(args: argparse.Namespace) -> int:
     target = Path(args.directory).expanduser().resolve()
     name = args.name or default_project_name(target)
     lang = args.lang or "c"
     build_system = args.build_system or "cmake"
     package = args.optix_package
+    fetchcontent = args.optix_fetchcontent
+    vendor = not (package or fetchcontent)
     optix_tag = args.optix_tag or DEFAULT_OPTIX_TAG
 
     interactive = not args.yes and sys.stdin.isatty()
@@ -248,14 +341,17 @@ def cmd_init(args: argparse.Namespace) -> int:
             build_system = ask_choice(
                 "Build system (cmake)", build_system, SUPPORTED_BUILD_SYSTEMS
             )
+            default_mode = "package" if package else ("fetchcontent" if fetchcontent else "vendor")
             mode = ask_choice(
-                "optix dependency (fetchcontent/package)",
-                "package" if package else "fetchcontent",
+                "optix dependency (vendor/fetchcontent/package)",
+                default_mode,
                 DEPENDENCY_MODES,
             )
             package = mode == "package"
+            fetchcontent = mode == "fetchcontent"
+            vendor = mode == "vendor"
             if not package:
-                optix_tag = ask("optix git tag", optix_tag)
+                optix_tag = ask("optix git ref", optix_tag)
         except KeyboardInterrupt:
             print("\nCancelled.")
             return 130
@@ -282,16 +378,25 @@ def cmd_init(args: argparse.Namespace) -> int:
         build_system=build_system,
         package=package,
         optix_tag=optix_tag,
+        vendor=vendor,
+        fetchcontent=fetchcontent,
     )
     try:
         files = render_project(spec)
+        if spec.vendor:
+            vendor_sources(spec, target)
         write_files(target, files)
-    except OSError as exc:
-        print(f"optix init: cannot write {target}: {exc}", file=sys.stderr)
+    except (OSError, shutil.Error, tarfile.TarError, urllib_error.URLError) as exc:
+        print(f"optix init: cannot create the project in {target}: {exc}", file=sys.stderr)
         return 1
 
     lang_label = "C" if lang == "c" else "C++"
-    mode_label = "find_package" if package else "FetchContent"
+    if vendor:
+        mode_label = "vendored sources"
+    elif package:
+        mode_label = "find_package"
+    else:
+        mode_label = "FetchContent"
     print(f'Created {lang_label} project "{name}" with {build_system} ({mode_label}) in {target}')
     print("")
     print("Next steps:")
@@ -336,14 +441,28 @@ def build_parser() -> argparse.ArgumentParser:
         choices=SUPPORTED_BUILD_SYSTEMS,
         help="build system (default: cmake)",
     )
-    init.add_argument(
+    dependency = init.add_mutually_exclusive_group()
+    dependency.add_argument(
+        "--optix-vendor",
+        action="store_true",
+        help="copy optix sources into third_party/optix for an offline build (default)",
+    )
+    dependency.add_argument(
+        "--optix-fetchcontent",
+        action="store_true",
+        help="download optix at configure time with FetchContent",
+    )
+    dependency.add_argument(
         "--optix-package",
         action="store_true",
-        help="use find_package instead of FetchContent",
+        help="use an installed optix package with find_package",
     )
     init.add_argument(
         "--optix-tag",
-        help=f"Git tag used by FetchContent (default: {DEFAULT_OPTIX_TAG})",
+        help=(
+            "Git ref used by FetchContent or a vendored download "
+            f"(default: {DEFAULT_OPTIX_TAG})"
+        ),
     )
     init.add_argument(
         "-y",

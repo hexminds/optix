@@ -73,7 +73,10 @@ def expect_files(root: Path, names: tuple[str, ...], failures: list[str]) -> Non
 
 def case_c_project(failures: list[str], tmp: Path) -> None:
     target = tmp / "capp"
-    proc = run(["init", str(target), "--name", "capp", "--lang", "c", "--yes"])
+    proc = run([
+        "init", str(target), "--name", "capp", "--lang", "c",
+        "--optix-fetchcontent", "--yes",
+    ])
     expect(proc.returncode == 0, f"C project failed: {proc.stderr.strip()}", failures)
     expect_files(target, C_FILES, failures)
     if not (target / "CMakeLists.txt").is_file():
@@ -107,7 +110,10 @@ def case_c_project(failures: list[str], tmp: Path) -> None:
 
 def case_cpp_project(failures: list[str], tmp: Path) -> None:
     target = tmp / "hello"
-    proc = run(["init", str(target), "--name", "hello", "--lang", "cpp", "--yes"])
+    proc = run([
+        "init", str(target), "--name", "hello", "--lang", "cpp",
+        "--optix-fetchcontent", "--yes",
+    ])
     expect(proc.returncode == 0, f"C++ project failed: {proc.stderr.strip()}", failures)
     expect_files(target, CPP_FILES, failures)
     if not (target / "CMakeLists.txt").is_file():
@@ -141,9 +147,35 @@ def case_package_mode(failures: list[str], tmp: Path) -> None:
            "package mode still emits FetchContent", failures)
 
 
+def case_vendor_mode(failures: list[str], tmp: Path) -> None:
+    target = tmp / "vendored"
+    proc = run(["init", str(target), "--name", "vendored", "--yes"])
+    expect(proc.returncode == 0, f"vendor project failed: {proc.stderr.strip()}", failures)
+    cmake_path = target / "CMakeLists.txt"
+    if not cmake_path.is_file():
+        failures.append("vendor project did not write CMakeLists.txt")
+        return
+    cmake = read(cmake_path)
+    expect("add_subdirectory(third_party/optix EXCLUDE_FROM_ALL)" in cmake,
+           "vendor mode does not add the source tree", failures)
+    expect("FetchContent_Declare" not in cmake,
+           "vendor mode still emits FetchContent", failures)
+    expect((target / "third_party/optix/CMakeLists.txt").is_file(),
+           "vendored optix CMakeLists is missing", failures)
+    expect((target / "third_party/optix/include/optix/optix.h").is_file(),
+           "vendored optix headers are missing", failures)
+    expect((target / "third_party/optix/src/optix_parser.c").is_file(),
+           "vendored optix sources are missing", failures)
+    expect("third_party/optix" in read(target / "README.md"),
+           "vendor README does not mention the source tree", failures)
+
+
 def case_custom_tag(failures: list[str], tmp: Path) -> None:
     target = tmp / "tagged"
-    proc = run(["init", str(target), "--name", "tagged", "--optix-tag", "v9.9.9", "--yes"])
+    proc = run([
+        "init", str(target), "--name", "tagged",
+        "--optix-fetchcontent", "--optix-tag", "v9.9.9", "--yes",
+    ])
     expect(proc.returncode == 0, f"tagged project failed: {proc.stderr.strip()}", failures)
     cmake_path = target / "CMakeLists.txt"
     if cmake_path.is_file():
@@ -198,6 +230,8 @@ def case_help(failures: list[str], tmp: Path) -> None:
     expect(proc.returncode == 0, "init --help should succeed", failures)
     expect("usage: optix init" in proc.stdout,
            "init --help does not print its usage line", failures)
+    expect("--optix-fetchcontent" in proc.stdout,
+           "init --help does not expose the FetchContent opt-in", failures)
 
 
 def case_top_level_version(failures: list[str], tmp: Path) -> None:
@@ -238,8 +272,13 @@ def case_non_tty_defaults(failures: list[str], tmp: Path) -> None:
     expect(proc.returncode == 0, f"non-TTY defaults failed: {proc.stderr.strip()}", failures)
     cmake_path = target / "CMakeLists.txt"
     if cmake_path.is_file():
-        expect("project(noninteractive VERSION" in read(cmake_path),
+        cmake = read(cmake_path)
+        expect("project(noninteractive VERSION" in cmake,
                "non-TTY run did not derive the project name from the directory", failures)
+        expect("add_subdirectory(third_party/optix EXCLUDE_FROM_ALL)" in cmake,
+               "non-TTY default is not vendored", failures)
+        expect((target / "third_party/optix/src/optix_parser.c").is_file(),
+               "non-TTY default did not vendor the sources", failures)
     else:
         failures.append("non-TTY run did not write CMakeLists.txt")
 
@@ -248,6 +287,7 @@ CASES = (
     ("c project", case_c_project),
     ("c++ project", case_cpp_project),
     ("package mode", case_package_mode),
+    ("default vendor", case_vendor_mode),
     ("custom tag", case_custom_tag),
     ("non-empty refusal", case_non_empty_refusal),
     ("force overwrite", case_force),

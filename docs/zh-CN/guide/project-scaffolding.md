@@ -34,7 +34,7 @@ tools/optix init myapp
 
 把 `tools` 目录加入 `PATH` 后，无需安装即可在任意目录输入 `optix init`。
 
-如果要安装到 Python 环境，在仓库根目录执行：
+发行包名为 `optix-cli`，安装后提供 `optix` 命令。在仓库根目录执行：
 
 ```sh
 pipx install .
@@ -63,7 +63,8 @@ optix init myapp
 ```
 
 命令会依次询问项目名、语言、构建系统和依赖模式，然后写入项目。直接按回车
-即可接受默认值。
+即可接受默认值。依赖模式默认是 vendor；传入 `--optix-fetchcontent` 或
+`--optix-package` 可以切换。
 
 要在当前目录中生成，省略目录参数：
 
@@ -85,13 +86,16 @@ python tools/optix init myapp -y
 | `--name NAME` | 项目名和可执行文件名。 | 目录名 |
 | `--lang {c,cpp}` | 项目语言。 | `c` |
 | `--build-system cmake` | 构建系统。优先实现 CMake，后续会扩展。 | `cmake` |
-| `--optix-package` | 使用 `find_package(optix CONFIG)` 而不是 FetchContent。 | 关闭 |
-| `--optix-tag TAG` | FetchContent 拉取的 Git 标签。 | `v0.1.0` |
+| `--optix-vendor` | 将 optix 源码复制到 `third_party/optix`，用于离线构建。 | 开启 |
+| `--optix-fetchcontent` | 在配置阶段用 FetchContent 下载 optix。 | 关闭 |
+| `--optix-package` | 使用已安装的 optix 包，调用 `find_package`。 | 关闭 |
+| `--optix-tag TAG` | FetchContent 或 vendor 下载使用的 Git 引用。 | `v0.1.0` |
 | `-y`, `--yes` | 不提问，接受默认值。 | 关闭 |
 | `--force` | 允许写入非空目录。 | 关闭 |
 
-除非传入 `--force`，否则工具会拒绝写入非空目录。它从不删除文件，并且会在
-写入任何内容之前校验项目名。
+除非传入 `--force`，否则工具会拒绝写入非空目录。传入 `--force` 时，旧的
+`third_party/optix` 会被替换，其他已有文件不会被删除。项目名会在写入任何
+内容之前校验。
 
 ## 生成的目录结构
 
@@ -108,6 +112,7 @@ myapp/
   src/main.c
   tests/CMakeLists.txt
   tests/test_app.c
+  third_party/optix/    # 仅在使用 --optix-vendor 时
 ```
 
 `src/app.c` 放置一个由测试覆盖的小函数。`src/main.c` 创建一个解析器，包含
@@ -116,7 +121,8 @@ myapp/
 
 ## 构建、运行与测试
 
-FetchContent 模式在首次配置时需要 Git 和网络访问：
+默认的 vendor 模式既不需要 Git，也不需要网络。FetchContent 模式在首次配置时
+两者都需要：
 
 ```sh
 cd myapp
@@ -147,8 +153,33 @@ python tools/optix init myapp --optix-package
 cmake -B build -DCMAKE_PREFIX_PATH=/path/to/optix
 ```
 
-两种模式都会优先链接 `optix::static`，不存在时回退到 `optix::optix`，因此
+所有模式都会优先链接 `optix::static`，不存在时回退到 `optix::optix`，因此
 仅静态或仅共享的安装都可以工作。
+
+## Vendor 源码（默认）
+
+默认就是 vendor 模式，因此 `optix init myapp` 已经会把 optix 复制到
+`third_party/optix`。传入 `--optix-vendor` 可以显式选择该模式：
+
+```sh
+python tools/optix init myapp --optix-vendor
+```
+
+命令在 optix 仓库中运行时，会复制当前检出的源码；作为已安装命令运行时，
+会从 GitHub 下载 `--optix-tag` 对应的归档。生成的项目调用
+`add_subdirectory(third_party/optix EXCLUDE_FROM_ALL)`，并关闭 optix 的测试、
+示例、基准和安装规则。配置和构建都不需要网络，也不会写入 `build/_deps`。
+
+代价是仓库体积增大：vendor 后的源码会随项目一起提交。更新时可使用
+`--force` 重新生成，或用更新的源码替换 `third_party/optix`。
+
+如果希望改为配置阶段下载，传入 `--optix-fetchcontent`：
+
+```sh
+python tools/optix init myapp --optix-fetchcontent
+```
+
+这种布局会下载到 `build/_deps`，首次配置需要 Git 和网络访问。
 
 ## 退出码
 

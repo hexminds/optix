@@ -1,12 +1,32 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "optix-tools"
+name = "optix-cli"
 version = "0.1.0"
-description = "Developer tools for optix"
+description = "Project scaffolding CLI for the optix C/C++ argument parsing library"
+readme = "tools/README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.7"
+authors = [{ name = "HexMinds" }]
+keywords = ["optix", "cli", "scaffolding", "cmake", "c", "cpp"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Build Tools",
+    "Topic :: Software Development :: Code Generators",
+]
+
+[project.urls]
+Homepage = "https://hexminds.github.io/optix/"
+Repository = "https://github.com/hexminds/optix"
+Issues = "https://github.com/hexminds/optix/issues"
+Documentation = "https://hexminds.github.io/optix/guide/project-scaffolding"
 
 [project.scripts]
 optix = "optix_cli:main"
