@@ -2,7 +2,7 @@
 card_id: TC-022
 title: Run the Pages artifact upload on Node 24
 level: L1
-status: Confirmed
+status: Done
 owner: maintainers
 created: 2026-12-06
 related_adr: []
@@ -70,7 +70,7 @@ behaviour change.
 - [x] `docs.yml` parses as YAML.
 - [x] v5's `action.yml` pins `actions/upload-artifact@v7.0.0`.
 - [x] The built site has no hidden files, so the default `include-hidden-files: false` is compatible.
-- [ ] The pushed Deploy Docs run has no Node 20 annotation and the site still serves.
+- [x] The pushed Deploy Docs run has no Node 20 annotation and the site still serves.
 
 ## Actual changes / Deviations (fill in on completion)
 
@@ -78,3 +78,7 @@ behaviour change.
   `repos/actions/upload-pages-artifact/contents/action.yml?ref=v5.0.0` shows the nested
   `upload-artifact@v7.0.0`; `Get-ChildItem -Force docs/.vitepress/dist` lists no dotfiles.
 - The pushed-run acceptance item is checked after the Deploy Docs run completes.
+- Pushed run `47658418367` on `9fd8ad4`: `build-docs` 31 s and `Deploy` 13 s, both
+  success; the check-run annotation lists for both jobs are empty, the log has no
+  `Node.js 20` match, the nested upload action is SHA `bbbca2d` (v7.0.0), and
+  `https://hexminds.github.io/optix/` returns 200.

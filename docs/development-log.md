@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.31
+version: 1.32
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -553,8 +553,8 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Changes**: `src/optix_parser.c` records `sub->error_code == OPTIX_OK` before freeing the sub-result and gates `cmd->callback` on it. Value transfer and error propagation are untouched. `tests/test_commands.c` gains `test_subcommand_callback_skipped_on_failure`; the header plus both API pages state the success condition.
 - **Verification**: the new case failed with `0 != 1` before the change and passes after it; the two existing success-path callback tests still observe exactly one call. Debug and Release CTest 32/32 each; pinned `clang-format --dry-run --Werror` exit 0; `check_docs` 37 docs / 171 links / 372 refs / 7 ADRs / 35 indexed; `doc_version` 1 changed, 0 stale; startup 10,518 of 20,000 tokens.
 - **Records**: card TC-021 (L2, `Done`), ADR-0007, both indexes, `docs/README.md`, snapshot 1.29 to 1.30 (cmocka row compressed to stay under 20,480 bytes), `SESSION-20261206-17.md`.
-- **Open issues**: no commit was authorized, so this batch carries no hash; the Meson mirror was not executed because the tool is absent; the status snapshot now has five bytes of headroom.
-- **Commit hash**: none (pending explicit maintainer authorization).
+- **Open issues**: no commit was authorized at the time of writing; the batch was later committed as `c0ce98f`. The Meson mirror was not executed because the tool is absent; the status snapshot now has five bytes of headroom.
+- **Commit hash**: `c0ce98f`, pushed to `origin/master`.
 
 ## 2026-12-06T23:15:00+08:00 - P1 test depth; BUG-015 and BUG-016 fixed
 
@@ -563,6 +563,17 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Defects exposed and fixed**: BUG-015 — JSON inferred the type from truthiness, so STORE_TRUE wrote the string `"true"` and 0/false became `null`; `optix_value` now carries `optix_type` and the writer switches on it. BUG-016 — every C++ typed getter used `optix_get_string` as its presence probe, but numeric stores kept no raw token, so `get_int`, `get_uint`, `get_float`, `get_double` and BOOL returned nullopt; numeric stores now keep the token.
 - **Verification**: `test_format` 17/17, `test_json` 7/7, `test_cpp` 11/11; Debug and Release CTest 32/32 each; pinned `clang-format --dry-run --Werror` exit 0; `check_docs` 37 docs / 171 links / 384 refs / 7 ADRs, `doc_version` 2 changed 0 stale, context 10,526 of 20,000 tokens.
 - **Records**: BUG-015, BUG-016 and the open BUG-017 (C++ `Group::add_option`, `Group::add_positional` and `Option::validator` are stubs); snapshot 1.30 to 1.31 with two rows compressed; `SESSION-20261206-18.md`.
-- **Open issues**: BUG-017 needs a public API decision; no commit was authorized; P2 remains manpage content, validator failure branches, batch failures and completion subcommands.
-- **Commit hash**: none (pending explicit maintainer authorization).
+- **Open issues**: BUG-017 needs a public API decision; the batch was committed as `21591ac`. P2 remains manpage content, validator failure branches, batch failures and completion subcommands.
+- **Commit hash**: `21591ac`, pushed to `origin/master`.
+
+## 2026-12-06T23:25:00+08:00 - TC-022 moves the Pages artifact upload to Node 24
+
+- **Report**: the green Deploy Docs run still annotated "Node.js 20 is deprecated" for `actions/upload-artifact@v4`. The repository never calls that action directly.
+- **Diagnosis**: `actions/upload-pages-artifact@v3` is a composite action whose upload step pins `actions/upload-artifact@v4`; v5 pins `actions/upload-artifact@v7.0.0`, which runs on Node 24. The inputs used here (`path`, `retention-days`) are unchanged; v5 adds `include-hidden-files`, default `false`, and the built dist has no dotfiles.
+- **Changes**: one line in `.github/workflows/docs.yml`, `upload-pages-artifact@v3` to `@v5`. Card TC-022 (L1, `Done`) records the design and the three rejected alternatives (ignore the annotation, replace the composite tar step, override the nested action).
+- **Verification**: Ruby/Psych parses `docs.yml`; the v5 `action.yml` pins `upload-artifact@v7.0.0`; `Get-ChildItem -Force docs/.vitepress/dist` lists no dotfiles. Pushed as `9fd8ad4`; Deploy Docs run `47658418367` completed `build-docs` in 31 s and `Deploy` in 13 s, both job annotation lists are empty, the log has no `Node.js 20` match, the nested action SHA is `bbbca2d` (v7.0.0), and `https://hexminds.github.io/optix/` returns 200.
+- **Records**: TC-022, `SESSION-20261206-19.md`, card and handoff indexes; snapshot 1.31 to 1.32 corrects the TC-021 and P1 rows to their pushed hashes.
+- **Open issues**: none for this change.
+- **Commit hash**: `9fd8ad4`, pushed to `origin/master`; this record update follows in a records-only commit.
+
 

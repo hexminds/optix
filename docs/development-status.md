@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.31
+version: 1.32
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -57,8 +57,8 @@ source_of_truth: true
 | 2026-12-06 | TC-019 / BUG-014 | `Deploy Docs` died at `Install dependencies`: `docs/bun.lock` asked for a nonexistent `optix@2.0.1`; its hash and sort position matched `argparse@2.0.1`, so the dependency had been renamed. Three lines restored; frozen install and a 151-page build pass; committed as `2c230f1`. |
 
 | 2026-12-06 | TC-020 / docs deploy | `Deploy Docs` runs only when published content changes: `on.push.paths` takes `docs/**` plus one negation per `srcExclude` entry and the workflow file, so records, source and tests no longer deploy while `workflow_dispatch` still forces one. A thirteen-path probe asserted the list and its parity with `srcExclude`; committed as `7fadaa2`. |
-| 2026-12-06 | ADR-0007 / TC-021 | A subcommand callback runs only after its own parser returns `OPTIX_OK`; a failed subparse keeps its error and values but performs no callback side effect. Red test `0 != 1`, then green; Debug and Release CTest 32/32; header and both API pages updated; not yet committed. |
-| 2026-12-06 | P1 test depth | Golden help/usage/version assertions, JSON content assertions and six C++ wrapper cases were added. They exposed BUG-015 (JSON lost typed values) and BUG-016 (C++ numeric getters returned nullopt); both are fixed. BUG-017 (C++ Group and validator stubs) is logged open. Debug/Release 32/32; not committed. |
+| 2026-12-06 | ADR-0007 / TC-021 | A subcommand callback runs only after its own parser returns `OPTIX_OK`; a failed subparse keeps its error and values but performs no callback side effect. Red test `0 != 1`, then green; Debug and Release CTest 32/32; header and both API pages updated; `c0ce98f`. |
+| 2026-12-06 | P1 test depth | Golden help/usage/version assertions, JSON content assertions and six C++ wrapper cases were added. They exposed BUG-015 (JSON lost typed values) and BUG-016 (C++ numeric getters returned nullopt); both are fixed. BUG-017 (C++ Group and validator stubs) is logged open. Debug/Release 32/32; committed as `21591ac`. |
 
 ## Key facts (basis for planning)
 
