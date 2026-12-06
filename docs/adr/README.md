@@ -1,7 +1,7 @@
 ---
 title: Architecture Decision Record Index
 doc_id: ADR-INDEX
-version: 1.0
+version: 1.1
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -24,6 +24,7 @@ Only ADRs with `status: Accepted` are binding. A `Proposed` ADR records a decisi
 | [ADR-0008](0008-reject-values-on-zero-argument-options.md) | Reject an attached value on a zero-argument option | Accepted | 2026-12-06 |
 | [ADR-0009](0009-greedy-positional-continuation.md) | Let greedy positionals continue across interleaved options | Accepted | 2026-12-06 |
 | [ADR-0010](0010-subcommand-first-non-option.md) | Recognize a subcommand only at the first non-option token | Accepted | 2026-12-06 |
+| [ADR-0011](0011-node-npm-docs-toolchain.md) | Use Node.js and npm for the documentation site | Accepted | 2026-12-06 |
 
 ## Rules
 

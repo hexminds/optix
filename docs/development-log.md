@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.37
+version: 1.38
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -623,6 +623,17 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Verification**: `check_docs` and `doc_version` pass; VitePress builds all Markdown files. No code or test change, so no CTest run was required.
 - **Records**: status 1.37 (older rows compressed to stay under the 20 KB snapshot cap), this log 1.37, `SESSION-20261206-24.md`.
 - **Open issues**: BUG-017 (C++ Group and validator stubs) remains open; no commit was authorized in this session.
+- **Commit hash**: not yet committed in this session.
+
+## 2026-12-06T23:58:00+08:00 - TC-026 switches the documentation site from Bun to Node.js and npm
+
+- **Report**: the maintainer asked to replace Bun with Node and npm after reviewing that Bun came from the initial baseline with no recorded rationale, while Node is VitePress's reference runtime and is already required for the C++ dependency workflow.
+- **Decision**: ADR-0011 (Accepted) makes Node.js 24 LTS and npm the documentation toolchain. The two direct dependencies stay at the versions in the Bun lock (`vitepress` 1.6.4 and `vitepress-plugin-llms` 1.14.0), so the migration does not also upgrade them.
+- **Changes**: `.github/workflows/docs.yml` now uses `actions/setup-node@v4` with `node-version: 24`, the npm cache and `docs/package-lock.json`, then `npm ci` and `npm run docs:build`; the `setup-bun` step and the manual `docs/node_modules` cache were removed. `docs/package.json` pins both dependencies and declares `engines.node >= 22`; `docs/package-lock.json` (lockfileVersion 3, 211 packages) was generated with npm and `docs/bun.lock` was deleted. `development/tech-selection.md` 0.3, both indexes, the CHANGELOG, and the records were updated. No library or test file changed.
+- **Verification**: `npm install --package-lock-only` succeeded; `npm ci` succeeded; `npm run docs:build` completed in 14.66 s with 152 published pages, 153 HTML files including `404.html`, and 152 sitemap URLs. `check_docs` 41 docs / 40 ids / 178 links / 442 refs / 11 ADRs / 39 indexed / 343 text files / 76 localized pages; `doc_version` 2 changed, 0 stale; context budget ok.
+- **Notes**: npm 12 on the local machine reported 10 audit findings in the pinned VitePress 1.6.4 dependency tree; upgrading is outside this toolchain change. It also blocked esbuild's postinstall, but the build succeeded because the platform binary comes from optional dependencies; CI uses the npm bundled with Node 24. The published proof is the `Deploy Docs` run after a push.
+- **Records**: ADR-0011, TC-026, `docs/adr/README.md` 1.1, `docs/README.md` 1.4, `development/tech-selection.md` 0.3, status 1.38, this log 1.38, `SESSION-20261206-25.md`.
+- **Open issues**: BUG-017 (C++ Group and validator stubs) remains open; the CI run and the npm audit findings are follow-ups. No commit was authorized in this session.
 - **Commit hash**: not yet committed in this session.
 
 

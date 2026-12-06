@@ -1,7 +1,7 @@
 ---
 title: Governance Document Index
 doc_id: INDEX
-version: 1.3
+version: 1.4
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -47,6 +47,7 @@ This index covers the **governed documents**: the collaboration contract, proces
 | [`adr/0008-reject-values-on-zero-argument-options.md`](adr/0008-reject-values-on-zero-argument-options.md) | Reject an attached value on a zero-argument option | Accepted | Yes (decision) |
 | [`adr/0009-greedy-positional-continuation.md`](adr/0009-greedy-positional-continuation.md) | Let greedy positionals continue across interleaved options | Accepted | Yes (decision) |
 | [`adr/0010-subcommand-first-non-option.md`](adr/0010-subcommand-first-non-option.md) | Recognize a subcommand only at the first non-option token | Accepted | Yes (decision) |
+| [`adr/0011-node-npm-docs-toolchain.md`](adr/0011-node-npm-docs-toolchain.md) | Use Node.js and npm for the documentation site | Accepted | Yes (decision) |
 | [`development/README.md`](development/README.md) | Engineering documentation index | Accepted | No (index) |
 | [`development/scope.md`](development/scope.md) | Mission, scope, non-goals, INV-01–08 | Accepted | Yes (scope) |
 | [`development/glossary.md`](development/glossary.md) | Canonical domain terminology | Accepted | Yes (terminology) |

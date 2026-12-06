@@ -32,10 +32,11 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - A zero-argument option now accepts only its bare form: `--verbose=1`, `--verbose=`, `-v=1`, and `-v=` fail with `OPTIX_ERROR_UNEXPECTED_ARGUMENT` and `option '--verbose' does not take an argument` (or the short-name variant). Bare `--verbose` and `-v` are unchanged, as are required and optional values such as `--output=file` and `--tag=`.
 - Greedy positionals (`OPTIX_NARGS_STAR` and `OPTIX_NARGS_PLUS`) now continue collecting values when an option, `--`, or a response file appears between values. `prog a -v b` stores `[a, b]`, `prog a -- b` stores `[a, b]`, and `prog a @args.rsp` expands the file. Declare greedy positionals after every fixed positional.
 - A declared subcommand is now recognized only at the first non-option token. `prog commit child` and `prog -v commit child` dispatch `commit`; `prog a commit child` treats all three tokens as positional values. Use the command first, or `--` to force positional parsing.
+- The documentation site now builds with Node.js 24 LTS and npm. `docs/package-lock.json` replaces `docs/bun.lock`; CI runs `npm ci` and `npm run docs:build`; the direct dependencies stay at VitePress 1.6.4 and `vitepress-plugin-llms` 1.14.0.
 
 ### Fixed
 
-- BUG-018: a greedy positional no longer stops permanently at an interleaved option; the slot resumes with the next non-option token, and subcommand and response-file tokens are no longer swallowed.
+- BUG-018: a greedy positional no longer stops permanently at an interleaved option; the slot resumes with the next non-option token, and response-file tokens are no longer swallowed.
 - BUG-007: a `--` terminator no longer rejects option-shaped tokens that follow it, so `-- -t` and `-- -5` store the literal token.
 - BUG-006: an option registered with `OPTIX_NARGS_QUESTION` no longer reports `option requires an argument` and no longer consumes the following token.
 - Restored the Python standard-library `argparse` imports in the three local gate scripts after the bulk rename.

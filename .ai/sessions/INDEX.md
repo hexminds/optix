@@ -31,3 +31,4 @@
 | 2026-12-06 | [SESSION-20261206-22](SESSION-20261206-22.md) | Let greedy positionals continue across interleaved options (ADR-0009 / TC-024) | Complete | `SESSION-20261206-22.md` |
 | 2026-12-06 | [SESSION-20261206-23](SESSION-20261206-23.md) | Recognize a subcommand only at the first non-option token (ADR-0010 / TC-025) | Complete | `SESSION-20261206-23.md` |
 | 2026-12-06 | [SESSION-20261206-24](SESSION-20261206-24.md) | Document the subcommand placement design and the CLI comparison table | Complete | `SESSION-20261206-24.md` |
+| 2026-12-06 | [SESSION-20261206-25](SESSION-20261206-25.md) | Move the documentation site from Bun to Node.js and npm (ADR-0011 / TC-026) | Complete | `SESSION-20261206-25.md` |

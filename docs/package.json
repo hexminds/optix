@@ -2,6 +2,9 @@
   "name": "optix-docs",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vitepress dev",
     "build": "vitepress build",
@@ -10,7 +13,7 @@
     "preview": "vitepress preview"
   },
   "devDependencies": {
-    "vitepress": "^1.6.4",
-    "vitepress-plugin-llms": "^1.14.0"
+    "vitepress": "1.6.4",
+    "vitepress-plugin-llms": "1.14.0"
   }
 }

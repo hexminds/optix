@@ -1,7 +1,7 @@
 ---
 title: Technology Selection
 doc_id: TECH-SELECTION
-version: 0.2
+version: 0.3
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-04
@@ -41,9 +41,9 @@ Rejected: Bazel and Premake (not used by the existing consumer base, and would a
 
 ## Documentation
 
-**VitePress 1.6.x** publishes the user site from `docs/index.md`, `docs/guide/`, `docs/api/`, and `docs/examples/`. The internal engineering baseline in `docs/development/` is excluded through `srcExclude`. `vitepress-plugin-llms` generates LLM-friendly output.
+**VitePress 1.6.4** publishes the user site from `docs/index.md`, `docs/guide/`, `docs/api/`, and `docs/examples/`. The internal engineering baseline in `docs/development/` is excluded through `srcExclude`. `vitepress-plugin-llms` 1.14.0 generates LLM-friendly output. The site is built with **Node.js 24 LTS and npm** (`docs/package-lock.json`, `npm ci`, `npm run docs:build`); Bun is no longer used. Node is VitePress's reference runtime and is already required on developer machines.
 
-Rejected: Doxygen as the primary site (the existing hand-written guides carry more usage context than generated API pages); keeping internal engineering pages in the published tree (mixes two audiences).
+Rejected: Doxygen as the primary site (the existing hand-written guides carry more usage context than generated API pages); keeping internal engineering pages in the published tree (mixes two audiences); Bun or pnpm/Yarn for the site (an extra JavaScript toolchain without a measured benefit; see ADR-0011).
 
 ## Verification tooling
 
