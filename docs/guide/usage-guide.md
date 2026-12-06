@@ -12,36 +12,37 @@ This guide is the practical companion to the [API reference](../api/overview). E
 
 ## Contents
 
-- [1. Install and link](#1-install-and-link)
-- [2. The five-step lifecycle](#2-the-five-step-lifecycle)
-- [3. Options and argument syntax](#3-options-and-argument-syntax)
-- [4. Positional arguments](#4-positional-arguments)
-- [5. Types and value access](#5-types-and-value-access)
-- [6. Actions](#6-actions)
-- [7. Defaults, required options, and choices](#7-defaults-required-options-and-choices)
-- [8. Validators](#8-validators)
-- [9. Groups and mutual exclusion](#9-groups-and-mutual-exclusion)
-- [10. Subcommands](#10-subcommands)
-- [11. Callbacks](#11-callbacks)
+- [1. Install and link](#_1-install-and-link)
+- [2. The five-step lifecycle](#_2-the-five-step-lifecycle)
+- [3. Options and argument syntax](#_3-options-and-argument-syntax)
+- [4. Positional arguments](#_4-positional-arguments)
+- [5. Types and value access](#_5-types-and-value-access)
+- [6. Actions](#_6-actions)
+- [7. Defaults, required options, and choices](#_7-defaults-required-options-and-choices)
+- [8. Validators](#_8-validators)
+- [9. Groups and mutual exclusion](#_9-groups-and-mutual-exclusion)
+- [10. Subcommands](#_10-subcommands)
+- [11. Callbacks](#_11-callbacks)
 - [12. Help, usage, and version output](#help-usage-and-version-output)
-- [13. Error handling](#13-error-handling)
-- [14. Environment variables and configuration files](#14-environment-variables-and-configuration-files)
-- [15. Response files](#15-response-files)
-- [16. Shell completion](#16-shell-completion)
-- [17. Unicode](#17-unicode)
-- [18. Custom allocators](#18-custom-allocators)
-- [19. Colored output](#19-colored-output)
-- [20. Thread safety](#20-thread-safety)
-- [21. Lazy defaults](#21-lazy-defaults)
-- [22. Batch registration](#22-batch-registration)
-- [23. JSON export](#23-json-export)
-- [24. Man page generation](#24-man-page-generation)
-- [25. Internationalization](#25-internationalization)
-- [26. Custom type registration](#26-custom-type-registration)
-- [27. C++ wrapper](#27-c-wrapper)
-- [28. Version queries](#28-version-queries)
-- [29. Testing a parser](#29-testing-a-parser)
-- [30. Current limitations](#30-current-limitations)
+- [13. Error handling](#_13-error-handling)
+- [14. Environment variables and configuration files](#_14-environment-variables-and-configuration-files)
+- [15. Response files](#_15-response-files)
+- [16. Shell completion](#_16-shell-completion)
+- [17. Unicode](#_17-unicode)
+- [18. Custom allocators](#_18-custom-allocators)
+- [19. Colored output](#_19-colored-output)
+- [20. Thread safety](#_20-thread-safety)
+- [21. Lazy defaults](#_21-lazy-defaults)
+- [22. Batch registration](#_22-batch-registration)
+- [23. JSON export](#_23-json-export)
+- [24. Man page generation](#_24-man-page-generation)
+- [25. Internationalization](#_25-internationalization)
+- [26. Custom type registration](#_26-custom-type-registration)
+- [27. C++ wrapper](#_27-c-wrapper)
+- [28. Version queries](#_28-version-queries)
+- [29. Testing a parser](#_29-testing-a-parser)
+- [30. Current limitations](#_30-current-limitations)
+- [31. Differences from getopt and getopt_long](#_31-differences-from-getopt-and-getopt-long)
 
 ## 1. Install and link
 
@@ -190,10 +191,30 @@ int main(int argc, const char **argv)
 
 - `--name=value` is accepted for long options.
 - A bare `--` ends option scanning: everything after it is positional, even `-t`, `-5`, or `--tag=x` that would otherwise be read as an option.
-- A token that is entirely a number and names no declared short option is positional without `--`: `-5`, `-0.5`, `-.5`, and `-1e3` all fill a positional slot. Typos stay errors (`-q`, `-5x`, `-inf`), and a number with no free slot reports `unexpected positional argument`.
+- A token that is entirely a number and names no declared short option is positional without `--`: `-5`, `-0.5`, `-.5`, `-1`, `-1.44`, and `-1e3` all fill a positional slot; `-- -1.44` is the explicit spelling. Typos stay errors (`-q`, `-5x`, `-inf`), a number with no free slot reports `unexpected positional argument`, and declaring `'1'` as a short option restores the option reading.
 - Short flags can be combined (`-vv`), and a short option with a value accepts `-oFILE`.
+- In a cluster, the first letter that needs a value consumes the rest of the word; if it is the last letter, it takes the next token. With `-a` (no value) and `-b FILE`, `-ab 1`, `-ab1`, and `-ab=1` all set `a` and store `1` in `b`. With `-b` first, `-ba 1` stores `a` in `b` and leaves `1` as a positional. A word ending in a value-taking option with no following token fails with `option requires an argument`.
 - An option with `OPTIX_NARGS_QUESTION` does not join a cluster: it must be the first letter of its word, takes the rest of the word (or the text after `=`), and never consumes the next token. `-t` means no value, `-t=` means empty, and `-vt` is rejected with `OPTIX_ERROR_OPTION_NOT_STANDALONE`.
 - A zero-argument option with the default `OPTIX_STORE` action does **not** become a boolean `true`; set `OPTIX_STORE_TRUE` (or `OPTIX_COUNT`) explicitly.
+
+The full set of forms, assuming `-v` is a flag, `-o`/`-b` take a value, and `-t`/`--tag` have an optional value:
+
+| Form | Meaning | Example |
+| --- | --- | --- |
+| `-v` | short flag | `-v` |
+| `-o FILE` | short option, value in the next token | `-o out.txt` |
+| `-oFILE` | short option, value attached to the word | `-oout.txt` |
+| `-o=FILE` | short option, one leading `=` stripped | `-o=out.txt` stores `out.txt` |
+| `-ab 1` / `-ab1` / `-ab=1` | cluster; the trailing value-taking option gets `1` | `a` set, `b=1` |
+| `--output FILE` | long option, value in the next token | `--output out.txt` |
+| `--output=FILE` | long option, value attached with `=` | `--output=out.txt` |
+| `--tag` / `--tag=` / `--tag=FILE` | optional long value: absent, empty, or `FILE` | `--tag=auto` |
+| `-t` / `-tFILE` / `-t=` | optional short value: absent, attached, or empty | `-tauto` |
+| `--` | end of option scanning | `-- -5` |
+| `-1`, `-1.44` | negative positional when `'1'` is not declared | `prog -1.44` |
+| `prog input.txt -v` | option after a positional (GNU-style) | `v` is set |
+
+Name lookup happens before the numeric rule: declaring `-1` or `-o` changes how the matching token is read.
 
 ## 4. Positional arguments
 
@@ -1004,7 +1025,7 @@ int main(int argc, const char **argv)
 }
 ```
 
-The default allocator is global state and is not thread-safe. Do not change it while any parser or result is alive. In this release, do not combine a custom default allocator with the global type registry or i18n registry (see [Current limitations](#30-current-limitations)).
+The default allocator is global state and is not thread-safe. Do not change it while any parser or result is alive. In this release, do not combine a custom default allocator with the global type registry or i18n registry (see [Current limitations](#_30-current-limitations)).
 
 ### 18.1 Opt-in arena
 
@@ -1275,7 +1296,7 @@ The lookup order is active locale, then English, then the key string. Available 
 
 ## 26. Custom type registration
 
-The registration API exists, but this release does **not** dispatch registered handlers during parsing. Use `OPTIX_TYPE_STRING` with a validator or convert manually after parsing, as shown in [Validators](#8-validators).
+The registration API exists, but this release does **not** dispatch registered handlers during parsing. Use `OPTIX_TYPE_STRING` with a validator or convert manually after parsing, as shown in [Validators](#_8-validators).
 
 ```c
 #include <optix/optix.h>
@@ -1412,6 +1433,61 @@ These are properties of the current implementation, not usage advice:
 - `optix_free()` does not free a frozen parser.
 - Replacing the global default allocator and then calling `optix_register_type()` or `optix_i18n_set()` can crash; keep the default allocator for programs that use those registries.
 - The config reader handles `KEY = VALUE` files only; JSON, INI sections, YAML, and TOML are not parsed as configuration formats.
+- A zero-argument long option accepts an attached value and ignores it: `--verbose=1` sets `verbose`. `getopt_long` rejects this form.
+
+## 31. Differences from getopt and getopt_long
+
+optix implements the common `getopt`/`getopt_long` command-line syntax but resolves several ambiguous cases differently and reports failures through the result object. The comparison assumes `-v` is a flag, `-o`/`--output` require a value, and `-t`/`--tag` have an optional value.
+
+| Situation | getopt / getopt_long | optix |
+| --- | --- | --- |
+| Required short value | `-o file`, `-ofile` | same |
+| Required short value with `=` | `-o=file` gives `"=file"` | `-o=file` gives `"file"` |
+| Required long value | `--output file`, `--output=file` | same |
+| Optional long value | `--tag`, `--tag=value`; never the next token | same |
+| Optional short value | `-t`, `-tvalue`; never the next token | same |
+| Short cluster | `-ab 1` gives `a`, `b=1` | same |
+| `--` terminator | ends option scanning | same |
+| Negative number | `-1` is an option unless `--` or a leading `-`/`+` in `optstring` | positional when `'1'` is not declared and the token is a number |
+| No-argument long option with `=value` | error: option does not allow an argument | accepted; the text is ignored |
+| Unique long prefix | accepted silently | warning plus `OPTIX_ERROR_ABBREVIATED_OPTION`; value not applied; the run fails |
+| Ambiguous long prefix | error | error listing the candidates; value not applied |
+| Options after positionals | GNU getopt permutes; POSIX `+` stops at the first positional | options are recognized anywhere before `--` |
+| Single-dash long name | `getopt_long_only` accepts it; plain `getopt` reads a short cluster | always a short cluster; no long-only mode |
+| Unknown option | returns `?`; the caller decides whether to continue | `OPTIX_ERROR_UNKNOWN` with a did-you-mean hint; parsing stops |
+| State | global `optind`, `optarg`, `optopt` | one `optix_result` per parse |
+| Built-in features | none | types, required, choices, environment/config, response files, subcommands, help/JSON/manpage |
+
+```bash
+# The same in both
+prog --output out.txt
+prog --output=out.txt
+prog -o out.txt
+prog -oout.txt
+prog -v -- -1.44
+
+# optix resolves these differently
+prog -o=out.txt      # optix: out.txt; getopt: =out.txt
+prog -1.44           # optix: positional; getopt: option '1'
+prog --out out.txt   # optix: warning + error (abbreviated), value not applied
+prog input.txt -v    # optix: v is an option; POSIX getopt stops at input.txt
+prog --verbose=1     # optix: verbose=true, text ignored; getopt_long: error
+```
+
+An unknown option stops parsing and keeps the first diagnostic in `optix_result`. An abbreviated long option is the exception: it sets the error but scanning continues, so the result still fails. Check `optix_result_error_code()` once, after `optix_parse()`, instead of testing each token.
+
+### 31.1 Replacing a getopt loop
+
+| getopt / getopt_long | optix |
+| --- | --- |
+| `getopt_long()` plus `switch` | `optix_add_option()` then `optix_parse()` and `optix_get_*()` |
+| `optarg` | value by destination key |
+| `optind` positional loop | `optix_add_positional()` plus typed getters |
+| `'?'` or `':'` from `getopt` | `optix_result_error_code()` and `optix_result_error()` |
+| Manual repeat handling | `OPTIX_APPEND` or `OPTIX_COUNT` |
+| Manual range checks | `OPTIX_TYPE_*`, choices, validators |
+| `getenv()` fallback | `optix_option_set_env()` and `optix_load_config()` |
+| Hand-written usage text | `optix_print_help()` (opt-in; no automatic `-h`) |
 
 ## Next steps
 

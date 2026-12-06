@@ -52,7 +52,8 @@ Single-character options prefixed with `-`:
 prog -v
 prog -o file.txt
 prog -v -o file.txt
-prog -vo file.txt  # Combined flags
+prog -vo file.txt  # -v flag, -o takes file.txt
+prog -vofile.txt   # same
 ```
 
 ### Long Options

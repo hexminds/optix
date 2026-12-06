@@ -52,7 +52,8 @@ optix_add_option(parser, 'I', "include", OPTIX_NARGS_STAR,
 prog -v
 prog -o file.txt
 prog -v -o file.txt
-prog -vo file.txt  # Combined flags
+prog -vo file.txt  # -v flag, -o takes file.txt
+prog -vofile.txt   # same
 ```
 
 ### 长选项

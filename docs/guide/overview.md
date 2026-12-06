@@ -118,18 +118,20 @@ optix_free(parser);
 | Heap allocation | Supports complex argument structures |
 | Result object | Clean separation of parsing and values |
 | Named arguments | Intuitive access by name, not index |
-| Auto help/version | Standard behavior, no boilerplate |
+| Help/version formatting | Printers provided; add the options yourself |
 
 ## Comparison with Other Libraries
 
 | Feature | optix | getopt | docopt.c |
 |---------|------------|--------|----------|
-| Auto help generation | ✅ | ❌ | ✅ |
+| Help text formatting (opt-in) | ✅ | ❌ | ✅ |
 | Type validation | ✅ | ❌ | ❌ |
 | Subcommands | ✅ | ❌ | ✅ |
 | Shell completion | ✅ | ❌ | ❌ |
 | Zero dependencies | ✅ | ✅ | ❌ |
 | C++ support | ✅ | ❌ | ❌ |
+
+For syntax-level differences, including abbreviations, negative numbers, and `=`, see [Differences from getopt and getopt_long](./usage-guide#_31-differences-from-getopt-and-getopt-long).
 
 ## Next Steps
 

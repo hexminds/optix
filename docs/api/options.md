@@ -41,12 +41,22 @@ An option registered with `OPTIX_NARGS_QUESTION` takes its value from the same a
 - `-tvalue` and `-t=value` both supply `value`; `-t` supplies no value; `-t=` supplies the empty string; `-t==value` supplies `=value`.
 - Long form: `--tag=value`, `--tag=` (empty), `--tag` (no value). A following token is never consumed, so `--tag file` parses `file` as a positional.
 - One leading `=` is a separator for every short option, so `-I=path` equals `-Ipath`. A value passed as a separate token is used verbatim: `-I =path` stores `=path`.
+- This differs from GNU getopt, which treats the whole attached text as the value: `-t=` yields `"="` and `-t==x` yields `"=x"`. For a zero-argument option, `-a=` is not an empty value; the `=` is read as the next short-option letter and fails with `unknown option '-='`.
+
+| Input | optix | GNU getopt |
+| --- | --- | --- |
+| `-t=` | empty string | `"="` |
+| `-t==x` | `"x"` | `"=x"` |
+| `-t=x` | `"x"` | `"x"` |
+| `-a=` (`a` takes no value) | `unknown option '-='` | invalid option `=` |
+| `-I =path` | `"=path"` | `"=path"` |
+
 - The option must be the first option letter of its word. `-vt` and `-vta` fail with `OPTIX_ERROR_OPTION_NOT_STANDALONE`, because both readings of such a word are valid.
 - `optix_was_given()` reports whether a token supplied a destination, which separates "no value" from "never supplied". Defaults, lazy defaults, environment variables, and config-file values never count as given.
 
 Anything after a bare `--` is a positional value, including `-t`, `-5`, and `--tag=x`. The terminator ends option scanning for the rest of that command line, or for the rest of a response file that contains it.
 
-A token that begins with `-` is read as a short-option cluster only when its first letter names a declared short option. A token that names no declared option but is entirely a number — `-5`, `-0.5`, `-.5`, `-1e3` — is a positional value, so a positional such as a count or an offset accepts a negative number without `--`. Every other unregistered token keeps its diagnostic: `-q`, `-5x`, and `-inf` fail with `OPTIX_ERROR_UNKNOWN`, and a numeric token that finds no free positional slot fails with `OPTIX_ERROR_UNEXPECTED_ARGUMENT`. Registering `-5` as an option restores the option reading, because a declaration always wins.
+A token that begins with `-` is read as a short-option cluster only when its first letter names a declared short option. A token that names no declared option but is entirely a number — `-5`, `-0.5`, `-.5`, `-1`, `-1.44`, `-1e3` — is a positional value, so a positional such as a count or an offset accepts a negative number without `--`; `-- -1.44` is the explicit spelling. Every other unregistered token keeps its diagnostic: `-q`, `-5x`, and `-inf` fail with `OPTIX_ERROR_UNKNOWN`, and a numeric token that finds no free positional slot fails with `OPTIX_ERROR_UNEXPECTED_ARGUMENT`. Registering `-5` (or `'1'`) as an option restores the option reading, because a declaration always wins.
 
 ### `optix_add_positional`
 
