@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.19
+version: 1.20
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -462,3 +462,14 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: `check_docs` ok, `doc_version` 0 stale, context budget ok.
 - **Open issues**: `Q-3`, Meson, BUG-008 unchanged.
 - **Commit hash**: none; the paragraph awaits authorization.
+
+---
+
+## 2026-12-06T20:06:15+08:00 - Remove the GitHub FUNDING configuration
+
+- **Changes**: deleted `.github/FUNDING.yml`, which existed since the initial baseline `452963f` and never appeared in a later commit. The deletion had been sitting uncommitted in the work tree across several batches, deliberately left outside every commit because it belonged to no card. The maintainer now asked for it to be removed and committed.
+- **Classification**: L0 per `change-control.md` §1. The file is repository metadata for GitHub's sponsor button: no source, no contract, no governed document, no verification matrix entry. No ADR and no card are required, and `AGENTS.md` §8's "deleting any controlled document" red line does not apply because the file is not in the governed set defined by `tests/check_docs.py:216`.
+- **Remaining `.github` content**: `ISSUE_TEMPLATE/`, `PULL_REQUEST_TEMPLATE.md`, `workflows/` are untouched.
+- **Commands and results**: `check_docs` ok, `doc_version` 0 stale, `context_budget` ok; the work tree is otherwise clean after the commit.
+- **Open issues**: none introduced. `Q-3`, Meson and BUG-008 are unchanged.
+- **Commit hash**: `chore(repo)` commit in this batch.
