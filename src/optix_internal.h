@@ -96,6 +96,7 @@ typedef struct optix_value {
     bool bool_value;
     bool is_set;
     bool given;
+    optix_type type;
     char **array_values;
     size_t array_count;
     size_t array_capacity;

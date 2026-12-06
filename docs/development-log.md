@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.30
+version: 1.31
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -554,5 +554,15 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Verification**: the new case failed with `0 != 1` before the change and passes after it; the two existing success-path callback tests still observe exactly one call. Debug and Release CTest 32/32 each; pinned `clang-format --dry-run --Werror` exit 0; `check_docs` 37 docs / 171 links / 372 refs / 7 ADRs / 35 indexed; `doc_version` 1 changed, 0 stale; startup 10,518 of 20,000 tokens.
 - **Records**: card TC-021 (L2, `Done`), ADR-0007, both indexes, `docs/README.md`, snapshot 1.29 to 1.30 (cmocka row compressed to stay under 20,480 bytes), `SESSION-20261206-17.md`.
 - **Open issues**: no commit was authorized, so this batch carries no hash; the Meson mirror was not executed because the tool is absent; the status snapshot now has five bytes of headroom.
+- **Commit hash**: none (pending explicit maintainer authorization).
+
+## 2026-12-06T23:15:00+08:00 - P1 test depth; BUG-015 and BUG-016 fixed
+
+- **Objective**: the audit found breadth without depth — help/usage/version had no assertions, JSON and manpage checked only return codes, the C++ wrapper had five cases, and three public validators were never called. P1 targeted help/usage/version, JSON content and the C++ wrapper.
+- **Changes**: `test_format.c` gained a stdout capture helper and six content tests (exact usage/version, help sections, metavar, commands, epilog, NULL); `test_json.c` gained schema and values content assertions plus read-back of file exports and NULL-argument checks; `test_cpp.cpp` gained six cases for defaults, the long-only overload, required/choices, all typed getters, groups, mutex conflict, setters, moves and `ParseError`.
+- **Defects exposed and fixed**: BUG-015 — JSON inferred the type from truthiness, so STORE_TRUE wrote the string `"true"` and 0/false became `null`; `optix_value` now carries `optix_type` and the writer switches on it. BUG-016 — every C++ typed getter used `optix_get_string` as its presence probe, but numeric stores kept no raw token, so `get_int`, `get_uint`, `get_float`, `get_double` and BOOL returned nullopt; numeric stores now keep the token.
+- **Verification**: `test_format` 17/17, `test_json` 7/7, `test_cpp` 11/11; Debug and Release CTest 32/32 each; pinned `clang-format --dry-run --Werror` exit 0; `check_docs` 37 docs / 171 links / 384 refs / 7 ADRs, `doc_version` 2 changed 0 stale, context 10,526 of 20,000 tokens.
+- **Records**: BUG-015, BUG-016 and the open BUG-017 (C++ `Group::add_option`, `Group::add_positional` and `Option::validator` are stubs); snapshot 1.30 to 1.31 with two rows compressed; `SESSION-20261206-18.md`.
+- **Open issues**: BUG-017 needs a public API decision; no commit was authorized; P2 remains manpage content, validator failure branches, batch failures and completion subcommands.
 - **Commit hash**: none (pending explicit maintainer authorization).
 

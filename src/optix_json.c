@@ -206,20 +206,28 @@ static void json_write_value(FILE *fp, const optix_value *val) {
         return;
     }
 
-    if (val->string_value) {
-        json_write_string(fp, val->string_value);
-    } else if (val->bool_value) {
-        fputs("true", fp);
-    } else if (val->int_value != 0) {
+    switch (val->type) {
+    case OPTIX_TYPE_BOOL:
+        fputs(val->bool_value ? "true" : "false", fp);
+        break;
+    case OPTIX_TYPE_INT:
         fprintf(fp, "%d", val->int_value);
-    } else if (val->uint_value != 0) {
+        break;
+    case OPTIX_TYPE_UINT:
         fprintf(fp, "%u", val->uint_value);
-    } else if (val->float_value != 0.0f) {
+        break;
+    case OPTIX_TYPE_FLOAT:
         fprintf(fp, "%g", (double)val->float_value);
-    } else if (val->double_value != 0.0) {
+        break;
+    case OPTIX_TYPE_DOUBLE:
         fprintf(fp, "%g", val->double_value);
-    } else {
-        fputs("null", fp);
+        break;
+    case OPTIX_TYPE_STRING:
+    case OPTIX_TYPE_ENUM:
+    case OPTIX_TYPE_NONE:
+    default:
+        json_write_string(fp, val->string_value);
+        break;
     }
 }
 

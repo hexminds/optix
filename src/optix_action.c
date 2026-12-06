@@ -263,6 +263,20 @@ static int action_store(struct optix_option *opt, const char *value,
     }
     }
 
+    if (value &&
+        (opt->type == OPTIX_TYPE_INT || opt->type == OPTIX_TYPE_UINT ||
+         opt->type == OPTIX_TYPE_FLOAT || opt->type == OPTIX_TYPE_DOUBLE ||
+         opt->type == OPTIX_TYPE_BOOL)) {
+        char *copy = optix_strdup(value, alloc);
+        if (!copy) {
+            optix_set_error(result, OPTIX_ERROR_OUT_OF_MEMORY, NULL, alloc);
+            return -1;
+        }
+        optix_free_internal(sv->string_value, alloc);
+        sv->string_value = copy;
+    }
+
+    sv->type = (opt->type == OPTIX_TYPE_NONE) ? OPTIX_TYPE_STRING : opt->type;
     sv->is_set = true;
 
     if (opt->callback) {
@@ -291,6 +305,7 @@ static int action_store_true(struct optix_option *opt,
     sv->int_value = 1;
     optix_free_internal(sv->string_value, alloc);
     sv->string_value = optix_strdup("true", alloc);
+    sv->type = OPTIX_TYPE_BOOL;
     sv->is_set = true;
 
     if (opt->callback) {
@@ -313,6 +328,7 @@ static int action_store_false(struct optix_option *opt,
     sv->int_value = 0;
     optix_free_internal(sv->string_value, alloc);
     sv->string_value = optix_strdup("false", alloc);
+    sv->type = OPTIX_TYPE_BOOL;
     sv->is_set = true;
 
     if (opt->callback) {
@@ -359,6 +375,7 @@ static int action_append(struct optix_option *opt, const char *value,
 
     sv->array_values[sv->array_count] = optix_strdup(value, alloc);
     sv->array_count++;
+    sv->type = OPTIX_TYPE_STRING;
     sv->is_set = true;
 
     if (opt->callback) {
@@ -377,6 +394,7 @@ static int action_count(struct optix_option *opt, struct optix_result *result) {
         return -1;
 
     sv->int_value++;
+    sv->type = OPTIX_TYPE_INT;
     sv->is_set = true;
 
     if (opt->callback) {

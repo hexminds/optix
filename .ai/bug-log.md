@@ -188,6 +188,39 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 
 
 
+## BUG-015 — JSON value export loses the type, quoting booleans and turning 0/false into null (fixed)
+
+- **Date**: 2026-12-06T23:05:00+08:00
+- **Category**: output
+- **Symptom**: `optix_export_json_values()` wrote `"verbose": "true"` (a JSON string) instead of `"verbose": true`, and a set integer 0, unsigned 0, float 0.0 or boolean false became `null`. `docs/guide/json.md` shows `{"verbose": true, "count": 42}` as the contract, so the documented example could not be produced.
+- **Trigger**: any export of a STORE_TRUE/STORE_FALSE option or of a numeric value equal to zero. The existing `test_json.c` asserted only the return code, so the content had never been checked.
+- **Root cause**: `src/optix_json.c::json_write_value()` inferred the JSON type from the stored C fields in truthiness order (`string_value`, then `bool_value`, then non-zero numbers); `optix_value` carried no type. STORE_TRUE also stores the string `"true"`, so the string branch won, and every zero value fell through to `null`.
+- **Fix**: `struct optix_value` gained an internal `optix_type type`; `action_store()` records the option type (NONE maps to STRING), and STORE_TRUE/STORE_FALSE set BOOL, APPEND sets STRING, COUNT sets INT. `json_write_value()` switches on that type. No public header or ABI changed.
+- **Verification**: new `test_json.c::test_values_content` asserts `true`, `0`, `0.5`, an escaped string, `["x", "y"]` and `false`; `test_schema_content` covers the schema, and the strengthened file tests read the written file back. Debug and Release CTest 32/32.
+- **Lesson**: presence and type are different questions. Inferring either from a union of value fields silently loses zero and false; record the type when the value is stored.
+
+## BUG-016 — C++ typed getters always return nullopt for numeric and boolean values (fixed)
+
+- **Date**: 2026-12-06T23:05:00+08:00
+- **Category**: cpp-wrapper
+- **Symptom**: `optix_c::Result::get_int("ival")` returned `std::nullopt` for `-i 0`, and the same happened for uint, float, double and STORE_TRUE bool values. The C API returned the values correctly; only the wrapper lost them.
+- **Trigger**: any typed getter in `optix.hpp` after a successful parse. `test_cpp.cpp` only used `get_string()` and a STORE_TRUE `get_bool()` (which stores the string `"true"`), so the gap was invisible.
+- **Root cause**: every C++ typed getter used `optix_get_string()` as a presence probe before calling the typed C getter (`src/optix_cpp.cpp:164-202`), but `action_store()` stored `string_value` only for STRING/ENUM. Numeric and explicit BOOL values had no string representation, so the probe returned NULL.
+- **Fix**: `action_store()` now also stores the raw token for INT, UINT, FLOAT, DOUBLE and BOOL destinations. The typed getters and their presence probes are unchanged, and the C string getter becomes usable for those destinations as a side benefit.
+- **Verification**: new `test_cpp.cpp::test_typed_getters` parses `-i 0 -u 7 -f 1.5 -d 2.5 -v` and asserts every optional, including the zero and the missing-destination nullopts. Debug and Release CTest 32/32.
+- **Lesson**: a presence check must use a representation that is populated for every type it gates. Reusing the string slot as a universal "has value" flag only works if every writer fills it.
+
+## BUG-017 — C++ Group and validator methods are stubs that silently discard their work (open)
+
+- **Date**: 2026-12-06T23:05:00+08:00
+- **Category**: cpp-wrapper
+- **Symptom**: `Group::add_option()` always produces `Option(nullptr)` because it calls `optix_add_option(nullptr, ...)`; `Group::add_positional()` returns `Option(nullptr)` without calling the C API; `Option::validator()` ignores the supplied `std::function` and installs a bridge that always returns `true`.
+- **Trigger**: any use of those three documented methods. The P1 C++ tests deliberately avoid them because they cannot pass.
+- **Root cause**: `Group` owns only `struct optix_group *` and has no route to the parser that must create the option; the C validator setter (`optix_option_set_validator`) has no user-data parameter, so a `std::function` cannot be carried into its bridge.
+- **Fix**: not fixed in this batch. It requires a public API decision — for example a `Group` that holds its parser, or `Parser::add_option(Group&, ...)`; and a validator API that accepts a context pointer or a per-parser registry. That is a task card plus ADR, not a test-only change.
+- **Verification**: confirmed by reading `src/optix_cpp.cpp:78-112`; the new P1 tests cover `add_group`, `add_mutex` and `Mutex::add_option`, which do work. Full CTest remains 32/32.
+- **Lesson**: a wrapper that silently substitutes a stub is worse than one that omits the method, because the compiler and the documentation both claim the capability exists. Either implement it or remove it from the public surface.
+
 ## Known limitations (not bugs)
 
 Behavior that is intentional by design and should not be re-investigated as a defect is registered here:
