@@ -25,3 +25,4 @@
 | 2026-12-06 | [SESSION-20261206-16](SESSION-20261206-16.md) | Scope the docs deploy trigger to published content (TC-020) | Complete | `SESSION-20261206-16.md` |
 | 2026-12-06 | [SESSION-20261206-17](SESSION-20261206-17.md) | Gate the subcommand callback on a successful subparse (ADR-0007 / TC-021) | Complete | `SESSION-20261206-17.md` |
 | 2026-12-06 | [SESSION-20261206-18](SESSION-20261206-18.md) | Deepen the P1 test surface; fix JSON types and C++ typed getters (BUG-015/016) | Complete | `SESSION-20261206-18.md` |
+| 2026-12-06 | [SESSION-20261206-19](SESSION-20261206-19.md) | Move the Pages artifact upload to Node 24 (TC-022) | In progress | `SESSION-20261206-19.md` |

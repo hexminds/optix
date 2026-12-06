@@ -23,3 +23,4 @@
 | [TC-019](TC-019-docs-lockfile-repair.md) | Repair the docs lockfile so Deploy Docs can publish | L1 | Done | 2026-12-06 |
 | [TC-020](TC-020-docs-deploy-trigger-scope.md) | Build and deploy the site only when published content changes | L1 | Done | 2026-12-06 |
 | [TC-021](TC-021-subcommand-callback-on-success.md) | Invoke a subcommand callback only after a successful subparse | L2 | Done | 2026-12-06 |
+| [TC-022](TC-022-pages-artifact-node24.md) | Run the Pages artifact upload on Node 24 | L1 | Confirmed | 2026-12-06 |
