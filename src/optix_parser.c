@@ -52,6 +52,27 @@ static int check_required(struct optix *parser, struct optix_result *result);
 static int check_mutex_conflicts(struct optix *parser,
                                  struct optix_result *result);
 
+/* ADR-0005: a token is a short-option cluster only when its first letter names
+ * a declared short option. A token that cannot be an option but is entirely a
+ * number is a positional value. The declaration lookup is exhaustive and the
+ * numeric test consumes the whole token, so the reading is decided by the token
+ * itself rather than inferred from what the parser happens to expect. */
+static bool token_is_option(struct optix *parser, const char *token) {
+    if (!token || token[0] != '-' || token[1] == '\0')
+        return false;
+    if (token[1] == '-')
+        return true;
+    if (optix_find_option_short(parser, token[1]) != NULL)
+        return true;
+    if ((token[1] >= '0' && token[1] <= '9') || token[1] == '.') {
+        char *end = NULL;
+        (void)strtod(token, &end);
+        if (end != NULL && end != token && *end == '\0')
+            return false;
+    }
+    return true;
+}
+
 struct optix_result *optix_parse(struct optix *parser, int argc,
                                  const char **argv) {
     if (!parser)
@@ -116,7 +137,7 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
                                                      new_argv);
                             return result;
                         }
-                    } else if (rarg[0] == '-' && strlen(rarg) > 1) {
+                    } else if (token_is_option(parser, rarg)) {
                         if (parse_short_option(parser, result, new_argc,
                                                new_argv, &j) != 0) {
                             optix_free_response_file(parser, new_argc,
@@ -233,7 +254,7 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
             continue;
         }
 
-        if (arg[0] == '-' && strlen(arg) > 1) {
+        if (token_is_option(parser, arg)) {
             if (parse_short_option(parser, result, argc, argv, &i) != 0) {
                 return result;
             }
@@ -556,7 +577,7 @@ static int parse_positional(struct optix *parser, struct optix_result *result,
         int consumed = 0;
         while (*index < argc) {
             const char *a = argv[*index];
-            if (!positional_only && a[0] == '-' && strlen(a) > 1) {
+            if (!positional_only && token_is_option(parser, a)) {
                 /* Stop at next option */
                 break;
             }
@@ -584,7 +605,7 @@ static int parse_positional(struct optix *parser, struct optix_result *result,
     case OPTIX_NARGS_QUESTION:
         if (*index < argc) {
             const char *a = argv[*index];
-            if (!positional_only && a[0] == '-' && strlen(a) > 1) {
+            if (!positional_only && token_is_option(parser, a)) {
                 /* Next arg is an option, don't consume */
             } else {
                 optix_action_perform(opt, argv[*index], result);

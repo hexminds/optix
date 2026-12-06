@@ -190,6 +190,7 @@ int main(int argc, const char **argv)
 
 - 长选项支持 `--name=value` 写法。
 - 单独的 `--` 会结束选项扫描：它之后的内容全部按位置参数处理，即使写成 `-t`、`-5` 或 `--tag=x` 也一样。
+- 整个词是一个数字、且其后第一个字母不是已声明短选项时，不加 `--` 也按位置参数处理：`-5`、`-0.5`、`-.5`、`-1e3` 都能填充位置槽。拼写错误仍然报错（`-q`、`-5x`、`-inf`）；没有空闲位置槽时数字报 `unexpected positional argument`。
 - 短选项可以合并（`-vv`）；带值的短选项支持 `-oFILE`。
 - 带 `OPTIX_NARGS_QUESTION` 的选项不参与合并：它必须是所在词中的第一个选项字母，取词内剩余部分（或 `=` 之后的文本），且从不吞掉下一个 token。`-t` 表示无值，`-t=` 表示空串，`-vt` 会报 `OPTIX_ERROR_OPTION_NOT_STANDALONE`。
 - 零参数选项如果使用默认的 `OPTIX_STORE` 动作，并不会自动变成布尔 `true`；请显式设置 `OPTIX_STORE_TRUE`（或 `OPTIX_COUNT`）。

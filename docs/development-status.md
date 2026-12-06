@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.19
+version: 1.20
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -50,7 +50,7 @@ source_of_truth: true
 | 2026-12-06 | TC-011 | Added [`development/input-contract.md`](development/input-contract.md): four-state model (absent / no value / empty / value), nine-source matrix, precedence order, diagnostics table, and open questions Q-1 to Q-3. The short-option row fixes the confirmed rule: an optional-argument option must be the first option letter of its word, one leading `=` is a separator for every short option, the reserved code is `OPTIX_ERROR_OPTION_NOT_STANDALONE`, and `optix_was_given()` reads a dedicated given flag rather than `is_set`. Red `check_docs` failed on the missing index row; green passes 34 docs / 33 ids / 162 links / 210 refs / 4 ADRs / 296 text files, `doc_version` 0 stale, context budget ok. No code changed. Committed as `e3241c8`. |
 | 2026-12-06 | TC-012 / BUG-006 | Optional-argument options now follow the contract: the value comes only from the same argv element, one leading `=` is a separator for every short option, `-vt` and `-vta` are rejected with the new `OPTIX_ERROR_OPTION_NOT_STANDALONE`, and `optix_was_given()` separates "no value" from "never supplied" through a dedicated `given` flag. `tests/test_optional_arg.c` passes 18/18 and is now registered in CTest: Debug and Release CTest 29/29 each. Staged-install C99 and C++20 consumers link against both the shared and static library and print `was_given ok`; the VitePress build completes; `arrays.exe` shows the contracted values for `-t`, `-tfoo`, `-t=`, `-t==`, `-I=foo` and `-t -I inc`. Behavioral red-stage evidence was not captured before implementation; recorded as a deviation. Meson remains unexecuted because the tool is unavailable. BUG-006 closed. Committed as `e3241c8`. |
 | 2026-12-06 | TC-013 / BUG-007 | A bare `--` now ends option scanning: `parse_positional()` takes an internal `positional_only` flag, so `-- -t`, `-- -5` and `-- --tag=x` store the literal token, a response file containing `--` behaves the same, and overflow still reports `OPTIX_ERROR_UNEXPECTED_ARGUMENT`. New `tests/test_double_dash.c` failed 6 of 9 before the change and passes 9/9 after; Debug and Release CTest 30/30 each; `arrays -- -t` prints `[0] -t`. Contract page, both API pages and both usage guides updated; BUG-007 closed. Committed as `e3241c8`. |
-| 2026-12-06 | ADR-0005 / TC-014 | Q-1 is decided: a token whose whole spelling is a number and whose character after `-` names no declared short option is a positional value. ADR-0005 is `Accepted` on the maintainer's explicit instruction and amends the ADR-0004 consequence that made the limitation binding; TC-014 is `Confirmed` with one `token_is_option()` predicate and no code yet. Gates: `check_docs` ok (5 ADRs), `doc_version` 0 stale, context budget ok. |
+| 2026-12-06 | ADR-0005 / TC-014 | Q-1 is closed: a token whose whole spelling is a number and whose first letter names no declared short option is a positional value. ADR-0005 is `Accepted` and amends the ADR-0004 consequence that made the limitation binding; TC-014 implements it through one `token_is_option()` predicate shared by four dispatch sites. New `tests/test_negative_positional.c` failed 7 of 13 before the change and passes 13/13 after; CTest 31/31 in Debug and Release; `basic -5` prints `Input: -5` and `-q` still fails. The parser change and this documentation sync land in one commit; the site rebuild stays open. |
 | 2026-12-05 | Stage handoff | Marked the session complete, closed all three bug-ledger entries, corrected stale statements in the handoff and status snapshot, and queued mirror build verification as the next agent's first action. |
 | 2026-12-05 | Cross-agent records | Promoted `.workbuddy/memory/` conclusions into `.ai/sessions/SESSION-20261205-01.md`, `.ai/bug-log.md` and both engineering snapshots; rewrote pointers; deleted duplicated local logs. Initialized git on `master` with no commit. |
 
@@ -65,7 +65,7 @@ source_of_truth: true
 
 ## Next steps (suggested order)
 
-1. Implement TC-014 (red stage first) and close Q-1; then resolve the Meson verification gap shared by TC-010, TC-012, TC-013 and TC-014, and schedule the internal helper cleanup after that.
+1. Commit TC-014's parser change and its documentation sync, then resolve the Meson verification gap shared by TC-010, TC-012, TC-013 and TC-014.
 2. Execute xmake and Conan with their real toolchains; vcpkg and `conanfile.py` currently have only static validation. Do not change their metadata without a reproducible failure.
 3. Decide `Q-3` (config-file value versus lazy default) in `development/input-contract.md`; it needs its own ADR-level decision before a card.
 4. Decide the prose-width cap (`--optix-content-max` in `theme/custom.css`) if the current fluid column is too wide on large displays; rebuild and verify both locales.
@@ -89,4 +89,4 @@ source_of_truth: true
 | Memory design | ADR-0003 is `Accepted`; TC-009 implemented and committed the opt-in arena adapter as `ff39174`. TC-010 implemented field-wise allocator equality, ownership transfer and the mixed-allocator fallback, committed as `e3241c8`; Meson verification for it is still open. Helper cleanup still needs a card. | `.ai/task-cards/TC-009-arena-allocator.md`, `.ai/task-cards/TC-010-subcommand-result-ownership.md`, `docs/adr/0003-memory-ownership-strategy.md` |
 | Commit authorization | All local commits are pushed to `https://github.com/hexminds/optix` on `master`; the TC-010 through TC-013 records are committed in `e3241c8` and `7aa68c1`, and the pre-existing `.github/FUNDING.yml` deletion remains separate | `.ai/sessions/SESSION-20261206-08.md`, `.ai/sessions/SESSION-20261206-09.md` |
 | Precision alignment | ADR-0004's four rules are binding; ADR-0005 amends one consequence for numeric positional tokens. BUG-006 and BUG-007 were the two measured violations and both are fixed; Q-1 is decided by ADR-0005 and implemented by TC-014. Environment, config beyond Q-3 and response-file diagnostics are unaudited. | `.ai/bug-log.md`, `docs/adr/0004-precision-before-convenience.md`, `docs/adr/0005-numeric-positional-exception.md` |
-| Bug ledger | BUG-001 through BUG-007 closed; BUG-006 and BUG-007 were fixed on 2026-12-06 | `.ai/bug-log.md` |
+| Bug ledger | BUG-001 through BUG-007 closed; BUG-006 and BUG-007 were fixed on 2026-12-06; BUG-008 is open (the language gate reads `.vitepress/.temp` left by an aborted build) | `.ai/bug-log.md` |

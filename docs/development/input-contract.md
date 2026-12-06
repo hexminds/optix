@@ -1,7 +1,7 @@
 ---
 title: Input Contract
 doc_id: INPUT-CONTRACT
-version: 0.3
+version: 0.4
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -38,7 +38,7 @@ Four rules hold for every source:
 | --- | --- | --- | --- | --- | --- |
 | 1 | Short option | remainder of the same argv element, with one leading `=` used as separator: `-tv` → `"v"`, `-t=v` → `"v"`, `-t==v` → `"=v"`, `-t=` → `""` | the option is the last letter of its word (`-t`); the next argv element is never consumed, so `-t -I v` leaves `-t` without a value and parses `-I` | an option with `OPTIX_NARGS_QUESTION` must be the first option letter of its word (`p == argv[optind] + 1`); `-vt` and `-vta` are rejected; trailing characters are always the value even when they spell registered letters (`-tI` → `"I"`, `-I` is not parsed) | `OPTIX_ERROR_OPTION_NOT_STANDALONE`; `-t` alone is not an error |
 | 2 | Long option | only after `=`: `--tag=v` → `"v"`, `--tag=` → `""` | `--tag` alone; `--tag v` leaves `v` as a positional | abbreviations are rejected, full names only | `OPTIX_ERROR_ABBREVIATED_OPTION` |
-| 3 | Positional | a token not consumed as an option | a `?` positional is skipped when the next token begins with `-`; `*` and `+` accept zero or more tokens | a token beginning with `-` is treated as an option even when a positional slot is free (`-5` → unknown option, Q-1); a bare token matching a command name is dispatched as a subcommand before positional matching | `OPTIX_ERROR_UNKNOWN` (`unknown option '-5'`), `OPTIX_ERROR_UNEXPECTED_ARGUMENT`, `OPTIX_ERROR_MISSING_ARGUMENT` |
+| 3 | Positional | a token not consumed as an option; a `-` token counts as an option only when its first letter names a declared short option or its spelling is not a whole number | a `?` positional is skipped when the next token really is an option, and consumes a numeric `-` token; `*` and `+` accept zero or more tokens | a whole-number token whose first letter names no declared short option is a positional value (`-5`, `-0.5`, `-.5`, `-1e3`); every other unregistered `-` token stays a diagnostic (`-q`, `-5x`, `-inf`); a bare token matching a command name is dispatched as a subcommand before positional matching | `OPTIX_ERROR_UNKNOWN` (`unknown option '-q'`), `OPTIX_ERROR_UNEXPECTED_ARGUMENT` (`unexpected positional argument`, also for a numeric token with no free slot), `OPTIX_ERROR_MISSING_ARGUMENT` |
 | 4 | `--` | every following token is forced to positional parsing, whatever its spelling | not applicable | none: the terminator ends option scanning, so `-t`, `-5` and `--tag=x` are data; a token that overflows the positional list still fails | `OPTIX_ERROR_UNEXPECTED_ARGUMENT` |
 | 5 | Environment | `OPTIX_<PREFIX>_<DEST>` or an explicitly named variable; the string is copied into the result with `is_set` left false, and only for options with a destination | an unset variable has no effect; a variable never overrides a value already recorded as set | an empty variable supplies `empty`, not `no value` | none |
 | 6 | Config file | flat `KEY=VALUE` lines; the value is written to `option->default_value`; matching surrounding quotes are stripped | a missing key has no effect; unknown keys are ignored | key matches `dest` or long name, first match wins; ranked below environment and below a lazy default (Q-3) | `OPTIX_ERROR_INVALID_CONFIG` for an unreadable file |
@@ -58,8 +58,8 @@ Derived from `apply_defaults()`: an environment value arrives as `string_value` 
 | --- | --- | --- |
 | `OPTIX_ERROR_OPTION_NOT_STANDALONE` | `optional-argument option '-t' must be the first option letter of its word` | short-option parsing |
 | `OPTIX_ERROR_MISSING_ARGUMENT` | `option requires an argument` | current `?` behavior; must not survive for `?` after Phase B |
-| `OPTIX_ERROR_UNKNOWN` | `unknown option '-5'` | positional path rejecting a `-` token |
-| `OPTIX_ERROR_UNEXPECTED_ARGUMENT` | `unexpected positional argument` | positional overflow, and `--` followed by a `-` token |
+| `OPTIX_ERROR_UNKNOWN` | `unknown option '-q'` | a `-` token that is not a whole number and names no declared short option |
+| `OPTIX_ERROR_UNEXPECTED_ARGUMENT` | `unexpected positional argument` | positional overflow, a numeric `-` token with no free slot, and `--` followed by a token with no free slot |
 | `OPTIX_ERROR_ABBREVIATED_OPTION` | per ADR-0002 | long-option resolution |
 | `OPTIX_ERROR_INVALID_CONFIG` | per `optix_load_config()` | unreadable config file |
 | `OPTIX_ERROR_INVALID_VALUE` | `invalid default value for '<name>'` | default conversion failure |
@@ -68,11 +68,11 @@ Derived from `apply_defaults()`: an environment value arrives as `string_value` 
 
 | ID | Question | Affected source | Deciding card |
 | --- | --- | --- | --- |
-| Q-1 | How should a negative number be accepted as a positional value? Candidates: numeric-form exception, or document that negative values must follow `--` and keep the heuristic. | positional | a dedicated card, not Phase B |
+| Q-1 | How should a negative number be accepted as a positional value? | positional | resolved: ADR-0005 and TC-014 |
 
 | Q-3 | Should a config-file value override a lazy default? Current order prefers the lazy default. | config, defaults | a dedicated card |
 
-Q-2 is resolved: TC-013 makes `--` suppress the `-` heuristic for every following token. The two remaining questions are settled by cards that record the decision; none may be settled by implementation accident.
+Q-2 is resolved: TC-013 makes `--` suppress the `-` heuristic for every following token. Q-1 is resolved: ADR-0005 admits a whole-number token as a positional value when its first letter names no declared short option, and TC-014 implements it. Q-3 is settled by its own card; none of them may be settled by implementation accident.
 
 ## 6. Implementation status
 
@@ -86,5 +86,5 @@ TC-012 implemented rows 1 and 2 as written; the rows below record what changed a
 | `-t=` | yielded `"="` | fixed: yields `""`; `-t==` yields `"="` |
 | `-I=foo` | yielded `"=foo"` | fixed: yields `"foo"`; a separate token `-I =foo` still yields `"=foo"` |
 | "Was it given?" | no accessor existed, and `is_set` was also set by default application | fixed: `optix_was_given()` reads the dedicated `given` flag |
-| Positional `-5` without `--` | option-shaped tokens rejected (Q-1) | unchanged; separate card |
+| Positional `-5` without `--` | option-shaped tokens rejected (Q-1) | fixed by TC-014 (ADR-0005): a whole-number token naming no declared short option is a positional value; `-q`, `-5x` and `-inf` stay `OPTIX_ERROR_UNKNOWN`, and a numeric token with no free slot reports `OPTIX_ERROR_UNEXPECTED_ARGUMENT` |
 | `--` followed by `-t`, `-5`, `--tag=x` | reported `unexpected positional argument` | fixed by TC-013: every post-terminator token is positional |

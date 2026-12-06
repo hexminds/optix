@@ -190,6 +190,7 @@ int main(int argc, const char **argv)
 
 - `--name=value` is accepted for long options.
 - A bare `--` ends option scanning: everything after it is positional, even `-t`, `-5`, or `--tag=x` that would otherwise be read as an option.
+- A token that is entirely a number and names no declared short option is positional without `--`: `-5`, `-0.5`, `-.5`, and `-1e3` all fill a positional slot. Typos stay errors (`-q`, `-5x`, `-inf`), and a number with no free slot reports `unexpected positional argument`.
 - Short flags can be combined (`-vv`), and a short option with a value accepts `-oFILE`.
 - An option with `OPTIX_NARGS_QUESTION` does not join a cluster: it must be the first letter of its word, takes the rest of the word (or the text after `=`), and never consumes the next token. `-t` means no value, `-t=` means empty, and `-vt` is rejected with `OPTIX_ERROR_OPTION_NOT_STANDALONE`.
 - A zero-argument option with the default `OPTIX_STORE` action does **not** become a boolean `true`; set `OPTIX_STORE_TRUE` (or `OPTIX_COUNT`) explicitly.

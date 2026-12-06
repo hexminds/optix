@@ -1,7 +1,7 @@
 ---
 title: Traceability
 doc_id: TRACEABILITY
-version: 0.6
+version: 0.7
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -17,8 +17,8 @@ Maps every requirement in [`requirements.md`](requirements.md) to implementation
 | ID | Implementation | Verification | Status |
 | --- | --- | --- | --- |
 | FR-001 | `src/optix_parser.c`, `src/optix_argument.c` | `tests/test_basic.c` | Covered |
-| FR-002 | `src/optix_argument.c` | `tests/test_options.c`, `tests/test_optional_arg.c` | Covered |
-| FR-003 | `src/optix_argument.c` | `tests/test_positional.c`, `tests/test_double_dash.c` | Covered |
+| FR-002 | `src/optix_argument.c` | `tests/test_options.c`, `tests/test_optional_arg.c`, `tests/test_negative_positional.c` | Covered |
+| FR-003 | `src/optix_argument.c` | `tests/test_positional.c`, `tests/test_double_dash.c`, `tests/test_negative_positional.c` | Covered |
 | FR-004 | `src/optix_parser.c`, `src/optix_validator.c` | `tests/test_types.c`, `tests/test_errors.c` | Covered |
 | FR-005 | `src/optix_action.c` | `tests/test_actions.c` | Covered |
 | FR-006 | `src/optix_group.c` | `tests/test_groups.c` | Covered |

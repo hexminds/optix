@@ -49,6 +49,7 @@ test_sources = [
   'test_options.c',
   'test_optional_arg.c',
   'test_double_dash.c',
+  'test_negative_positional.c',
   'test_positional.c',
   'test_types.c',
   'test_actions.c',

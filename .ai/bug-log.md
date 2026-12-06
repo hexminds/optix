@@ -109,6 +109,16 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 - **Verification**: `tests/test_double_dash.c` has nine cases covering `-- -t`, `-- -5`, `-- --tag=x`, ordered collection (`a`, `-b`, `c`), a trailing `--`, `-t -- -x`, a response file containing `--` and `-t`, overflow with a single positional, and a single-slot fill. Red stage failed 6 of 9 before the change; green passes 9/9. `arrays -- -t` now prints `[0] -t`, `-- -5` prints `[0] -5`, and `-- a -b` collects both. Full Debug and Release CTest 30/30 each.
 - **Lesson**: a terminator has two jobs — stop option dispatch and stop option-shaped classification. Implementing only the first leaves the second path free to disagree with the documented promise.
 
+## BUG-008 — an interrupted VitePress build turns the language gate red (open)
+
+- **Date**: 2026-12-06T19:53:00+08:00
+- **Symptom**: after `npx vitepress build` aborted in `prepareOutDir`, `python tests/check_docs.py` failed with about ninety `non-English text` errors, all under `docs/.vitepress/.temp/` (`zh-CN_guide_usage-guide.md.js` and siblings), and the text-file count jumped from 308 to 421.
+- **Trigger**: any failed or interrupted build that leaves `docs/.vitepress/.temp/` behind; reproduced in this session when the build was stopped by the sandbox bulk-delete guard.
+- **Root cause**: `tests/check_docs.py` excludes `node_modules`, `dist`, and other generated trees, but not `.vitepress/.temp`, which holds per-page JS modules derived from the zh-CN sources. The gate therefore reads build scratch files as if they were repository prose.
+- **Fix**: not implemented. Deleting or moving `.temp` aside restores a green gate, which is what this session did, but the exclusion belongs in the scanner so an aborted build cannot fail a governance gate.
+- **Verification**: `check_docs` returned to 308 text files and `ok` after `docs/.vitepress/.temp` was moved under `docs/.vitepress/dist/` (ignored path). No card exists yet; a gate change needs one.
+- **Lesson**: a gate that walks the tree must name every build scratch directory, or its result depends on whether the last build finished.
+
 ## Known limitations (not bugs)
 
 Behavior that is intentional by design and should not be re-investigated as a defect is registered here:

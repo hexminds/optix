@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.15
+version: 1.16
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -421,3 +421,13 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: the pre-commit hook ran all seven gates (three self-tests plus `check_docs`, `doc_version --check`, `context_budget`, `context_budget --boot`) and passed; `git push origin master` moved the remote from `7aa68c1` to `842ac89`. `git status -sb` afterwards reports only the `FUNDING.yml` deletion, and `master` matches `origin/master`.
 - **Open issues**: TC-014 is still unimplemented, so `basic -5` still fails; `Q-3` remains open; Meson remains unexecuted; the snapshot has 303 bytes of headroom against its 20 KB cap.
 - **Commit hash**: `842ac89`, pushed to `origin/master`.
+
+---
+
+## 2026-12-06T19:49:15+08:00 - TC-014 numeric positional exception implemented
+
+- **Changes**: `src/optix_parser.c` gained one static `token_is_option(parser, token)` predicate and four call sites now use it (top-level dispatch, the response-file dispatch, the greedy `*`/`+` break, and the `?` positional skip). The predicate answers "can this token be an option at all": a token is a short-option cluster only when its first letter names a declared short option; a token that names none but parses entirely as a number (`strtod` consumes it, first letter a digit or `.`) is not an option and falls through to positional parsing. Added `tests/test_negative_positional.c` with thirteen cases and registered it in CMake and Meson. `docs/development/input-contract.md` moved 0.3 to 0.4 (row 3, the diagnostics table, Q-1 resolved, the implementation-status row), `docs/api/options.md` and its zh-CN mirror state the rule, both usage guides gained the bullet, `traceability.md` moved 0.6 to 0.7 citing the new test for FR-002 and FR-003, `CHANGELOG.md` records the change, and the snapshot moved 1.19 to 1.20.
+- **Commands and results**: red stage at 2026-12-06T19:45 with `build/cmake-modern-debug/tests/test_negative_positional.exe` -> 6 of 13 passed, 7 failed (the four numeric cases plus the greedy, `?` and overflow cases). Green stage at 2026-12-06T19:49 -> 13/13; Debug CTest 31/31 and Release CTest 31/31. CLI: `basic -5` prints `Input: -5`, `basic -0.5` prints `Input: -0.5`, `basic -- -5` unchanged, `basic -o -5 x` keeps `Output: -5`, `basic -q` still prints `Error: unknown option '-q'` with exit 1, and `options -5` (no positional slot) prints `Error: unexpected positional argument` with exit 1.
+- **Deviations**: the design named the numeric test as "`token[1]` is a digit or `.` plus a whole-token `strtod`", which is what shipped. Two test-only corrections were needed before the red stage was valid: a zero-argument flag must be declared `OPTIX_TYPE_NONE` with `OPTIX_STORE_TRUE` (the `OPTIX_TYPE_BOOL` version had no value to store and reported `OPTIX_ERROR_MISSING_ARGUMENT`), and the declared-digit guard case needs an optional positional, because a required one that is never filled produces its own `OPTIX_ERROR_MISSING_ARGUMENT`.
+- **Open issues**: `Q-3` remains open; Meson registration is present but unexecuted; the parser change and this documentation sync are uncommitted. The VitePress rebuild did not run: its `prepareOutDir` step empties the output tree and the sandbox bulk-delete guard (50 deletions per turn) was consumed by earlier attempts, so the site must be rebuilt in a fresh turn on a clean `docs/.vitepress/dist`. That abort also exposed BUG-008: `check_docs` scans `.vitepress/.temp` and read the derived zh-CN modules as repository prose, turning the language gate red until the directory was moved aside.
+- **Commit hash**: none yet; commit requires explicit authorization.

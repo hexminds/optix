@@ -16,3 +16,4 @@
 | 2026-12-06 | [SESSION-20261206-07](SESSION-20261206-07.md) | Implement the optional-argument contract and close BUG-006 | Partial | `SESSION-20261206-07.md` |
 | 2026-12-06 | [SESSION-20261206-08](SESSION-20261206-08.md) | Make the `--` terminator end option-shape classification and close BUG-007 | Partial | `SESSION-20261206-08.md` |
 | 2026-12-06 | [SESSION-20261206-09](SESSION-20261206-09.md) | Authorize a numeric exception for positional values and open TC-014 | Complete | `SESSION-20261206-09.md` |
+| 2026-12-06 | [SESSION-20261206-10](SESSION-20261206-10.md) | Implement the numeric positional exception and close Q-1 | Partial | `SESSION-20261206-10.md` |

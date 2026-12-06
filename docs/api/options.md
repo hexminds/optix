@@ -46,6 +46,8 @@ An option registered with `OPTIX_NARGS_QUESTION` takes its value from the same a
 
 Anything after a bare `--` is a positional value, including `-t`, `-5`, and `--tag=x`. The terminator ends option scanning for the rest of that command line, or for the rest of a response file that contains it.
 
+A token that begins with `-` is read as a short-option cluster only when its first letter names a declared short option. A token that names no declared option but is entirely a number — `-5`, `-0.5`, `-.5`, `-1e3` — is a positional value, so a positional such as a count or an offset accepts a negative number without `--`. Every other unregistered token keeps its diagnostic: `-q`, `-5x`, and `-inf` fail with `OPTIX_ERROR_UNKNOWN`, and a numeric token that finds no free positional slot fails with `OPTIX_ERROR_UNEXPECTED_ARGUMENT`. Registering `-5` as an option restores the option reading, because a declaration always wins.
+
 ### `optix_add_positional`
 
 ```c
