@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.14
+version: 1.15
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -412,3 +412,12 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: `python tests/check_docs.py` — 35 docs, 5 ADRs, 165 links, 249 refs, 33 indexed, ok; the first run failed on the missing `docs/README.md` row for ADR-0005, which is the error the gate exists to catch. `python tests/doc_version.py --check` — 2 changed docs, 0 stale. `python tools/check_context_budget.py` — ok, snapshot 18.9 KB / 20 KB, handoffs largest 7.9 KB / 8 KB. Baseline measurements before the decision, with the already-built Debug examples: `basic -5` → `unknown option '-5'`, `basic -0.5` → `unknown option '-0'`, `basic -- -5` → stored, `basic -o -5 x` → `-5` as the option value.
 - **Open issues**: TC-014 is not implemented, so `basic -5` still fails; `Q-3` remains open; Meson is still unexecuted; the pre-existing `.github/FUNDING.yml` deletion is still outside every commit.
 - **Commit hash**: none; commit requires explicit authorization.
+
+---
+
+## 2026-12-06T19:42:17+08:00 — ADR-0005 / TC-014 records committed and pushed
+
+- **Changes**: committed the decision records as `842ac89` (`docs(records): ADR-0005 / TC-014 authorize the numeric positional exception`, 11 files, 276 insertions, 22 deletions) and pushed `master` to `origin/master`. The commit carries ADR-0005, the ADR-0004 amendment to 0.2, both index bumps, TC-014 as `Confirmed`, the TC-010 bookkeeping repair, and the snapshot 1.18 to 1.19 with this chronicle 1.14 to 1.15. No implementation code was included. The pre-existing `.github/FUNDING.yml` deletion was again left outside the commit.
+- **Commands and results**: the pre-commit hook ran all seven gates (three self-tests plus `check_docs`, `doc_version --check`, `context_budget`, `context_budget --boot`) and passed; `git push origin master` moved the remote from `7aa68c1` to `842ac89`. `git status -sb` afterwards reports only the `FUNDING.yml` deletion, and `master` matches `origin/master`.
+- **Open issues**: TC-014 is still unimplemented, so `basic -5` still fails; `Q-3` remains open; Meson remains unexecuted; the snapshot has 303 bytes of headroom against its 20 KB cap.
+- **Commit hash**: `842ac89`, pushed to `origin/master`.
