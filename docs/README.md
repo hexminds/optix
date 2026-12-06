@@ -1,7 +1,7 @@
 ---
 title: Governance Document Index
 doc_id: INDEX
-version: 0.5
+version: 0.6
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -40,12 +40,14 @@ This index covers the **governed documents**: the collaboration contract, proces
 | [`adr/0001-ai-collaboration-model.md`](adr/0001-ai-collaboration-model.md) | Decision to adopt this governance model | Accepted | Yes (decision) |
 | [`adr/0002-abbreviation-warning-policy.md`](adr/0002-abbreviation-warning-policy.md) | Correctness-first policy for abbreviated long options | Accepted | Yes (decision) |
 | [`adr/0003-memory-ownership-strategy.md`](adr/0003-memory-ownership-strategy.md) | Memory ownership and allocation strategy | Accepted | Yes (decision) |
+| [`adr/0004-precision-before-convenience.md`](adr/0004-precision-before-convenience.md) | Precision-first principle and its four parsing rules | Accepted | Yes (decision) |
 | [`development/README.md`](development/README.md) | Engineering documentation index | Accepted | No (index) |
 | [`development/scope.md`](development/scope.md) | Mission, scope, non-goals, INV-01–08 | Accepted | Yes (scope) |
 | [`development/glossary.md`](development/glossary.md) | Canonical domain terminology | Accepted | Yes (terminology) |
 | [`development/requirements.md`](development/requirements.md) | FR/NFR identifiers and acceptance | Accepted | Yes (requirements) |
 | [`development/tech-selection.md`](development/tech-selection.md) | Language, build, package, docs stack decisions | Accepted | Yes (selection) |
 | [`development/architecture.md`](development/architecture.md) | Layering, modules, data flow, public API | Accepted | Yes (design) |
+| [`development/input-contract.md`](development/input-contract.md) | Three-state contract per value source, precedence, diagnostics, open questions | Accepted | Yes (input contract) |
 | [`development/traceability.md`](development/traceability.md) | Requirement → implementation → verification | Accepted | Yes (coverage) |
 | [`development/security.md`](development/security.md) | Trust boundaries and threat model | Accepted | Yes (security) |
 | [`development/operations.md`](development/operations.md) | Build, test, install, CI, release, constraints | Accepted | Yes (operations) |

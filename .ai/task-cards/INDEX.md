@@ -11,3 +11,7 @@
 | [TC-007](TC-007-reduce-parse-allocations.md) | Reduce heap allocations on the successful parse path | L1 | Done | 2026-12-06 |
 | [TC-008](TC-008-draft-memory-adr.md) | Draft the memory ownership and allocation strategy ADR | L2 | Done | 2026-12-06 |
 | [TC-009](TC-009-arena-allocator.md) | Add an opt-in arena allocator adapter | L2 | Done | 2026-12-06 |
+| [TC-010](TC-010-subcommand-result-ownership.md) | Transfer subcommand result values when allocators match | L2 | Confirmed | 2026-12-06 |
+| [TC-011](TC-011-input-state-matrix.md) | Write the three-state input matrix for every value source | L1 | Done | 2026-12-06 |
+| [TC-012](TC-012-optional-argument-rules.md) | Implement the optional-argument contract for short and long options | L2 | Done | 2026-12-06 |
+| [TC-013](TC-013-double-dash-terminator.md) | Make `--` force every following token to positional parsing | L2 | Done | 2026-12-06 |

@@ -67,6 +67,28 @@ OPTIX_API void optix_result_free(struct optix_result *result);
  */
 
 /**
+ * @brief Report whether a token supplied the given destination.
+ *
+ * Distinguishes the three observable states of a destination:
+ * "never supplied" (`false`), "supplied without a value" (`true`, and the
+ * typed getter returns NULL or its zero value), and "supplied with a value"
+ * (`true`, and a getter returns that value, including the empty string).
+ * Defaults, lazy defaults, environment variables, and config-file values
+ * supply a value but never make a destination *given*.
+ *
+ * @param[in] result The parse result. Must not be NULL.
+ * @param[in] dest   The destination name. Must not be NULL.
+ *
+ * @return true if a command-line token supplied the destination, false
+ *         otherwise or when the destination uses a callback.
+ *
+ * @thread_safety Safe to read concurrently, provided the result is not
+ *                being modified.
+ */
+OPTIX_API bool optix_was_given(const struct optix_result *result,
+                               const char *dest);
+
+/**
  * @brief Get a string value from the parse result.
  *
  * @param[in] result The parse result. Must not be NULL.

@@ -1,7 +1,7 @@
 ---
 title: Traceability
 doc_id: TRACEABILITY
-version: 0.5
+version: 0.6
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -17,17 +17,17 @@ Maps every requirement in [`requirements.md`](requirements.md) to implementation
 | ID | Implementation | Verification | Status |
 | --- | --- | --- | --- |
 | FR-001 | `src/optix_parser.c`, `src/optix_argument.c` | `tests/test_basic.c` | Covered |
-| FR-002 | `src/optix_argument.c` | `tests/test_options.c` | Covered |
-| FR-003 | `src/optix_argument.c` | `tests/test_positional.c` | Covered |
+| FR-002 | `src/optix_argument.c` | `tests/test_options.c`, `tests/test_optional_arg.c` | Covered |
+| FR-003 | `src/optix_argument.c` | `tests/test_positional.c`, `tests/test_double_dash.c` | Covered |
 | FR-004 | `src/optix_parser.c`, `src/optix_validator.c` | `tests/test_types.c`, `tests/test_errors.c` | Covered |
 | FR-005 | `src/optix_action.c` | `tests/test_actions.c` | Covered |
 | FR-006 | `src/optix_group.c` | `tests/test_groups.c` | Covered |
 | FR-007 | `src/optix_mutex.c` | `tests/test_groups.c` | Covered (mutex cases share the group test binary) |
 | FR-008 | `src/optix_command.c` | `tests/test_commands.c` | Covered |
-| FR-009 | `src/optix_namespace.c` | `tests/test_basic.c`, `tests/test_types.c` | Covered |
+| FR-009 | `src/optix_namespace.c` | `tests/test_basic.c`, `tests/test_types.c`, `tests/test_optional_arg.c` | Covered |
 | FR-010 | `src/optix_format.c` | `tests/test_format.c` | Covered |
 | FR-011 | `src/optix_error.c`, `src/optix_internal.c`, `src/optix_parser.c` | `tests/test_errors.c`, `tests/test_suggestions.c`, `tests/test_abbreviation.c` | Covered |
-| FR-012 | `src/optix_memory.c`, `src/optix_arena.c`, `include/optix/optix_arena.h` | `tests/test_memory.c`, `tests/test_arena.c` | Covered |
+| FR-012 | `src/optix_memory.c`, `src/optix_arena.c`, `src/optix_namespace.c`, `src/optix_parser.c`, `include/optix/optix_arena.h` | `tests/test_memory.c`, `tests/test_arena.c`, `tests/test_subcommand_memory.c` | Covered |
 | FR-013 | `src/optix_color.c` | `tests/test_color.c` | Covered |
 | FR-014 | `src/optix_thread.c` | `tests/test_thread.c` | Covered |
 | FR-015 | `src/optix_lazy.c` | `tests/test_lazy.c` | Covered |

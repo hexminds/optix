@@ -94,6 +94,7 @@ typedef struct optix_value {
     double double_value;
     bool bool_value;
     bool is_set;
+    bool given;
     char **array_values;
     size_t array_count;
     size_t array_capacity;
@@ -156,6 +157,7 @@ char *optix_strdup(const char *str, const optix_allocator *alloc);
 char *optix_strndup(const char *str, size_t n, const optix_allocator *alloc);
 void optix_free_internal(void *ptr, const optix_allocator *alloc);
 const optix_allocator *optix_resolve_allocator(const optix_allocator *alloc);
+bool optix_allocators_equal(const optix_allocator *a, const optix_allocator *b);
 
 const char *optix_error_string(optix_error_code code);
 void optix_set_error(struct optix_result *result, optix_error_code code,
@@ -169,6 +171,7 @@ struct optix_result *optix_result_new(struct optix *parser);
 optix_value *optix_result_find(struct optix_result *result, const char *key);
 optix_value *optix_result_get_or_create(struct optix_result *result,
                                         const char *key);
+int optix_result_reserve(struct optix_result *result, size_t extra);
 int optix_value_copy(optix_value *dst, const optix_value *src,
                      const optix_allocator *alloc);
 void optix_free_result(struct optix_result *result);

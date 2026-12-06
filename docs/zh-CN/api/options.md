@@ -34,6 +34,18 @@ struct optix_option *optix_add_option(
 
 **返回：** 供后续配置使用的选项指针；失败返回 NULL。
 
+### 可选参数（`OPTIX_NARGS_QUESTION`）
+
+以 `OPTIX_NARGS_QUESTION` 注册的选项只从同一个 argv 元素取值，从不吞掉下一个元素：
+
+- `-tvalue` 与 `-t=value` 都得到 `value`；`-t` 表示无值；`-t=` 表示空串；`-t==value` 得到 `=value`。
+- 长选项写法：`--tag=value`、`--tag=`（空串）、`--tag`（无值）。后面的词不会被消费，所以 `--tag file` 会把 `file` 当作位置参数。
+- 所有短选项都把首个 `=` 当作分隔符，因此 `-I=path` 等同于 `-Ipath`；作为独立词给出的值保持原样：`-I =path` 得到 `=path`。
+- 该选项必须是所在词中的第一个选项字母。`-vt` 与 `-vta` 会报 `OPTIX_ERROR_OPTION_NOT_STANDALONE`，因为这类词存在两种都成立的读法。
+- `optix_was_given()` 报告目标是否由命令行 token 提供，用于区分「无值」与「从未给出」；默认值、惰性默认、环境变量与配置文件的值都不算「给出」。
+
+单独的 `--` 之后的任何内容都按位置参数处理，包括 `-t`、`-5` 与 `--tag=x`。该终止符结束当前命令行的选项扫描；若出现在响应文件中，则结束该文件中后续内容的选项扫描。
+
 ### `optix_add_positional`
 
 ```c

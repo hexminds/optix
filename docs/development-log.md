@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.11
+version: 1.12
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -330,3 +330,67 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: red `cmake --build build/debug --target test_arena` failed with C2065 `optix_arena` undeclared; green `ctest -R '^test_arena$'` passed 4/4. Clean Debug and Release builds with `OPTIX_WERROR=ON` passed CTest 27/27 each; Meson compile and test passed 27/27 under Clang/Ninja. Staged-install C99 and C++20 consumers compiled and ran. VitePress produced 151 pages and both memory pages returned HTTP 200 under `/optix/`. All governance gates and self-tests were green.
 - **Open issues**: subcommand ownership transfer and helper cleanup still need cards; the pre-existing FUNDING deletion remains separate.
 - **Commit hash**: `ff39174`, pushed to `master`.
+
+---
+
+## 2026-12-06T02:56:35+08:00 — TC-010 subcommand ownership card opened
+
+- **Changes**: `.ai/task-cards/TC-010-subcommand-result-ownership.md` was opened as an L2 `Draft` card under accepted ADR-0003. It specifies field-wise allocator equality, an internal value-array reserve helper, ownership transfer for matching allocators, an unchanged mixed-allocator deep-copy branch, three red/green tests, and the documentation and changelog scope. Snapshot, chronicle, card index and handoff index were synchronized. No implementation code, header, test, build file or generated artifact was changed.
+- **Commands and results**: startup context budget measured 8,859 / 20,000 tokens and passed. Governance gates are the applicable verification for this record-only batch; their results are recorded in the final gate run.
+- **Open issues**: TC-010 is not authorized until the user confirms it; internal-helper cleanup still needs a separate card. The pre-existing `.github/FUNDING.yml` deletion remains separate and untouched.
+- **Commit hash**: none; commit requires explicit authorization.
+
+---
+
+## 2026-12-06T17:03:48+08:00 — TC-010 subcommand ownership transfer implemented
+
+- **Changes**: added internal `optix_allocators_equal()` and `optix_result_reserve()`, reused the reserve helper in `optix_result_get_or_create()`, and changed the subcommand branch of `optix_parse()` to move whole `optix_value` structs and the error-message buffer when parent and child allocators match by fields. Mixed allocators keep the existing deep-copy path. Added `tests/test_subcommand_memory.c` with three cases and registered it in CMake and Meson. Both memory API locales, traceability FR-012 and the changelog were synchronized.
+- **Commands and results**: red `ctest --test-dir build/debug -R '^test_subcommand_memory$' --output-on-failure` failed 1/3 (`baseline_allocs >= matching_allocs + 2 is not true`); green passed 3/3. Temporary counting output measured 11 versus 17 total allocations for the three-value scenario. Debug and Release builds with `OPTIX_WERROR=ON` passed CTest 28/28 each. Staged install produced C99 consumers (`optix 0.1.0` shared and static) and C++20 consumers (`cpp consumer: alice` shared and static). Governance gates and all three self-tests were green; VitePress rebuilt 151 HTML pages.
+- **Open issues**: Meson could not be executed because no `meson` executable is available in this session; the new Meson registration is present but unverified. The C++ consumer needed `CMAKE_BUILD_TYPE=Release` to match the Release static library's CRT. Internal-helper cleanup still needs a card. The pre-existing `.github/FUNDING.yml` deletion remains separate and untouched.
+- **Commit hash**: none; commit and push are not authorized in this turn.
+
+---
+
+## 2026-12-06T17:24:31+08:00 — ADR-0004 precision-first principle and BUG-006 recorded
+
+- **Changes**: recorded precision as the first design goal. Added `docs/adr/0004-precision-before-convenience.md` (Accepted) with the four testable rules - one reading per token, absent is not empty, no implicit conversion, ambiguity resolved by an explicit separator - and the two motivating comparisons (glibc `getopt` optional and required argument rules; this tree's option-level `OPTIX_NARGS_QUESTION` gap). Added the principle to `docs/development/scope.md` -> Principles, indexed the ADR in `docs/adr/README.md` and `docs/README.md`, and registered the measured parser defect as BUG-006 in `.ai/bug-log.md`. No code, test, header, or build file changed.
+- **Commands and results**: read-only measurement with `build/cmake-modern-debug/examples/arrays.exe` for `--tag`, `-t`, `-t -I/x`, `-t file1.txt`, `-t --tag=`, `-tfoo`, `--tag=bar`; governance gates `check_docs` 33 docs / 32 ids / 158 links / 203 refs / 4 ADRs / 294 text files, `doc_version --check` 4 changed docs and 0 stale, `context-budget` ok, startup 9,668 / 20,000 tokens. Snapshot and handoff rows use the same counts.
+- **Open issues**: BUG-006 is recorded but unfixed; the option-level `nargs=?` path needs a card under ADR-0004. The negative-number limitation for optional positionals is documented as a limitation, not a defect. The user's choice of improvement scope was still pending when this entry was written.
+- **Commit hash**: none; commit requires explicit authorization.
+
+
+---
+
+## 2026-12-06T18:50:00+08:00 — TC-011 input contract page
+
+- **Changes**: opened and completed TC-011 as a docs-only L1 card. Added `docs/development/input-contract.md` (0.1) with the four-state model (`absent` / `no value` / `empty` / `value`), a nine-source matrix (short options, long options, positionals, `--`, environment, config files, response files, subcommands, defaults), the precedence order, the diagnostics table, the `Q-1` to `Q-3` open register, and an implementation-status table keyed to BUG-006 rather than describing the `QUESTION` path as fixed. Indexed the page in `docs/README.md` and `docs/development/README.md` (0.2 -> 0.3, reading order renumbered). The short-option row records the confirmed rule: an optional-argument option must be the first option letter of its word (`-vt` and `-vta` rejected with the reserved `OPTIX_ERROR_OPTION_NOT_STANDALONE`), one leading `=` is a separator for every short option (`-t=` is empty, `-t==` is `=`), the next argv element is never consumed (`-t -I v`), and `optix_was_given()` is backed by a dedicated given flag rather than `is_set`.
+- **Commands and results**: red `python tests/check_docs.py` exited 1 with `✗ docs/README.md: governed document not listed: input-contract.md`. Green at 2026-12-06T18:50:00+08:00: `check_docs` 34 docs / 33 ids / 162 links / 210 refs / 4 ADRs / 32 indexed / 296 text files / 75 localized pages; `doc_version --check` 4 changed, 0 stale; `context-budget` ok, startup 9,668 / 20,000. Matrix facts came from read-only runs of `build/cmake-modern-debug/examples/arrays.exe` (`-- foo`, `-- -t`, `-t -- foo`, `-t file1.txt`, `-I=foo`, `-I==foo`) and from reading `src/optix_config.c` and `src/optix_parser.c`.
+- **Open issues**: BUG-006 remains unfixed; the Phase B card is next. `Q-1` (negative positionals), `Q-2` (`--` does not suppress the option-shape heuristic) and `Q-3` (config value versus lazy-default precedence) each need their own card. `docs/README.md`, the status snapshot and this chronicle keep their TC-010-batch versions and were not bumped a second time before commit.
+- **Commit hash**: none; commit requires explicit authorization.
+
+---
+
+## 2026-12-06T19:07:42+08:00 — TC-012 optional-argument contract implemented
+
+- **Changes**: `parse_short_option()` and `parse_long_option()` now branch on `OPTIX_NARGS_QUESTION` before the required-value path. The value comes only from the same argv element (`-tvalue`, `-t=value`, `-t==value`), one leading `=` is a separator for every short option, and the next element is never consumed. An optional-argument option that shares its word with an earlier option letter returns the new `OPTIX_ERROR_OPTION_NOT_STANDALONE` (`-vt`, `-vta`). `optix_value` gained a `given` flag set only by token-driven stores, copied by `optix_value_copy()`, and exposed through `optix_was_given()`. Added `tests/test_optional_arg.c` (18 cases) and registered it in CMake and Meson. `docs/api/options.md`, both `usage-guide.md` editions, `docs/development/input-contract.md` §6, `traceability.md`, `CHANGELOG.md` and `.ai/bug-log.md` were synchronized; BUG-006 closed.
+- **Commands and results**: the new test passes 18/18 through a manually linked Debug binary, and the rebuilt `arrays.exe` prints `Tag: (none)`, `foo`, empty, `=`, `foo` and keeps `inc` for `-t`, `-tfoo`, `-t=`, `-t==`, `-I=foo` and `-t -I inc`. Full Debug and Release CTest 28/28 each with no regressions.
+- **Open issues**: the new test is registered but CTest has not listed it, because adding a test target requires a CMake regeneration and the sandbox blocks the `reg.exe` that regeneration starts; the target was instead compiled and linked by hand against `lib/optix-static.lib`. Red-stage behavioral evidence was not captured before the implementation — the first build attempt never reached compilation because of the same sandbox block, so the TDD red entry is a recorded gap rather than a pass. `Q-1` (`-5`), `Q-2` (`-- -t`) and `Q-3` (config versus lazy default) remain open. `docs/README.md`, `traceability.md`, the status snapshot and this chronicle keep their earlier batch versions and were not bumped a second time before commit.
+- **Commit hash**: none; commit requires explicit authorization.
+
+---
+
+## 2026-12-06T19:12:12+08:00 — TC-012 verification gaps closed
+
+- **Changes**: no source or document content changed; the CMake configuration was regenerated so the registered test target exists, and the remaining verification rows were executed.
+- **Commands and results**: `cmake -S . -B build/cmake-modern-debug` and the Release equivalent regenerated both trees after the sandbox block on `reg.exe` was cleared for that command. `ctest -R test_optional_arg` passed 1/1; Debug CTest 29/29 and Release CTest 29/29. `cmake --install build/cmake-modern-debug --prefix build/stage-tc012` produced C99 and C++20 consumers linked against the shared and the static library, and all four printed `was_given ok`. `npx vitepress build` completed in 39.51s.
+- **Open issues**: the Meson test list remains unexecuted because Meson is not installed in this session. Red-stage behavioral evidence is still a recorded gap. `Q-1`, `Q-2` and `Q-3` stay open.
+- **Commit hash**: none; commit requires explicit authorization.
+
+---
+
+## 2026-12-06T19:15:52+08:00 — TC-013 `--` terminator fixed
+
+- **Changes**: `parse_positional()` gained an internal `positional_only` flag; the two `--` branches in `optix_parse()` pass `true`, every other call site passes `false`. With the flag set, the greedy loop no longer breaks on `-`-prefixed tokens and the `?` positional branch consumes instead of skipping. Added `tests/test_double_dash.c` (nine cases) and registered it in CMake and Meson. `docs/development/input-contract.md` §2 row 4, §5 and §6 were updated; `docs/api/options.md` and both usage-guide editions state the terminator rule; `traceability.md` FR-003 cites the new test; `CHANGELOG.md` records the change and the fix; BUG-007 was opened and closed.
+- **Commands and results**: red `ctest -R '^test_double_dash$'` failed 6 of 9 cases; after the change the same test passed 9/9, Debug CTest 30/30 and Release CTest 30/30. `arrays -- -t` prints `[0] -t`, `-- -5` prints `[0] -5`, `-- a -b` collects both, and `-t -- -x` leaves `tag` without a value and stores `-x`.
+- **Open issues**: `Q-1` (a bare `-5` without `--`) and `Q-3` (config value versus lazy default) remain open. Meson tests remain unexecuted because Meson is not installed. Nothing is committed.
+- **Commit hash**: none; commit requires explicit authorization.

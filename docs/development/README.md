@@ -1,10 +1,10 @@
 ---
 title: Engineering Documentation Index
 doc_id: DEV-INDEX
-version: 0.2
+version: 0.3
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-06
 source_of_truth: false
 ---
 
@@ -21,6 +21,7 @@ This directory contains optix's internal engineering baseline. These pages are *
 | [`requirements.md`](requirements.md) | FR/NFR identifiers and acceptance criteria | Yes (requirements) |
 | [`tech-selection.md`](tech-selection.md) | Language, build, package, and documentation stack decisions | Yes (selection rationale) |
 | [`architecture.md`](architecture.md) | Layering, module ownership, data flow, public API surface | Yes (design) |
+| [`input-contract.md`](input-contract.md) | State model, value-source matrix, precedence, and open questions per input path | Yes (input contract) |
 | [`traceability.md`](traceability.md) | FR/NFR → implementation → verification matrix | Yes (coverage) |
 | [`security.md`](security.md) | Trust boundaries, threat model, mitigations | Yes (security posture) |
 | [`operations.md`](operations.md) | Build, test, install, CI, release, and local constraints | Yes (operations) |
@@ -32,7 +33,8 @@ This directory contains optix's internal engineering baseline. These pages are *
 2. [`glossary.md`](glossary.md) — what the words mean.
 3. [`requirements.md`](requirements.md) — what behavior is required.
 4. [`architecture.md`](architecture.md) — how the code is organized to deliver it.
-5. [`traceability.md`](traceability.md) — where each requirement is implemented and verified.
+5. [`input-contract.md`](input-contract.md) — how each value source maps onto the four states.
+6. [`traceability.md`](traceability.md) — where each requirement is implemented and verified.
 
 [`security.md`](security.md) and [`operations.md`](operations.md) are reference pages read on demand.
 

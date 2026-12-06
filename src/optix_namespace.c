@@ -55,6 +55,47 @@ optix_value *optix_result_find(struct optix_result *result, const char *key) {
     return NULL;
 }
 
+int optix_result_reserve(struct optix_result *result, size_t extra) {
+    if (!result)
+        return -1;
+
+    const size_t max_size = (size_t)-1;
+    if (extra > max_size - result->value_count) {
+        return -1;
+    }
+
+    size_t needed = result->value_count + extra;
+    if (needed <= result->value_capacity) {
+        return 0;
+    }
+
+    size_t new_cap = result->value_capacity ? result->value_capacity : 1;
+    while (new_cap < needed) {
+        if (new_cap > max_size / 2) {
+            return -1;
+        }
+        new_cap *= 2;
+    }
+    if (new_cap > max_size / sizeof(optix_value)) {
+        return -1;
+    }
+
+    const optix_allocator *a = result->allocator;
+    size_t old_size = result->value_capacity * sizeof(optix_value);
+    size_t new_size = new_cap * sizeof(optix_value);
+    optix_value *new_vals =
+        (optix_value *)optix_realloc(result->values, old_size, new_size, a);
+    if (!new_vals) {
+        return -1;
+    }
+
+    memset(new_vals + result->value_capacity, 0,
+           (new_cap - result->value_capacity) * sizeof(optix_value));
+    result->values = new_vals;
+    result->value_capacity = new_cap;
+    return 0;
+}
+
 optix_value *optix_result_get_or_create(struct optix_result *result,
                                         const char *key) {
     if (!result || !key)
@@ -64,19 +105,11 @@ optix_value *optix_result_get_or_create(struct optix_result *result,
     if (val)
         return val;
 
-    const optix_allocator *a = result->allocator;
-
-    if (result->value_count >= result->value_capacity) {
-        size_t new_cap = result->value_capacity * 2;
-        optix_value *new_vals = (optix_value *)optix_realloc(
-            result->values, result->value_capacity * sizeof(optix_value),
-            new_cap * sizeof(optix_value), a);
-        if (!new_vals)
-            return NULL;
-        result->values = new_vals;
-        result->value_capacity = new_cap;
+    if (optix_result_reserve(result, 1) != 0) {
+        return NULL;
     }
 
+    const optix_allocator *a = result->allocator;
     val = &result->values[result->value_count];
     memset(val, 0, sizeof(*val));
     val->key = optix_strdup(key, a);
@@ -137,6 +170,7 @@ int optix_value_copy(optix_value *dst, const optix_value *src,
     dst->double_value = src->double_value;
     dst->bool_value = src->bool_value;
     dst->is_set = src->is_set;
+    dst->given = src->given;
     dst->array_values = new_array;
     dst->array_count = new_array ? src->array_count : 0;
     dst->array_capacity = dst->array_count;
@@ -145,6 +179,14 @@ int optix_value_copy(optix_value *dst, const optix_value *src,
 
 void optix_result_free(struct optix_result *result) {
     optix_free_result(result);
+}
+
+bool optix_was_given(const struct optix_result *result, const char *dest) {
+    if (!result || !dest)
+        return false;
+    const optix_value *val =
+        optix_result_find((struct optix_result *)result, dest);
+    return val != NULL && val->given;
 }
 
 const char *optix_get_string(const struct optix_result *result,

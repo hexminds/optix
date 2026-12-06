@@ -192,7 +192,10 @@ typedef enum optix_error_code {
     OPTIX_ERROR_INVALID_CONFIG,
 
     /** A long option was abbreviated; only full names are accepted. */
-    OPTIX_ERROR_ABBREVIATED_OPTION
+    OPTIX_ERROR_ABBREVIATED_OPTION,
+
+    /** An optional-argument option shared its word with another option. */
+    OPTIX_ERROR_OPTION_NOT_STANDALONE
 } optix_error_code;
 
 /**

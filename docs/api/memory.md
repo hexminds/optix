@@ -140,3 +140,7 @@ int main(void) {
 ```
 
 The arena must outlive every parser and result created with its view. Resetting or destroying it earlier invalidates them. An arena is not thread-safe; callers must serialize access.
+
+## Subcommand results
+
+When a subcommand result and its parent result use the same allocator, parsed values are moved into the parent result instead of being duplicated. When the allocators differ, values are copied with the parent allocator. In both cases the parent result owns every value after parsing; no result borrows memory from another result.

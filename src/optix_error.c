@@ -10,7 +10,8 @@ static const char *error_strings[] = {"success",
                                       "conflicting options",
                                       "out of memory",
                                       "invalid configuration",
-                                      "abbreviated option"};
+                                      "abbreviated option",
+                                      "option must be the first letter of its word"};
 
 #define ERROR_COUNT (sizeof(error_strings) / sizeof(error_strings[0]))
 

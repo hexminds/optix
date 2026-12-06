@@ -5,11 +5,14 @@ add_subdirectory(vendor/cmocka)
 set(TEST_SOURCES
   test_basic.c
   test_options.c
+  test_optional_arg.c
+  test_double_dash.c
   test_positional.c
   test_types.c
   test_actions.c
   test_groups.c
   test_commands.c
+  test_subcommand_memory.c
   test_errors.c
   test_suggestions.c
   test_abbreviation.c

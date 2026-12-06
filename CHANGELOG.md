@@ -12,6 +12,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - Bilingual user site: English at the root and Simplified Chinese under `/zh-CN/`, with per-locale navigation, sidebars, theme strings, and `hreflang` alternates. Chinese locale data lives in `docs/.vitepress/locales/zh-CN.ts`.
 - `docs/zh-CN/TRANSLATION.md`, an explicit parity tracker so a partially translated tree is never mistaken for a complete one.
 - This changelog.
+- `optix_was_given()` reports whether a command-line token supplied a destination, so "no value" is distinguishable from "never supplied" when defaults, environment, or config files also set a value.
 - Opt-in `optix_arena` allocator adapter with create/destroy/reset/bytes-used and a borrowed `optix_allocator` view, documented in both language editions.
 
 ### Changed
@@ -21,9 +22,15 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - CMake package files are now `optix-config.cmake`, `optix-config-version.cmake`, and `optix-targets.cmake`; the pkg-config file is `optix.pc`.
 - Repository and documentation links now point to `github.com/hexminds/optix` and `hexminds.github.io/optix`.
 - Internal engineering documents use semantic kebab-case names without numeric prefixes; ADRs retain `0001-…` numbering.
+- Options registered with `OPTIX_NARGS_QUESTION` now take their value from the same argv element only: `-t` and `--tag` mean "no value", `-t=` and `--tag=` mean empty, and the next token is never consumed.
+- A bare `--` now ends option scanning for the rest of the command line or response file, so every following token is positional, including option-shaped ones.
+- One leading `=` is now a separator for every short option, so `-I=path` matches `-Ipath`; an optional-argument option that shares its word with another option letter (`-vt`, `-vta`) is rejected with `OPTIX_ERROR_OPTION_NOT_STANDALONE`.
+- Subcommand parse results now transfer value ownership to the parent result when both results use the same allocator; mixed-allocator parses still copy values with the parent allocator.
 
 ### Fixed
 
+- BUG-007: a `--` terminator no longer rejects option-shaped tokens that follow it, so `-- -t` and `-- -5` store the literal token.
+- BUG-006: an option registered with `OPTIX_NARGS_QUESTION` no longer reports `option requires an argument` and no longer consumes the following token.
 - Restored the Python standard-library `argparse` imports in the three local gate scripts after the bulk rename.
 - Aligned the CMake package config template with the installed `optix-targets.cmake` export name.
 

@@ -37,6 +37,14 @@ const optix_allocator *optix_resolve_allocator(const optix_allocator *alloc) {
     return &global_default_allocator;
 }
 
+bool optix_allocators_equal(const optix_allocator *a,
+                            const optix_allocator *b) {
+    const optix_allocator *left = optix_resolve_allocator(a);
+    const optix_allocator *right = optix_resolve_allocator(b);
+    return left->alloc == right->alloc && left->free == right->free &&
+           left->user_data == right->user_data;
+}
+
 void *optix_alloc(size_t size) {
     const optix_allocator *a = optix_resolve_allocator(NULL);
     if (!a || !a->alloc) {

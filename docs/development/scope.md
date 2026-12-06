@@ -1,10 +1,10 @@
 ---
 title: Scope, Principles and Invariants
 doc_id: SCOPE
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-06
 source_of_truth: true
 ---
 
@@ -51,6 +51,8 @@ These are the authoritative INV-01–08 definitions summarized in `AGENTS.md` §
 | INV-08 | No new runtime dependency is introduced without an L2 decision. |
 
 ## Principles
+
+**Precision comes first.** Every token, value, and configuration entry has exactly one documented interpretation; when the input is under-specified, optix reports a diagnostic instead of inferring one. No implicit conversion, fallback, or greedy consumption may make the program behave differently from what the user wrote, and "no value" is never the same state as "empty value". The four testable rules and the rejected alternatives are in [`ADR-0004`](../adr/0004-precision-before-convenience.md).
 
 - **Header-defined contract.** Anything visible in `include/optix/` is public; anything only in `src/optix_internal.h` is not.
 - **Caller-owned lifetime.** The parser and each parse result are separate objects with explicit creation and destruction; strings are copied, never borrowed from `argv`.

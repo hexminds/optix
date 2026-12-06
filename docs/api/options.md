@@ -34,6 +34,18 @@ Add an optional argument. At least one of `short_name` or `long_name` must be pr
 
 **Returns:** Option pointer for further configuration, or NULL on failure.
 
+### Optional arguments (`OPTIX_NARGS_QUESTION`)
+
+An option registered with `OPTIX_NARGS_QUESTION` takes its value from the same argv element and never from the next one:
+
+- `-tvalue` and `-t=value` both supply `value`; `-t` supplies no value; `-t=` supplies the empty string; `-t==value` supplies `=value`.
+- Long form: `--tag=value`, `--tag=` (empty), `--tag` (no value). A following token is never consumed, so `--tag file` parses `file` as a positional.
+- One leading `=` is a separator for every short option, so `-I=path` equals `-Ipath`. A value passed as a separate token is used verbatim: `-I =path` stores `=path`.
+- The option must be the first option letter of its word. `-vt` and `-vta` fail with `OPTIX_ERROR_OPTION_NOT_STANDALONE`, because both readings of such a word are valid.
+- `optix_was_given()` reports whether a token supplied a destination, which separates "no value" from "never supplied". Defaults, lazy defaults, environment variables, and config-file values never count as given.
+
+Anything after a bare `--` is a positional value, including `-t`, `-5`, and `--tag=x`. The terminator ends option scanning for the rest of that command line, or for the rest of a response file that contains it.
+
 ### `optix_add_positional`
 
 ```c
