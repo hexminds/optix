@@ -18,3 +18,4 @@
 | [TC-014](TC-014-negative-positional-values.md) | Accept a bare negative number as a positional value | L2 | Done | 2026-12-06 |
 | [TC-015](TC-015-check-docs-build-scratch-exclusion.md) | Exclude VitePress build scratch from the language gate | L1 | Done | 2026-12-06 |
 | [TC-016](TC-016-config-precedence.md) | Rank a config-file value above a lazy default | L2 | Done | 2026-12-06 |
+| [TC-017](TC-017-ci-gate-repair.md) | Repair the CI gates: strict-C99 fileno, cmocka include order, formatting baseline | L1 | Done | 2026-12-06 |

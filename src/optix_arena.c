@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#define OPTIX_ARENA_ALIGNMENT \
+#define OPTIX_ARENA_ALIGNMENT                                                  \
     (sizeof(void *) > sizeof(double) ? sizeof(void *) : sizeof(double))
 #define OPTIX_ARENA_DEFAULT_BLOCK ((size_t)64 * 1024)
 
@@ -54,8 +54,8 @@ static void *optix_arena_alloc_cb(size_t size, void *user_data) {
 
     struct optix_arena_block *block = arena->blocks;
     if (!block || block->capacity - block->used < aligned_size) {
-        size_t capacity = aligned_size > arena->block_size ? aligned_size
-                                                           : arena->block_size;
+        size_t capacity =
+            aligned_size > arena->block_size ? aligned_size : arena->block_size;
         size_t aligned_capacity = 0;
         if (optix_arena_align(capacity, &aligned_capacity) != 0 ||
             aligned_capacity > SIZE_MAX - sizeof(*block)) {

@@ -53,9 +53,8 @@ static const char *lazy_value(void *user_data) {
 static struct optix *make_parser(const char *declared, const char *lazy) {
     struct optix *parser = optix_new("test", "test");
     assert_non_null(parser);
-    struct optix_option *opt =
-        optix_add_option(parser, 'o', "out", OPTIX_NARGS_1,
-                         OPTIX_TYPE_STRING, "Out", "out");
+    struct optix_option *opt = optix_add_option(
+        parser, 'o', "out", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Out", "out");
     assert_non_null(opt);
     if (declared)
         optix_option_set_default(opt, declared);
@@ -245,7 +244,8 @@ static void test_config_ignores_positional_dest(void **state) {
     remove(cfg);
 }
 
-/* A config load no longer overwrites the declared default the schema reports. */
+/* A config load no longer overwrites the declared default the schema reports.
+ */
 static void test_json_schema_keeps_declared_default(void **state) {
     (void)state;
     const char *cfg = "test_precedence_schema.conf";
@@ -281,9 +281,8 @@ static void test_config_value_released_with_parser(void **state) {
 
     struct optix *parser = optix_new("test", "test");
     assert_non_null(parser);
-    struct optix_option *opt =
-        optix_add_option(parser, 'o', "out", OPTIX_NARGS_1,
-                         OPTIX_TYPE_STRING, "Out", "out");
+    struct optix_option *opt = optix_add_option(
+        parser, 'o', "out", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Out", "out");
     assert_non_null(opt);
     optix_option_set_default(opt, "from-declared");
     optix_option_set_lazy_default(opt, lazy_value, (void *)"from-lazy");

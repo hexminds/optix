@@ -13,8 +13,8 @@ static struct optix *new_abbreviation_parser(void) {
     struct optix *parser = optix_new("prog", NULL);
     optix_add_option(parser, 'n', "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
                      "Name", "name");
-    optix_add_option(parser, 'p', "port", OPTIX_NARGS_1, OPTIX_TYPE_INT,
-                     "Port", "port");
+    optix_add_option(parser, 'p', "port", OPTIX_NARGS_1, OPTIX_TYPE_INT, "Port",
+                     "port");
     return parser;
 }
 
@@ -38,18 +38,17 @@ static void test_unique_abbreviation_warns_and_blocks(void **state) {
 static void test_ambiguous_abbreviation_lists_candidates(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 0, "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                     "Verbose", "verbose");
-    optix_add_option(p, 0, "version", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                     "Version", "version");
+    optix_add_option(p, 0, "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose",
+                     "verbose");
+    optix_add_option(p, 0, "version", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Version",
+                     "version");
     optix_add_option(p, 0, "verbosity", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
                      "Verbosity", "verbosity");
 
     const char *argv[] = {"prog", "--ver"};
     struct optix_result *r = optix_parse(p, 2, argv);
 
-    assert_int_equal(OPTIX_ERROR_AMBIGUOUS_OPTION,
-                     optix_result_error_code(r));
+    assert_int_equal(OPTIX_ERROR_AMBIGUOUS_OPTION, optix_result_error_code(r));
     const char *msg = optix_result_error(r);
     assert_non_null(msg);
     assert_contains(msg, "--verbose");
@@ -126,8 +125,8 @@ static void test_abbreviation_diagnostic_survives_version_action(void **state) {
 static void test_abbreviation_diagnostic_survives_help_action(void **state) {
     (void)state;
     struct optix *p = new_abbreviation_parser();
-    struct optix_option *h = optix_add_option(
-        p, 0, "help", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Help", "help");
+    struct optix_option *h = optix_add_option(p, 0, "help", OPTIX_NARGS_0,
+                                              OPTIX_TYPE_NONE, "Help", "help");
     optix_option_set_action(h, OPTIX_HELP);
 
     const char *argv[] = {"prog", "--nam", "foo", "--help"};

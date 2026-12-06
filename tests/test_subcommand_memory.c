@@ -17,9 +17,7 @@ typedef struct {
     size_t live_count;
 } tracker;
 
-static void tracker_init(tracker *t) {
-    memset(t, 0, sizeof(*t));
-}
+static void tracker_init(tracker *t) { memset(t, 0, sizeof(*t)); }
 
 static void tracker_reset_counts(tracker *t) {
     t->allocs = 0;
@@ -90,8 +88,7 @@ static void scenario_init(scenario *s, bool mixed,
     optix_set_default_allocator(&s->parent_alloc);
     s->parent = optix_new("tool", NULL);
     assert_non_null(s->parent);
-    struct optix_command *cmd =
-        optix_add_command(s->parent, "run", NULL, NULL);
+    struct optix_command *cmd = optix_add_command(s->parent, "run", NULL, NULL);
     assert_non_null(cmd);
     s->child = optix_command_get_parser(cmd);
     assert_non_null(s->child);
@@ -104,13 +101,11 @@ static void scenario_init(scenario *s, bool mixed,
         cmd->parser = s->child;
     }
 
-    struct optix_option *name =
-        optix_add_option(s->child, 0, "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                         "Name", "name");
+    struct optix_option *name = optix_add_option(
+        s->child, 0, "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Name", "name");
     assert_non_null(name);
-    struct optix_option *tag =
-        optix_add_option(s->child, 0, "tag", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                         "Tag", "tag");
+    struct optix_option *tag = optix_add_option(
+        s->child, 0, "tag", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Tag", "tag");
     assert_non_null(tag);
     optix_option_set_action(tag, OPTIX_APPEND);
 
@@ -119,9 +114,7 @@ static void scenario_init(scenario *s, bool mixed,
     tracker_reset_counts(&s->child_tracker);
 }
 
-static void scenario_cleanup(scenario *s) {
-    optix_free(s->parent);
-}
+static void scenario_cleanup(scenario *s) { optix_free(s->parent); }
 
 static void test_subcommand_matching_allocator_transfers_values(void **state) {
     (void)state;
@@ -132,8 +125,8 @@ static void test_subcommand_matching_allocator_transfers_values(void **state) {
     scenario_init(&matching, false, &original);
     scenario_init(&baseline, true, &original);
 
-    static const char *argv[] = {"tool",   "run", "--name", "alpha",
-                                 "--tag",  "a",   "--tag",  "b"};
+    static const char *argv[] = {"tool",  "run", "--name", "alpha",
+                                 "--tag", "a",   "--tag",  "b"};
     const int argc = (int)(sizeof(argv) / sizeof(argv[0]));
 
     struct optix_result *rm = optix_parse(matching.parent, argc, argv);
@@ -168,8 +161,8 @@ static void test_subcommand_mixed_allocators_keep_deep_copy(void **state) {
     scenario s;
     scenario_init(&s, true, &original);
 
-    static const char *argv[] = {"tool",   "run", "--name", "alpha",
-                                 "--tag",  "a",   "--tag",  "b"};
+    static const char *argv[] = {"tool",  "run", "--name", "alpha",
+                                 "--tag", "a",   "--tag",  "b"};
     const int argc = (int)(sizeof(argv) / sizeof(argv[0]));
 
     struct optix_result *r = optix_parse(s.parent, argc, argv);
@@ -199,17 +192,16 @@ static void test_subcommand_transfer_preserves_diagnostic(void **state) {
     scenario s;
     scenario_init(&s, false, &original);
 
-    struct optix_option *parent_name =
-        optix_add_option(s.parent, 0, "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                         "Name", "name");
+    struct optix_option *parent_name = optix_add_option(
+        s.parent, 0, "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Name", "name");
     assert_non_null(parent_name);
     struct optix_option *verbose =
         optix_add_option(s.child, 0, "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
                          "Verbose", "verbose");
     assert_non_null(verbose);
 
-    static const char *argv[] = {"tool", "--name", "parent", "run",
-                                 "--name", "child", "--verb"};
+    static const char *argv[] = {"tool",   "--name", "parent", "run",
+                                 "--name", "child",  "--verb"};
     const int argc = (int)(sizeof(argv) / sizeof(argv[0]));
 
     struct optix_result *r = optix_parse(s.parent, argc, argv);

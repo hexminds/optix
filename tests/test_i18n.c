@@ -24,7 +24,8 @@ static void tag_free(void *ptr, void *data) {
 }
 
 /* A translation keeps the allocator captured at registration time: switching
-   the process default before an update must not free with the wrong allocator. */
+   the process default before an update must not free with the wrong allocator.
+ */
 static void test_i18n_allocator_snapshot(void **state) {
     (void)state;
     optix_allocator original = *optix_default_allocator();

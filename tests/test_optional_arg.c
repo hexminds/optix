@@ -203,9 +203,8 @@ static void test_required_short_separate_token_not_stripped(void **state) {
 static void test_given_false_for_absent_option_with_default(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    struct optix_option *opt =
-        optix_add_option(p, 'd', "depth", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                         "Depth", "depth");
+    struct optix_option *opt = optix_add_option(
+        p, 'd', "depth", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Depth", "depth");
     optix_option_set_default(opt, "9");
     const char *argv[] = {"prog"};
     struct optix_result *r = optix_parse(p, 1, argv);

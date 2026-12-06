@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.24
+version: 1.25
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -496,3 +496,16 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: `check_docs` ok (36 docs, 35 ids, 169 links, 324 refs, 6 ADRs, 313 text files, 75 localized pages), `doc_version --check` 2 changed / 0 stale, context budget ok, VitePress `build complete in 20.71s` with no dead-link report.
 - **Open issues**: Meson registration is unexecuted because Meson is not installed; the local ASan tree has no test targets configured, so the ASan/UBSan job remains CI-only for this change. `docs/development-status.md` is at 20,350 bytes of its 20,480-byte cap.
 - **Commit hash**: `7e87aa9`, pushed to `origin/master` as `af05044..7e87aa9`; a `docs(records)` commit records the hash in the card, the snapshot and the handoff.
+
+---
+
+## 2026-12-06T20:39:31+08:00 - TC-017 repairs the four defects that kept every CI run red
+
+- **Report**: the maintainer reported failing GitHub Actions runs (two words in Chinese). `gh run list` showed every run since the 2026-12-05 baseline `452963f` as `failure`, so the pipeline had never passed; this was the first time anyone looked at it.
+- **Diagnosis**: four independent causes. (1) `src/optix_color.c` called `fileno()` without a feature-test macro, so strict C99 hid the declaration and nine jobs stopped at the same line. (2) `tests/test_cpp.cpp` included `cmocka.h` before the C++ standard headers, and cmocka's `#define fail()` rewrote `std::ios_base::fail`, so MSVC and libc++ failed inside `<ios>`. (3) The Formatting job reported 4,002 `-Wclang-format-violations`: 3,245 in vendored cmocka, which the `find` did not exclude, and 757 in 14 first-party files never formatted to the repository's own `.clang-format` (identical counts under the CI pin 22.1.3 and the local 23.1.4, so no version skew). (4) Deploy Docs stopped at `actions/configure-pages` with `Get Pages site failed ... Not Found`, because the repository had no Pages site.
+- **Changes**: `src/optix_color.c` gained a guarded `_POSIX_C_SOURCE 200809L` above its first include; `tests/test_cpp.cpp` moved `#include <cmocka.h>` below `optix.hpp` and the C++ headers with a comment naming the collision; `.github/workflows/ci.yml` prunes `tests/vendor` from the Formatting `find`; 14 first-party files were reformatted in place by the pinned clang-format 22.1.3; the Pages site was enabled with `build_type: workflow`, reporting `https://hexminds.github.io/optix/`. `.clang-format` and `tests/vendor/**` were not touched.
+- **Verification**: Debug and Release CTest 32/32 each; `clang-format --dry-run --Werror` over the non-vendor set returns zero violations under both 22.1.3 and 23.1.4; `git status --short tests/vendor` is empty; `check_docs` ok (36 docs, 35 ids, 169 links, 328 refs, 6 ADRs, 34 indexed, 315 text files, 75 localized pages), `doc_version --check` 0 stale, startup ~10,673 / 20,000 tokens. The POSIX and macOS proofs are the CI run on this commit, because no such toolchain exists on this machine.
+- **Records**: card TC-017 (L1, Done) carries the design and the whitelist; BUG-009 to BUG-012 are in the ledger with symptom, root cause, fix, verification and lesson; the snapshot records that the pipeline was red from the baseline until this batch.
+- **Deviations**: the two source fixes were applied while reproducing the failure, before the card existed; the card records that ordering violation instead of backfilling the design. The first reformat pass wrote `include/optix/optix.hpp` as CRLF (clang-format derived the ending from a mixed file); it was normalized back to LF before staging, so the commit carries LF only, matching `.gitattributes` `* text=auto eol=lf`.
+- **Open issues**: the Formatting gate now passes locally, but only a CI run proves the Linux, macOS and sanitizer jobs; the Meson mirror set remains unexecuted; `docs/development-status.md` is at 20,279 of its 20,480-byte cap.
+- **Commit hash**: pending authorization.

@@ -1,17 +1,18 @@
 #include "optix_internal.h"
 
-static const char *error_strings[] = {"success",
-                                      "unknown error",
-                                      "missing required argument",
-                                      "unexpected argument",
-                                      "invalid value",
-                                      "too many arguments",
-                                      "ambiguous option",
-                                      "conflicting options",
-                                      "out of memory",
-                                      "invalid configuration",
-                                      "abbreviated option",
-                                      "option must be the first letter of its word"};
+static const char *error_strings[] = {
+    "success",
+    "unknown error",
+    "missing required argument",
+    "unexpected argument",
+    "invalid value",
+    "too many arguments",
+    "ambiguous option",
+    "conflicting options",
+    "out of memory",
+    "invalid configuration",
+    "abbreviated option",
+    "option must be the first letter of its word"};
 
 #define ERROR_COUNT (sizeof(error_strings) / sizeof(error_strings[0]))
 

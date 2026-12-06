@@ -1,3 +1,10 @@
+/* `fileno` is POSIX, and a strict C99 build (the default when `-std=c99`
+ * disables GNU extensions) hides it behind a feature-test macro. Declare the
+ * POSIX 2008 surface before the first system header so `fileno` is visible. */
+#if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "optix/optix_color.h"
 
 #include <stdio.h>

@@ -9,14 +9,14 @@
 int main(int argc, const char **argv) {
     struct optix *p =
         optix_new("complete-demo", "Completion and abbreviation warning demo");
-    optix_add_option(p, 'n', "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                     "Name", "name");
-    optix_add_option(p, 'p', "port", OPTIX_NARGS_1, OPTIX_TYPE_INT,
-                     "Port", "port");
+    optix_add_option(p, 'n', "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Name",
+                     "name");
+    optix_add_option(p, 'p', "port", OPTIX_NARGS_1, OPTIX_TYPE_INT, "Port",
+                     "port");
     optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
                      "Verbose", "verbose");
-    optix_add_option(p, 0, "version", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                     "Version", "version");
+    optix_add_option(p, 0, "version", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Version",
+                     "version");
 
     if (argc > 1 && strcmp(argv[1], "--completion") == 0) {
         const char *prefix = argc > 2 ? argv[2] : NULL;

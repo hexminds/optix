@@ -119,6 +119,49 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 - **Verification**: probe method. With `docs/.vitepress/.temp/probe-zh.md` (19 CJK characters) in place, the gate exits 1 with `non-English text (19 CJK characters)` naming that path and reports 310 text files. After the `SKIP_DIRS` entry, the same probe still in place yields `check_docs: ok` with 309 text files (308 baseline plus the new TC-015 card). The probe was then removed; `--selftest` passes its 12 injected error classes and the three gates are green. TC-015 holds the full evidence.
 - **Lesson**: a gate that walks the tree must name every build scratch directory, or its result depends on whether the last build finished. The skip entry also has to stay as narrow as the problem: skipping `.vitepress` wholesale would have been a shorter fix that silently stopped checking the theme source.
 
+## BUG-009 — a strict C99 build hides `fileno`, so every POSIX CI job stops at `optix_color.c` (fixed)
+
+- **Date**: 2026-12-06T20:39:31+08:00
+- **Symptom**: nine CI jobs fail at the same line — `src/optix_color.c:21: error: implicit declaration of function 'fileno' [-Wimplicit-function-declaration]` on gcc, and `call to undeclared function 'fileno'; ISO C99 and later do not support implicit function declarations` on clang. Linux GCC, Linux GCC Release, Linux Clang, ASAN, UBSAN, macOS, Coverage, Install and Consumer and Static Analysis all stop there.
+- **Trigger**: any strict-C99 POSIX build. Every local build to date was MSVC, where `_WIN32` maps `fileno` to `_fileno` through `io.h`, so the defect never appeared on this machine.
+- **Root cause**: the project compiles as strict C99, so `__STRICT_ANSI__` is defined and glibc declares `fileno` only under `__USE_POSIX`, which requires a feature-test macro. `src/optix_color.c` defined none and called `fileno(stdout)` from `detect_tty()`.
+- **Fix**: fixed by TC-017. A guarded `#define _POSIX_C_SOURCE 200809L` now sits above the first include, skipped when `_WIN32` is defined or when the consumer already selected a POSIX level; no other line changed.
+- **Verification**: MSVC Debug and Release CTest stay 32/32, which proves the Windows path is untouched. The POSIX proof is the CI run on the commit that carries this entry, because no Linux or macOS toolchain exists on this machine; the failure mode is a compile-time declaration, not a runtime behavior, so a green build is the complete proof.
+- **Lesson**: a POSIX-only call inside an `#else` branch still needs the feature-test macro, and a platform that maps the symbol away (`_fileno`) hides the gap from every local build. A cross-platform job that has never passed is unverified, not "probably fine".
+
+## BUG-010 — cmocka's `fail()` macro breaks the C++ standard library headers (fixed)
+
+- **Date**: 2026-12-06T20:39:31+08:00
+- **Symptom**: `tests/test_cpp.cpp` fails to compile on Windows MSVC (`cmocka.h:5810:22: error: expected identifier before string constant [-Wtemplate-body]`) and on macOS Clang (`.../c++/v1/ios:347:30: error: expected parameter declarator`), while the same file compiles nowhere that includes `<ios>` after `cmocka.h`.
+- **Trigger**: `tests/test_cpp.cpp` line 3, `#include <cmocka.h>` placed above `optix.hpp` and the C++ standard headers.
+- **Root cause**: `tests/vendor/cmocka/include/cmocka.h:5810` defines `#define fail() _fail(__FILE__, __LINE__)`, and `std::ios_base` declares a member named `fail`. Every `<ios>` declaration `bool fail() const;` is rewritten into `bool _fail("...", 0) const;`, so the error surfaces inside the standard library, not in our code.
+- **Fix**: fixed by TC-017. `optix.hpp` and the C++ standard headers are parsed first, `cmocka.h` last, with a comment naming the collision so the order is not "tidied" back.
+- **Verification**: the MSVC `test_cpp` target builds again and Debug/Release CTest stay 32/32; the macOS proof is the CI run, since libc++ is not available here.
+- **Lesson**: a C mocking library that works purely through object-like macros cannot be included before C++ headers whose interfaces contain those names. The error location (inside `<ios>`) is a hint about the mechanism, not about the guilty file.
+
+## BUG-011 — the Formatting gate reports 4,002 violations and has never passed (fixed)
+
+- **Date**: 2026-12-06T20:39:31+08:00
+- **Symptom**: the `Formatting` job fails on every run since the 2026-12-05 baseline with 4,002 `-Wclang-format-violations`, exit code 123 from `xargs`, and no push has ever been green.
+- **Trigger**: `clang-format==22.1.3 --dry-run --Werror` over `find src include tests examples`.
+- **Root cause**: two independent causes. (1) The `find` includes `tests/vendor/`, so 3,245 of the violations are vendored cmocka (`cmocka.c` 1,595, `cmocka.h` 1,546, `cmocka_private.h` 92, `cmocka_pbc.h` 12). (2) The 757 violations in 14 first-party files are baseline drift: the sources were hand-written in a style that `.clang-format` (`BasedOnStyle: LLVM`, `IndentWidth: 4`, attached braces) does not produce, concentrated in the C++ surface (`optix.hpp` 351, `optix_cpp.cpp` 214, `test_cpp.cpp` 56, `cpp_basic.cpp` 47). Counts are identical under 23.1.4, so this is not a version skew.
+- **Fix**: fixed by TC-017. The first-party set was reformatted with the pinned 22.1.3 and the gate now prunes `tests/vendor`; `.clang-format` itself was not changed, so the config remains the contract.
+- **Verification**: `clang-format --dry-run --Werror` over the non-vendor set returns zero violations under both 22.1.3 and 23.1.4; `git status --short tests/vendor` is empty; Debug and Release CTest stay 32/32, which is the evidence that the reformatted C++ surface still behaves.
+- **Lesson**: a gate that was merged without ever being made green is indistinguishable from a broken gate, and every later commit pays for it. Prove a new check passes on the tree it lands with, and scope it to the code the project owns.
+
+## BUG-012 — Deploy Docs fails at `configure-pages` because the repository has no Pages site (fixed)
+
+- **Date**: 2026-12-06T20:39:31+08:00
+- **Category**: environment
+- **Symptom**: every `Deploy Docs` run ends in the first step after checkout: `##[error]Get Pages site failed. Please verify that the repository has Pages enabled and configured to build using GitHub Actions ... Error: Not Found - https://docs.github.com/rest/pages/pages#get-a-apiname-pages-site`. The deploy job never runs.
+- **Trigger**: `actions/configure-pages@v6` on a repository whose Pages site was never created; `gh api repos/hexminds/optix/pages` also returned 404.
+- **Root cause**: Pages is a repository setting, not something the workflow can assume. The workflow was written with `permissions: pages: write` and an Actions artifact upload, but the site itself was never enabled, so the REST lookup 404s before any build happens.
+- **Fix**: fixed by enabling the site with `build_type: workflow` (`gh api -X POST repos/hexminds/optix/pages -f build_type=workflow`), which reported `html_url: https://hexminds.github.io/optix/` and `source: master`. The workflow file kept its existing `configure-pages` call; `enablement: true` was rejected because it hides a repository setting inside a workflow.
+- **Verification**: the API now returns the site record instead of 404; the proof that the workflow reaches its deploy step is the `Deploy Docs` run on the commit that carries this entry.
+- **Lesson**: a publishing workflow depends on two things — the file and the repository setting — and only the file is version-controlled. Document the setting when the workflow lands, or the first run reports it as a code error.
+
+
+
 ## Known limitations (not bugs)
 
 Behavior that is intentional by design and should not be re-investigated as a defect is registered here:
