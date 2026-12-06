@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.20
+version: 1.21
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -473,3 +473,13 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: `check_docs` ok, `doc_version` 0 stale, `context_budget` ok; the work tree is otherwise clean after the commit.
 - **Open issues**: none introduced. `Q-3`, Meson and BUG-008 are unchanged.
 - **Commit hash**: `chore(repo)` commit in this batch.
+
+---
+
+## 2026-12-06T20:12:00+08:00 - TC-015 excludes VitePress build scratch; BUG-008 closed
+
+- **Changes**: `tests/check_docs.py` gained one entry in `SKIP_DIRS` — `".temp"`, placed between `".local"` and `"build"`. Both consumers of that set match by directory name, so one line covers the language scan (`text_files()`) and every path-shaped check (`skipped_path()`). `user_pages()` was already immune because it skips first segments beginning with `.`. `.vitepress` as a whole was deliberately not added: that would also stop checking `theme/`, `config.ts` and `custom.css`. New card TC-015 (L1, no ADR); BUG-008 closed; index and snapshot updated; the snapshot's bug-ledger row was rewritten shorter rather than appended, leaving 159 bytes of headroom against the 20 KB cap.
+- **Commands and results**: red stage at 2026-12-06T20:08 with `docs/.vitepress/.temp/probe-zh.md` (19 CJK characters) in place -> exit 1, `non-English text (19 CJK characters)` naming the probe, 310 text files. Green stage at 2026-12-06T20:09 with the probe still in place -> `check_docs: ok`, 309 text files. Probe then removed; `check_docs --selftest` passes 12 injected error classes, `doc_version --check` 0 stale, context budget ok.
+- **Deviations**: the test plan predicted 309 text files at the red stage; the measured value was 310 because TC-015 is itself a new English text file. Recorded as measured, not adjusted to match the plan.
+- **Open issues**: `Q-3` and the Meson mirror set remain. Bug ledger is now fully closed through BUG-008.
+- **Commit hash**: none yet; the batch is uncommitted.

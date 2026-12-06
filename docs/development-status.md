@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.21
+version: 1.22
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -89,4 +89,4 @@ source_of_truth: true
 | Memory design | ADR-0003 is `Accepted`; TC-009 implemented and committed the opt-in arena adapter as `ff39174`. TC-010 implemented field-wise allocator equality, ownership transfer and the mixed-allocator fallback, committed as `e3241c8`; Meson verification for it is still open. Helper cleanup still needs a card. | `.ai/task-cards/TC-009-arena-allocator.md`, `.ai/task-cards/TC-010-subcommand-result-ownership.md`, `docs/adr/0003-memory-ownership-strategy.md` |
 | Commit authorization | All local commits are pushed to `https://github.com/hexminds/optix` on `master`; the TC-010 through TC-013 records are committed in `e3241c8` and `7aa68c1`, and the pre-existing `.github/FUNDING.yml` deletion remains separate | `.ai/sessions/SESSION-20261206-08.md`, `.ai/sessions/SESSION-20261206-09.md` |
 | Precision alignment | ADR-0004's four rules are binding; ADR-0005 amends one consequence for numeric positional tokens. BUG-006 and BUG-007 were the two measured violations and both are fixed; Q-1 is decided by ADR-0005 and implemented by TC-014. Environment, config beyond Q-3 and response-file diagnostics are unaudited. | `.ai/bug-log.md`, `docs/adr/0004-precision-before-convenience.md`, `docs/adr/0005-numeric-positional-exception.md` |
-| Bug ledger | BUG-001 through BUG-007 closed; BUG-006 and BUG-007 were fixed on 2026-12-06; BUG-008 is open (the language gate reads `.vitepress/.temp` left by an aborted build) | `.ai/bug-log.md` |
+| Bug ledger | BUG-001 through BUG-008 closed; BUG-006, BUG-007 and BUG-008 were all fixed on 2026-12-06 | `.ai/bug-log.md` |

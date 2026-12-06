@@ -91,6 +91,7 @@ SKIP_DIRS = {
     ".git",
     ".workbuddy",
     ".local",
+    ".temp",
     "build",
     "builddir",
     "node_modules",

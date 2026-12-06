@@ -16,3 +16,4 @@
 | [TC-012](TC-012-optional-argument-rules.md) | Implement the optional-argument contract for short and long options | L2 | Done | 2026-12-06 |
 | [TC-013](TC-013-double-dash-terminator.md) | Make `--` force every following token to positional parsing | L2 | Done | 2026-12-06 |
 | [TC-014](TC-014-negative-positional-values.md) | Accept a bare negative number as a positional value | L2 | Done | 2026-12-06 |
+| [TC-015](TC-015-check-docs-build-scratch-exclusion.md) | Exclude VitePress build scratch from the language gate | L1 | Done | 2026-12-06 |
