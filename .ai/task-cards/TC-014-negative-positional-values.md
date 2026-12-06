@@ -93,7 +93,7 @@ L2: this changes a CLI-visible rule that the user documentation and an Accepted 
 - [ ] Generated artifacts: VitePress rebuild not completed. The build empties its output directory first, and the sandbox bulk-delete guard (50 deletions per turn) was already consumed by earlier attempts in this turn, so `npx vitepress build` aborts in `prepareOutDir`. `check_docs` still validates the changed pages (167 links, 292 refs), and the rebuild must run in a fresh turn on a clean `docs/.vitepress/dist`.
 - [x] Controlled documents bumped once: `input-contract.md` 0.3 to 0.4; `traceability.md` 0.6 to 0.7; snapshot 1.19 to 1.20; chronicle 1.15 to 1.16.
 - [x] Q-1 removed from the open-question list and recorded as resolved.
-- [ ] Commit message includes type prefix and anchor; commit not authorized in this turn.
+- [x] Commit message includes type prefix and anchor; committed as `9fee7e3` (18 files, 391 insertions, 31 deletions) and pushed to `origin/master`.
 - [x] No new compiler warnings: only the pre-existing vendored-cmocka C4819 code-page warnings appear.
 - [x] Meson registration added; execution still impossible in this session and recorded as a gap rather than a pass.
 
