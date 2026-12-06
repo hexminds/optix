@@ -162,6 +162,19 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 
 
 
+## BUG-013 — the ASan job fails on a leak the contract permits (fixed)
+
+- **Date**: 2026-12-06T20:50:02+08:00
+- **Category**: test-infrastructure
+- **Symptom**: after TC-017 unblocked compilation, `Linux Clang ASAN` became the only red job: `test_thread` exits non-zero with `SUMMARY: AddressSanitizer: 9299 byte(s) leaked in 46 allocation(s)`, all of it reported as `Indirect leak`. The other 31 test binaries pass. Nothing in the library changed; the leak has existed since the freeze semantics were introduced.
+- **Trigger**: any run of the ASan job. LeakSanitizer runs at process exit on Linux and cannot be satisfied by a test that intentionally leaves objects alive.
+- **Root cause**: `test_thread` has five cases that call `optix_freeze(parser)` and then `optix_free(parser)`, and `optix_free()` returns immediately for a frozen parser (`src/optix_argument.c:43-45`). The contract is explicit — `docs/guide/usage-guide.md` states that `optix_free()` is a no-op on a frozen parser and repeats it under "Current limitations" — so the tests use the API correctly and the memory cannot be reclaimed. Measured composition with a size probe (`sizeof(struct optix)=216`, `sizeof(struct optix_option)=200`): 5 parsers at 216 B = 1,080, 5 option arrays at 8 x 200 B = 8,000, and 36 small strings = 219, which sums to the reported 9,299 B / 46 blocks. Every block is reachable only from a leaked parser, which is why the report classifies all of them as indirect.
+- **Fix**: leak detection is disabled for that one binary — `set_tests_properties(test_thread PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")` in `tests/CMakeLists.txt`, mirrored in `tests/meson.build` with `env:`. The alternative, dropping the guard in `optix_free()` so a frozen parser can be destroyed, is a public API change and was rejected for this batch: it needs its own ADR and card, and it would not make the existing tests leak-free so much as redefine freeze to mean "immutable but collectable".
+- **Verification**: the property is attached to exactly one of the 32 tests in each of the Debug and Release trees (`ctest --show-only=json-v1`), and both trees still pass 32/32. The proof for the leak itself is the `Linux Clang ASAN` job on the commit that carries this entry, because this machine has no LeakSanitizer.
+- **Lesson**: a sanitizer report is evidence only after the contract is read. Here the memory was never lost — it was held by an object the documented API forbids destroying — so the gate was wrong, not the code. Exempt the narrowest possible scope (one binary) and say why in the file, so the exemption is not mistaken for debt.
+
+
+
 ## Known limitations (not bugs)
 
 Behavior that is intentional by design and should not be re-investigated as a defect is registered here:

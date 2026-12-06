@@ -88,7 +88,12 @@ foreach source : test_sources
     include_directories: cmocka_inc,
     c_args: ['-DCMOCKA_STATIC'],
   )
-  test(name, exe)
+  if name == 'test_thread'
+    # Mirrors tests/CMakeLists.txt: the frozen-parser cases leak by contract.
+    test(name, exe, env: ['ASAN_OPTIONS=detect_leaks=0'])
+  else
+    test(name, exe)
+  endif
 endforeach
 
 test_cpp_exe = executable(

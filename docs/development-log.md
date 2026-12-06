@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.25
+version: 1.26
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -508,4 +508,17 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Records**: card TC-017 (L1, Done) carries the design and the whitelist; BUG-009 to BUG-012 are in the ledger with symptom, root cause, fix, verification and lesson; the snapshot records that the pipeline was red from the baseline until this batch.
 - **Deviations**: the two source fixes were applied while reproducing the failure, before the card existed; the card records that ordering violation instead of backfilling the design. The first reformat pass wrote `include/optix/optix.hpp` as CRLF (clang-format derived the ending from a mixed file); it was normalized back to LF before staging, so the commit carries LF only, matching `.gitattributes` `* text=auto eol=lf`.
 - **Open issues**: the Formatting gate now passes locally, but only a CI run proves the Linux, macOS and sanitizer jobs; the Meson mirror set remains unexecuted; `docs/development-status.md` is at 20,279 of its 20,480-byte cap.
+- **Commit hash**: pending authorization.
+
+---
+
+## 2026-12-06T20:51:08+08:00 - TC-018 exempts the frozen-parser tests from LeakSanitizer
+
+- **Report**: the CI run `47650763284` on `2a5acec` left one red job. Eleven task groups passed; `Linux Clang ASAN` failed with `test_thread` exiting 8 and `SUMMARY: AddressSanitizer: 9299 byte(s) leaked in 46 allocation(s)`. The maintainer chose the exclusion path after the three options and their costs were laid out.
+- **Diagnosis**: the leak is not a defect. Five cases in `tests/test_thread.c` call `optix_freeze(parser)` and then `optix_free(parser)`, and `optix_free()` returns immediately for a frozen parser (`src/optix_argument.c:43-45`) — behaviour the usage guide states and repeats under "Current limitations". LeakSanitizer runs at process exit on Linux, cannot read the contract, and every leaked block is reachable only from one of the five leaked parsers, which is why the report calls all of them indirect. Composition measured with `build/sz.c` against the Debug static library: `sizeof(struct optix)=216`, `sizeof(struct optix_option)=200`; 5 x 216 = 1,080 (parsers), 5 x 8 x 200 = 8,000 (option arrays from `ensure_capacity`), 36 strings = 219 (program name, description, long names, destinations) — 9,299 B in 46 blocks, matching the report exactly. The job had never run its tests before TC-017 fixed the `fileno` compile failure, so this was the first time the suite executed under LSan.
+- **Changes**: `tests/CMakeLists.txt` sets `ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0"` on `test_thread` only, with a comment naming the five cases, the contract clause and the fact that the other 31 binaries keep leak detection; `tests/meson.build` mirrors it with `env:` for the same test name, because CMake owns the canonical test list and the others follow it. No source, header, error code or governed document changed.
+- **Verification**: `ctest --show-only=json-v1` lists exactly one of the 32 tests carrying an `ENVIRONMENT` property in each of the Debug and Release trees (`test_thread`); Debug CTest 32/32 and Release CTest 32/32 after reconfiguration; `check_docs` ok, `doc_version --check` 0 stale, context budget ok. The exemption is set unconditionally rather than behind a sanitizer switch, since neither build system has such an option — CI injects `-fsanitize=address` through `CMAKE_C_FLAGS` — and a binary without the runtime ignores `ASAN_OPTIONS`.
+- **Records**: card TC-018 (L1, Done) carries the design, the four rejected alternatives (drop the freeze guard, split the binary, arena-back the allocator, leave the job red) and the whitelist; BUG-013 is in the ledger with the measured composition; the snapshot gains the row and moves to 1.26.
+- **Deviations**: none. `tests/meson.build` was mirrored even though Meson has no sanitizer configuration, so the statement does not exist in one build system only.
+- **Open issues**: only a CI run proves the `Linux Clang ASAN` job; the Meson mirror set (TC-010, TC-012, TC-013, TC-014, TC-016, TC-018) remains unexecuted because no Meson is installed; `docs/development-status.md` is at 20,261 of its 20,480-byte cap.
 - **Commit hash**: pending authorization.

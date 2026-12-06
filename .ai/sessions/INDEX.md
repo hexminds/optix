@@ -20,3 +20,4 @@
 | 2026-12-06 | [SESSION-20261206-11](SESSION-20261206-11.md) | Verify the sandbox change, remove FUNDING, close BUG-008 through TC-015 | Complete | `SESSION-20261206-11.md` |
 | 2026-12-06 | [SESSION-20261206-12](SESSION-20261206-12.md) | Rank a config value above a lazy default (ADR-0006 / TC-016) | Complete | `SESSION-20261206-12.md` |
 | 2026-12-06 | [SESSION-20261206-13](SESSION-20261206-13.md) | Repair the CI gates that had never passed (TC-017 / BUG-009 to BUG-012) | Complete | `SESSION-20261206-13.md` |
+| 2026-12-06 | [SESSION-20261206-14](SESSION-20261206-14.md) | Exempt the frozen-parser tests from LeakSanitizer (TC-018 / BUG-013) | Complete | `SESSION-20261206-14.md` |

@@ -19,3 +19,4 @@
 | [TC-015](TC-015-check-docs-build-scratch-exclusion.md) | Exclude VitePress build scratch from the language gate | L1 | Done | 2026-12-06 |
 | [TC-016](TC-016-config-precedence.md) | Rank a config-file value above a lazy default | L2 | Done | 2026-12-06 |
 | [TC-017](TC-017-ci-gate-repair.md) | Repair the CI gates: strict-C99 fileno, cmocka include order, formatting baseline | L1 | Done | 2026-12-06 |
+| [TC-018](TC-018-leaksanitizer-freeze-exemption.md) | Exempt the frozen-parser tests from LeakSanitizer | L1 | Done | 2026-12-06 |
