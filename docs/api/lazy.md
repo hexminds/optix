@@ -40,4 +40,6 @@ Function that returns a default value string. Called only when the option was no
 - Lazy defaults are evaluated after parsing
 - If an option was explicitly set, the lazy function is not called
 - Lazy defaults take precedence over static defaults
+- A config-file value outranks a lazy default (ADR-0006); see [Config API](config.md#precedence-order)
+- A lazy default outranks a declared default and never sets the given flag
 - Setting `fn` to `NULL` clears the lazy default

@@ -47,7 +47,11 @@ Load option values from a configuration file.
 
 1. **Command-line arguments** (highest)
 2. **Environment variables**
-3. **Configuration files** (lowest)
+3. **Configuration files**
+4. **Lazy defaults**
+5. **Declared defaults** (lowest)
+
+A configuration-file value outranks a lazy default: what the operator persisted is a decision, while a lazy default is a fallback the code computes when nothing else is known (ADR-0006). Loading a config file also leaves `default_value` untouched, so help, the man page, and `--json` keep reporting the declared default.
 
 ## Example
 

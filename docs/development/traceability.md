@@ -1,7 +1,7 @@
 ---
 title: Traceability
 doc_id: TRACEABILITY
-version: 0.7
+version: 0.8
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -30,14 +30,14 @@ Maps every requirement in [`requirements.md`](requirements.md) to implementation
 | FR-012 | `src/optix_memory.c`, `src/optix_arena.c`, `src/optix_namespace.c`, `src/optix_parser.c`, `include/optix/optix_arena.h` | `tests/test_memory.c`, `tests/test_arena.c`, `tests/test_subcommand_memory.c` | Covered |
 | FR-013 | `src/optix_color.c` | `tests/test_color.c` | Covered |
 | FR-014 | `src/optix_thread.c` | `tests/test_thread.c` | Covered |
-| FR-015 | `src/optix_lazy.c` | `tests/test_lazy.c` | Covered |
+| FR-015 | `src/optix_lazy.c`, `src/optix_parser.c` | `tests/test_lazy.c`, `tests/test_config_precedence.c` | Covered |
 | FR-016 | `src/optix_batch.c` | `tests/test_batch.c` | Covered |
 | FR-017 | `src/optix_json.c` | `tests/test_json.c` | Covered |
 | FR-018 | `src/optix_manpage.c` | `tests/test_manpage.c` | Covered |
 | FR-019 | `src/optix_i18n.c` | `tests/test_i18n.c` | Covered |
 | FR-020 | `src/optix_plugin.c` | `tests/test_plugin.c` | Covered |
 | FR-021 | `src/optix_validator.c`, `src/optix_validator_extra.c` | `tests/test_validators_extra.c` | Covered |
-| FR-022 | `src/optix_config.c` | `tests/test_config.c` | Covered |
+| FR-022 | `src/optix_config.c`, `src/optix_parser.c` | `tests/test_config.c`, `tests/test_config_precedence.c` | Covered |
 | FR-023 | `src/optix_complete.c` | `tests/test_complete.c`, `tests/test_abbreviation.c`, `examples/completion.c`, `docs/guide/shell-completion.md` | Covered |
 | FR-024 | `src/optix_unicode.c` | `tests/test_unicode.c`, `docs/guide/unicode.md` | Covered |
 | FR-025 | `src/optix_cpp.cpp`, `include/optix/optix.hpp` | `tests/test_cpp.cpp`, `examples/cpp_basic.cpp` | Covered |

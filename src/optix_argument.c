@@ -60,6 +60,7 @@ void optix_free(struct optix *parser) {
         optix_free_internal(opt->dest, a);
         optix_free_internal(opt->metavar, a);
         optix_free_internal(opt->default_value, a);
+        optix_free_internal(opt->config_value, a);
         optix_free_internal(opt->const_value, a);
         optix_free_internal(opt->env_var, a);
         optix_free_internal(opt->pattern, a);
@@ -77,6 +78,7 @@ void optix_free(struct optix *parser) {
         optix_free_internal(opt->dest, a);
         optix_free_internal(opt->metavar, a);
         optix_free_internal(opt->default_value, a);
+        optix_free_internal(opt->config_value, a);
         optix_free_internal(opt->const_value, a);
         optix_free_internal(opt->env_var, a);
         optix_free_internal(opt->pattern, a);

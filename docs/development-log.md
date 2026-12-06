@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.22
+version: 1.23
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -483,3 +483,16 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Deviations**: the test plan predicted 309 text files at the red stage; the measured value was 310 because TC-015 is itself a new English text file. Recorded as measured, not adjusted to match the plan.
 - **Open issues**: `Q-3` and the Meson mirror set remain. Bug ledger is now fully closed through BUG-008.
 - **Commit hash**: `c8ae9e1`, pushed to `origin/master`; the row records the batch as committed rather than pending.
+
+---
+
+## 2026-12-06T20:26:47+08:00 - ADR-0006 ranks a config value above a lazy default; TC-016 implements it
+
+- **Changes**: `struct optix_option` gained a private `config_value` slot (`src/optix_internal.h`); `optix_load_config()` writes it instead of `default_value` (`src/optix_config.c`); `apply_defaults()` lost its two duplicated three-source chains in favour of one `unset_value()` helper that ranks environment, config, lazy, declared (`src/optix_parser.c`); both loops of `optix_free()` release the new slot (`src/optix_argument.c`). New `tests/test_config_precedence.c` (11 cases) is registered in `tests/CMakeLists.txt` and `tests/meson.build`. ADR-0006 is `Accepted`, and the documentation sync covers `input-contract.md` (0.4 -> 0.5, rows 6 and 9, §3, §5 renamed and rewritten, §6 row), `api/config.md` and `api/lazy.md` with `zh-CN` mirrors, `guide/config-files.md` and `guide/lazy.md` with `zh-CN` mirrors, `traceability.md` (0.7 -> 0.8, FR-015 and FR-022 cite the new test), `docs/README.md` (0.8 -> 0.9, ADR-0006 row), `CHANGELOG.md`, this chronicle and the snapshot.
+- **Red stage**: three of the first ten cases failed against the unchanged tree — `test_config_outranks_lazy` (lazy value where config was expected), `test_second_config_wins` (same mismatch) and `test_json_schema_keeps_declared_default`, where the schema reported the config value because `optix_load_config()` had overwritten the declared default. The remaining seven passed, including the environment and token cases, which is the expected shape: the old order already ranked environment highest and config as a declared default.
+- **Green stage**: 11/11, including the added counting-allocator case that proves the new slot is freed with the parser. Debug CTest 32/32 and Release CTest 32/32, both trees configured `OPTIX_WERROR=ON`.
+- **Probe**: `build/probe-q3/probe.exe` was rebuilt against the new static library (`/MD /DOPTIX_STATIC_DEFINE`); both scenarios now print `out=from-config`, where the same probe printed `from-lazy` before the change.
+- **Deviations**: the first ownership case called the internal `optix_new_with_allocator()` without a declaration in scope, so the compiler assumed an `int` return and the pointer was truncated — the test died with cmocka exception 11. Rewritten to use `optix_set_default_allocator()` the way `tests/test_memory.c` does. The card whitelist gained `docs/README.md` after `check_docs` reported the new ADR as a governed document missing from the map; the card records that as a design fix, not a backfill.
+- **Commands and results**: `check_docs` ok (36 docs, 35 ids, 169 links, 324 refs, 6 ADRs, 313 text files, 75 localized pages), `doc_version --check` 2 changed / 0 stale, context budget ok, VitePress `build complete in 20.71s` with no dead-link report.
+- **Open issues**: Meson registration is unexecuted because Meson is not installed; the local ASan tree has no test targets configured, so the ASan/UBSan job remains CI-only for this change. `docs/development-status.md` is at 20,350 bytes of its 20,480-byte cap.
+- **Commit hash**: pending authorization.

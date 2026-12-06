@@ -29,6 +29,7 @@ struct optix_option {
     char *help;
     char *dest;
     char *default_value;
+    char *config_value;
     char *const_value;
     char *metavar;
     bool required;

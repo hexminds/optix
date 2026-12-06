@@ -1,7 +1,7 @@
 ---
 title: Input Contract
 doc_id: INPUT-CONTRACT
-version: 0.4
+version: 0.5
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -41,16 +41,16 @@ Four rules hold for every source:
 | 3 | Positional | a token not consumed as an option; a `-` token counts as an option only when its first letter names a declared short option or its spelling is not a whole number | a `?` positional is skipped when the next token really is an option, and consumes a numeric `-` token; `*` and `+` accept zero or more tokens | a whole-number token whose first letter names no declared short option is a positional value (`-5`, `-0.5`, `-.5`, `-1e3`); every other unregistered `-` token stays a diagnostic (`-q`, `-5x`, `-inf`); a bare token matching a command name is dispatched as a subcommand before positional matching | `OPTIX_ERROR_UNKNOWN` (`unknown option '-q'`), `OPTIX_ERROR_UNEXPECTED_ARGUMENT` (`unexpected positional argument`, also for a numeric token with no free slot), `OPTIX_ERROR_MISSING_ARGUMENT` |
 | 4 | `--` | every following token is forced to positional parsing, whatever its spelling | not applicable | none: the terminator ends option scanning, so `-t`, `-5` and `--tag=x` are data; a token that overflows the positional list still fails | `OPTIX_ERROR_UNEXPECTED_ARGUMENT` |
 | 5 | Environment | `OPTIX_<PREFIX>_<DEST>` or an explicitly named variable; the string is copied into the result with `is_set` left false, and only for options with a destination | an unset variable has no effect; a variable never overrides a value already recorded as set | an empty variable supplies `empty`, not `no value` | none |
-| 6 | Config file | flat `KEY=VALUE` lines; the value is written to `option->default_value`; matching surrounding quotes are stripped | a missing key has no effect; unknown keys are ignored | key matches `dest` or long name, first match wins; ranked below environment and below a lazy default (Q-3) | `OPTIX_ERROR_INVALID_CONFIG` for an unreadable file |
+| 6 | Config file | flat `KEY=VALUE` lines; the value is written to `option->config_value`, a slot separate from the declared default; matching surrounding quotes are stripped | a missing key has no effect; unknown keys are ignored | key matches `dest` or long name, first match wins; ranked below environment and above a lazy default | `OPTIX_ERROR_INVALID_CONFIG` for an unreadable file |
 | 7 | Response file | `@file` tokens are spliced into `argv` before the parse loop when `fromfile_prefix_chars` is set | an empty file contributes no token | spliced tokens follow every rule above, so they count as given; a `--` inside the file ends option scanning for the spliced tokens | inherits the diagnostic of whichever spliced token fails |
 | 8 | Subcommand | tokens after the command name are parsed by the child parser, and child values transfer into the parent result | not applicable | a bare token equal to a command name is dispatched before positional matching, so a positional value with that spelling needs `--` | child diagnostic, surfaced unchanged |
-| 9 | Defaults (declared or lazy) | computed at parse time only when the option is not given | with no default the option stays `absent` | a lazy default outranks a config-supplied default (Q-3); defaults never set the given flag | `OPTIX_ERROR_INVALID_VALUE` (`invalid default value for '<name>'`) |
+| 9 | Defaults (declared or lazy) | computed at parse time only when the option is not given | with no default the option stays `absent` | a config-supplied value outranks a lazy default, which outranks a declared default; defaults never set the given flag | `OPTIX_ERROR_INVALID_VALUE` (`invalid default value for '<name>'`) |
 
 ## 3. Precedence
 
-Token > environment > lazy default > config value > declared default.
+Token > environment > config value > lazy default > declared default.
 
-Derived from `apply_defaults()`: an environment value arrives as `string_value` and is used first, then `lazy_default_fn`, then `default_value`, which `optix_load_config()` overwrites. Q-3 asks whether lazy-before-config is intended or an accident of ordering.
+Derived from `apply_defaults()`: an environment value arrives as `string_value` and is used first, then `config_value` (written only by `optix_load_config()`), then `lazy_default_fn`, then `default_value`. ADR-0006 fixed the rank of the middle two; before it, config shared the `default_value` slot and therefore lost to a lazy default.
 
 ## 4. Diagnostics
 
@@ -64,15 +64,15 @@ Derived from `apply_defaults()`: an environment value arrives as `string_value` 
 | `OPTIX_ERROR_INVALID_CONFIG` | per `optix_load_config()` | unreadable config file |
 | `OPTIX_ERROR_INVALID_VALUE` | `invalid default value for '<name>'` | default conversion failure |
 
-## 5. Open questions
+## 5. Questions raised and settled
 
-| ID | Question | Affected source | Deciding card |
+Each question below was opened with this page and closed by its own decision and card; none may be settled by implementation accident.
+
+| ID | Question | Affected source | Resolution |
 | --- | --- | --- | --- |
-| Q-1 | How should a negative number be accepted as a positional value? | positional | resolved: ADR-0005 and TC-014 |
-
-| Q-3 | Should a config-file value override a lazy default? Current order prefers the lazy default. | config, defaults | a dedicated card |
-
-Q-2 is resolved: TC-013 makes `--` suppress the `-` heuristic for every following token. Q-1 is resolved: ADR-0005 admits a whole-number token as a positional value when its first letter names no declared short option, and TC-014 implements it. Q-3 is settled by its own card; none of them may be settled by implementation accident.
+| Q-1 | How should a negative number be accepted as a positional value? | positional | ADR-0005 and TC-014: a whole-number token whose first letter names no declared short option is a positional value |
+| Q-2 | Does `--` suppress the option-shape heuristic? | positional, `--` | TC-013: every post-terminator token is positional |
+| Q-3 | Should a config-file value override a lazy default? | config, defaults | ADR-0006 and TC-016: yes; the chain is token > environment > config > lazy > declared |
 
 ## 6. Implementation status
 
@@ -88,3 +88,4 @@ TC-012 implemented rows 1 and 2 as written; the rows below record what changed a
 | "Was it given?" | no accessor existed, and `is_set` was also set by default application | fixed: `optix_was_given()` reads the dedicated `given` flag |
 | Positional `-5` without `--` | option-shaped tokens rejected (Q-1) | fixed by TC-014 (ADR-0005): a whole-number token naming no declared short option is a positional value; `-q`, `-5x` and `-inf` stay `OPTIX_ERROR_UNKNOWN`, and a numeric token with no free slot reports `OPTIX_ERROR_UNEXPECTED_ARGUMENT` |
 | `--` followed by `-t`, `-5`, `--tag=x` | reported `unexpected positional argument` | fixed by TC-013: every post-terminator token is positional |
+| Config value versus lazy default | config was written into `default_value`, so a lazy default silently won (Q-3) | fixed by TC-016 (ADR-0006): config has its own slot and ranks directly below environment, and the declared default is no longer overwritten |

@@ -13,7 +13,11 @@ Configuration files allow users to persist commonly-used options. The precedence
 
 1. **Command-line arguments** (highest priority)
 2. **Environment variables**
-3. **Configuration files** (lowest priority)
+3. **Configuration files**
+4. **Lazy defaults**
+5. **Declared defaults** (lowest priority)
+
+A configuration-file value outranks a lazy default, because a persisted value is a decision while a lazy default is a fallback the code computes (ADR-0006).
 
 ## Loading Config Files
 
@@ -125,7 +129,9 @@ void load_config(struct optix *parser) {
 
 ## Notes
 
-- Config file values are treated as if they appeared on the command line
+- A config-file value is used when the option is not given on the command line; it does not mark the option as given
 - Command-line arguments always override config file values
 - Environment variables (when configured) override config file values
+- A config file value overrides a lazy default and a declared default
+- Loading a config file leaves the declared default intact, so `--json` and the man page still report it
 - If the config file doesn't exist, `optix_load_config` returns an error (which you can safely ignore)

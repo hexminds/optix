@@ -648,6 +648,19 @@ static int apply_default_value(struct optix *parser, struct optix_option *opt,
     return 0;
 }
 
+/* Resolve the value an unset destination receives. Sources rank from highest
+ * to lowest: environment, config file, lazy default, declared default. */
+static const char *unset_value(struct optix_option *opt,
+                               const optix_value *val) {
+    if (val && val->string_value)
+        return val->string_value;
+    if (opt->config_value)
+        return opt->config_value;
+    if (opt->lazy_default_fn)
+        return opt->lazy_default_fn(opt->lazy_default_data);
+    return opt->default_value;
+}
+
 static int apply_defaults(struct optix *parser, struct optix_result *result) {
     for (size_t i = 0; i < parser->option_count; i++) {
         struct optix_option *opt = &parser->options[i];
@@ -656,14 +669,7 @@ static int apply_defaults(struct optix *parser, struct optix_result *result) {
 
         optix_value *val = optix_result_find(result, opt->dest);
         if (!val || !val->is_set) {
-            const char *default_val = NULL;
-            if (val && val->string_value) {
-                default_val = val->string_value;
-            } else if (opt->lazy_default_fn) {
-                default_val = opt->lazy_default_fn(opt->lazy_default_data);
-            } else {
-                default_val = opt->default_value;
-            }
+            const char *default_val = unset_value(opt, val);
             if (default_val &&
                 apply_default_value(parser, opt, default_val, result) != 0) {
                 return -1;
@@ -678,14 +684,7 @@ static int apply_defaults(struct optix *parser, struct optix_result *result) {
 
         optix_value *val = optix_result_find(result, opt->dest);
         if (!val || !val->is_set) {
-            const char *default_val = NULL;
-            if (val && val->string_value) {
-                default_val = val->string_value;
-            } else if (opt->lazy_default_fn) {
-                default_val = opt->lazy_default_fn(opt->lazy_default_data);
-            } else {
-                default_val = opt->default_value;
-            }
+            const char *default_val = unset_value(opt, val);
             if (default_val &&
                 apply_default_value(parser, opt, default_val, result) != 0) {
                 return -1;

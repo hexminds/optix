@@ -27,6 +27,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - One leading `=` is now a separator for every short option, so `-I=path` matches `-Ipath`; an optional-argument option that shares its word with another option letter (`-vt`, `-vta`) is rejected with `OPTIX_ERROR_OPTION_NOT_STANDALONE`.
 - Subcommand parse results now transfer value ownership to the parent result when both results use the same allocator; mixed-allocator parses still copy values with the parent allocator.
 - A token that is entirely a number and whose first letter names no declared short option is now a positional value, so `-5`, `-0.5`, `-.5`, and `-1e3` fill a positional slot without `--`. Unregistered non-numeric spellings (`-q`, `-5x`, `-inf`) still fail with `OPTIX_ERROR_UNKNOWN`, a declared digit option still wins, and a numeric token with no free positional slot reports `OPTIX_ERROR_UNEXPECTED_ARGUMENT`.
+- A configuration-file value now outranks a lazy default and a declared default, while staying below the environment: the order is command line, environment, config file, lazy default, declared default. `optix_load_config()` no longer overwrites the declared default, so help, the man page, and `--json` keep reporting it.
 
 ### Fixed
 

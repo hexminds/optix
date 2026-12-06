@@ -159,8 +159,8 @@ optix_error_code optix_load_config(struct optix *parser, const char *filename) {
             struct optix_option *opt = &parser->options[i];
             if ((opt->dest && optix_streq(opt->dest, key)) ||
                 (opt->long_name && optix_streq(opt->long_name, key))) {
-                optix_free_internal(opt->default_value, a);
-                opt->default_value = optix_strdup(value, a);
+                optix_free_internal(opt->config_value, a);
+                opt->config_value = optix_strdup(value, a);
                 break;
             }
         }

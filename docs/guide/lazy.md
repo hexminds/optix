@@ -52,6 +52,7 @@ int main(int argc, const char **argv) {
 - Lazy defaults are evaluated **after** parsing, during the apply_defaults phase
 - If an option was explicitly set on the command line, the lazy function is **not** called
 - If both a static default and a lazy default are set, the lazy default takes precedence
+- A config-file value outranks a lazy default; the full order is command line, environment, config file, lazy default, declared default (ADR-0006)
 - Setting `fn` to `NULL` clears the lazy default
 
 ## API

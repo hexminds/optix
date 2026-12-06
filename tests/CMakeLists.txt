@@ -30,6 +30,7 @@ set(TEST_SOURCES
   test_plugin.c
   test_validators_extra.c
   test_config.c
+  test_config_precedence.c
   test_complete.c
   test_unicode.c
   test_main.c
