@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.27
+version: 1.28
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -54,7 +54,7 @@ source_of_truth: true
 | 2026-12-06 | ADR-0006 / TC-016 | Q-3 closed: a config-file value now ranks below the environment and above both defaults, so the chain is token > environment > config > lazy > declared. `struct optix_option` gained a private `config_value` slot, `optix_load_config()` writes it instead of `default_value`, and one `unset_value()` helper ranks the four sources for options and positionals. New `tests/test_config_precedence.c` failed 3 of 10 before the change and passes 11/11 after, including a counting-allocator balance case; Debug and Release CTest 32/32 each; the site build renders 151 pages. Committed as `7e87aa9` and pushed. |
 | 2026-12-06 | TC-017 / CI repair | The pipeline had never been green: strict C99 hid `fileno` (nine jobs), `cmocka.h`'s `fail()` macro broke `<ios>` in the C++ test (MSVC, macOS), the Formatting gate reported 4,002 violations (3,245 of them vendored), and Deploy Docs 404'd because the repository had no Pages site. Fixed by a guarded `_POSIX_C_SOURCE`, an include reorder, a reformat of the 14 first-party files under the pinned 22.1.3, `tests/vendor` pruned from the gate, and Pages enabled with `build_type: workflow`. Debug and Release CTest 32/32; BUG-009 to BUG-012 recorded. Committed as `2a5acec`. |
 | 2026-12-06 | TC-018 / BUG-013 | `Linux Clang ASAN` was the last red job: `test_thread` leaks 9,299 B in 46 blocks because five cases freeze a parser and then call `optix_free()`, which the documented contract makes a no-op on a frozen parser. Leak detection is now off for that one binary only (`ASAN_OPTIONS=detect_leaks=0`, mirrored in Meson); the other 31 keep it. Committed as `1706e4e`; the run on it made all 11 CI jobs green. |
-| 2026-12-06 | TC-019 / BUG-014 | `Deploy Docs` died at `Install dependencies`: `docs/bun.lock` asked for `optix@2.0.1`, which does not exist. The entry's hash equals `argparse@2.0.1` and its sort position is `argparse`'s, so the lockfile had that dependency renamed. Three lines restored; a frozen install succeeds, a second install reports no changes, and the build renders 151 pages. |
+| 2026-12-06 | TC-019 / BUG-014 | `Deploy Docs` died at `Install dependencies`: `docs/bun.lock` asked for `optix@2.0.1`, which does not exist. The entry's hash equals `argparse@2.0.1` and its sort position is `argparse`'s, so the lockfile had that dependency renamed. Three lines restored; frozen install and a 151-page build pass; committed as `2c230f1`, and `https://hexminds.github.io/optix/` serves it. |
 
 ## Key facts (basis for planning)
 

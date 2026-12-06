@@ -56,9 +56,10 @@ L1. One generated file changes in three lines; no source, header, dependency req
 - [x] A second `bun install` reports no changes, so no other entry is fabricated.
 - [x] `bun run docs:build` emits 151 pages and the sitemap.
 - [x] BUG-014 records symptom, root cause, fix, verification and lesson.
-- [ ] The `Deploy Docs` job on the pushed commit deploys and `https://hexminds.github.io/optix/` returns the site.
-- [ ] Commit message carries the type prefix and the card anchor.
+- [x] The `Deploy Docs` job on the pushed commit deploys and `https://hexminds.github.io/optix/` returns the site.
+- [x] Commit message carries the type prefix and the card anchor: `2c230f1`.
 
 ## Actual changes / Deviations (fill in on completion)
 
 - Implemented as designed; three lines changed, no deviation. `bun 1.4.5` was installed through npm with `--allow-scripts=bun` so the reproduction used the same version the workflow installs.
+- Published: run `47652744899` on `2c230f1` completed `build-docs` in 33 s and `Deploy` in 8 s; `https://hexminds.github.io/optix/` returns 200 with the expected title, and `/zh-CN/` and `/api/options` also return 200. The only annotation is the runner's Node 20 deprecation note for `actions/upload-artifact@v4`, which is upstream, not a defect here.

@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.27
+version: 1.28
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-06
@@ -508,7 +508,7 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Records**: card TC-017 (L1, Done) carries the design and the whitelist; BUG-009 to BUG-012 are in the ledger with symptom, root cause, fix, verification and lesson; the snapshot records that the pipeline was red from the baseline until this batch.
 - **Deviations**: the two source fixes were applied while reproducing the failure, before the card existed; the card records that ordering violation instead of backfilling the design. The first reformat pass wrote `include/optix/optix.hpp` as CRLF (clang-format derived the ending from a mixed file); it was normalized back to LF before staging, so the commit carries LF only, matching `.gitattributes` `* text=auto eol=lf`.
 - **Open issues**: the Formatting gate now passes locally, but only a CI run proves the Linux, macOS and sanitizer jobs; the Meson mirror set remains unexecuted; `docs/development-status.md` is at 20,279 of its 20,480-byte cap.
-- **Commit hash**: pending authorization.
+- **Commit hash**: `2a5acec`, pushed to `origin/master`; the run on it (`47650763284`) left only the ASan job red, and TC-018 closed that.
 
 ---
 
@@ -521,7 +521,7 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Records**: card TC-018 (L1, Done) carries the design, the four rejected alternatives (drop the freeze guard, split the binary, arena-back the allocator, leave the job red) and the whitelist; BUG-013 is in the ledger with the measured composition; the snapshot gains the row and moves to 1.26.
 - **Deviations**: none. `tests/meson.build` was mirrored even though Meson has no sanitizer configuration, so the statement does not exist in one build system only.
 - **Open issues**: only a CI run proves the `Linux Clang ASAN` job; the Meson mirror set (TC-010, TC-012, TC-013, TC-014, TC-016, TC-018) remains unexecuted because no Meson is installed; `docs/development-status.md` is at 20,261 of its 20,480-byte cap.
-- **Commit hash**: pending authorization.
+- **Commit hash**: `1706e4e`, pushed to `origin/master`; the run on it (`47651671943`) made all eleven CI jobs green, the first time the pipeline passed.
 
 ---
 
@@ -533,5 +533,5 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Tooling**: `bun 1.4.5` — the same version `oven-sh/setup-bun@v2` installs — was added locally through `npm install -g --allow-scripts=bun bun`, after the first `npm install -g bun` left the postinstall blocked and produced no binary, so the reproduction and the fix ran on the CI version rather than a different one.
 - **Verification**: `bun install --frozen-lockfile` reported `1 package installed`; a second plain `bun install` reported `Checked 209 installs across 256 packages (no changes)`, which also proves no other entry is fabricated; `bun run docs:build` completed in 21.37 s and emitted 151 HTML pages plus the sitemap. `check_docs` ok, `doc_version --check` 0 stale, context budget ok. The published proof is the `Deploy Docs` run on this commit.
 - **Records**: card TC-019 (L1, Done), BUG-014 with the hash comparison as evidence, snapshot 1.26 to 1.27 (two older rows compressed to keep the 20 KB cap), and this entry. The root repository `hexminds/hexminds.github.io` stays empty and untouched: cross-repository writes are not allowed from this session, and the agreed model is per-project deployment with the root repository as a portal.
-- **Open issues**: the portal repository has no default branch and no Pages site yet; it needs a first commit plus its own workflow, which belongs to a session opened in that repository or to an explicit instruction here. `docs/development-status.md` sits at 20,412 bytes of 20,480.
-- **Commit hash**: pending authorization.
+- **Open issues**: the portal repository has no default branch and no Pages site yet; it needs a first commit plus its own workflow, which belongs to a session opened in that repository or to an explicit instruction here. `docs/development-status.md` sits at 20,432 bytes of 20,480.
+- **Commit hash**: `2c230f1`, pushed to `origin/master`; the run on it (`47652744899`) completed `build-docs` in 33 s and `Deploy` in 8 s, and `https://hexminds.github.io/optix/` answers 200 with `/zh-CN/` and `/api/options` also 200.
