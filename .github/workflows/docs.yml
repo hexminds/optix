@@ -3,6 +3,25 @@ name: Deploy Docs
 on:
   push:
     branches: [master]
+    # The site is built only from docs/. A path triggers a build when it
+    # matches the positive pattern and no later negation; every path outside
+    # docs/ is therefore skipped, and no library, test or record commit can
+    # queue a deployment. The negations mirror srcExclude in
+    # docs/.vitepress/config.ts, which keeps internal material out of the
+    # site. Keep the two lists in step: a page that leaves srcExclude must
+    # lose its negation here, or it will not publish until the next
+    # published change. workflow_dispatch below stays unconditional.
+    paths:
+      - 'docs/**'
+      - '!docs/README.md'
+      - '!docs/development-status.md'
+      - '!docs/development-log.md'
+      - '!docs/development/**'
+      - '!docs/process/**'
+      - '!docs/plan/**'
+      - '!docs/adr/**'
+      - '!docs/zh-CN/TRANSLATION.md'
+      - '.github/workflows/docs.yml'
   workflow_dispatch:
 
 permissions:

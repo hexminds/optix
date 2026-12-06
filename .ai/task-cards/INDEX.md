@@ -21,3 +21,4 @@
 | [TC-017](TC-017-ci-gate-repair.md) | Repair the CI gates: strict-C99 fileno, cmocka include order, formatting baseline | L1 | Done | 2026-12-06 |
 | [TC-018](TC-018-leaksanitizer-freeze-exemption.md) | Exempt the frozen-parser tests from LeakSanitizer | L1 | Done | 2026-12-06 |
 | [TC-019](TC-019-docs-lockfile-repair.md) | Repair the docs lockfile so Deploy Docs can publish | L1 | Done | 2026-12-06 |
+| [TC-020](TC-020-docs-deploy-trigger-scope.md) | Build and deploy the site only when published content changes | L1 | Done | 2026-12-06 |
