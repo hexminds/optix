@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.40
+version: 1.41
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-07
@@ -644,6 +644,16 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Verification**: red stage `python tests/check_optix_init.py` failed all 11 cases with 34 assertions because `tools/optix` did not exist; green stage passed 11/11. A generated C project configured, built (62 steps), passed CTest 1/1, and printed two greeting lines for `capp World -n 2`. A generated C++ project built (62 steps), passed CTest 1/1, and printed `[1] Hello, Alice!` / `[2] Hello, Alice!` for `hello Alice -n 2 -v`. A package-mode project configured against a staged `cmake --install` prefix, built (6 steps), passed CTest 1/1, and printed `Hello, Bob!` for `packaged Bob`. `check_optix_init` 11/11; `check_docs` 42 docs / 41 ids / 180 links / 463 refs / 12 ADRs / 40 indexed / 351 text files / 77 localized pages; `doc_version` 4 changed, 0 stale; `check_context_budget` 18.6 KB / 20 KB and boot 9,783 / 20,000 tokens; VitePress built 153 Markdown files in 15.51 s.
 - **Records**: ADR-0012, TC-027, `docs/adr/README.md` 1.2, `docs/README.md` 1.5, `development/scope.md` 0.3, `development/requirements.md` 0.2, `development/traceability.md` 0.9, status 1.40, this log 1.40, `SESSION-20261207-01.md`.
 - **Open issues**: BUG-017 (C++ Group and validator stubs) remains open; the npm audit findings and the `setup-node@v4` Node 20 annotation remain follow-ups. Additional build systems for `init` are a planned extension, not a defect.
-- **Commit hash**: not yet committed in this session.
+- **Commit hash**: `7427b24`, committed without push.
+
+## 2026-12-07T01:10:00+08:00 - TC-028 makes optix directly runnable
+
+- **Report**: `optix init` required a `python` prefix, and Windows cannot execute the extensionless script directly. The maintainer asked for direct invocation and chose both a repository launcher and an installed command.
+- **Decision**: keep the implementation in `tools/optix_cli.py`; add `tools/optix` (Unix) and `tools/optix.cmd` (Windows) launchers; declare an installable `optix` console script in `pyproject.toml` with `package-dir = {"" = "tools"}`. ADR-0012 is amended in place; scaffolding behavior, flags, and templates are unchanged.
+- **Changes**: moved the 772-line implementation to the importable module, replaced `tools/optix` with a thin launcher, added `tools/optix.cmd`, `pyproject.toml`, one launcher test case, the EN/ZH "run without python" section, and the requirement/traceability evidence.
+- **Verification**: red launcher case failed with 3 missing files; green 12/12. `tools\optix.cmd --version` printed `optix 0.1.0` and created a project. A temporary venv installed the package, built `optix_tools-0.1.0-py3-none-any.whl` (8,207 bytes), created `optix.exe`, and that command ran `--version` plus `init installed-app` from another directory. Documentation gates and the site build are recorded in `SESSION-20261207-02.md`.
+- **Records**: ADR-0012 0.2, TC-028, requirements 0.3, traceability 1.0, status 1.41, this log 1.41.
+- **Open issues**: BUG-017 remains open; TC-028 is not committed.
+- **Commit hash**: TC-027 is `7427b24`; TC-028 is uncommitted.
 
 

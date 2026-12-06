@@ -19,12 +19,47 @@ CMake 构建，并自带一个 CTest 冒烟测试。这是从安装好工具链�
 - C99 或 C++20 编译器
 - 生成项目使用 FetchContent 时需要 Git
 
+## 不写 `python` 也能运行
+
+在仓库克隆目录中可以直接使用启动器：
+
+```sh
+# Windows
+tools\optix.cmd init myapp
+
+# Unix：先赋予一次可执行权限，然后运行
+chmod +x tools/optix
+tools/optix init myapp
+```
+
+把 `tools` 目录加入 `PATH` 后，无需安装即可在任意目录输入 `optix init`。
+
+如果要安装到 Python 环境，在仓库根目录执行：
+
+```sh
+pipx install .
+# 或者
+python -m pip install --user .
+```
+
+之后在任意目录都可以使用 `optix init myapp`。拉取新代码后，用
+`pipx install --force .` 或 `python -m pip install --user --force-reinstall .`
+重新安装。
+
+原有的 `python tools/optix init myapp` 方式仍然可用。
+
 ## 创建项目
 
 在本仓库的克隆目录中运行：
 
 ```sh
 python tools/optix init myapp
+```
+
+或者，在启用上面的启动器后运行：
+
+```sh
+optix init myapp
 ```
 
 命令会依次询问项目名、语言、构建系统和依赖模式，然后写入项目。直接按回车

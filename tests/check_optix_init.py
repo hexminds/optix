@@ -208,6 +208,30 @@ def case_top_level_version(failures: list[str], tmp: Path) -> None:
            "optix --version does not print the tool name", failures)
 
 
+def case_launchers(failures: list[str], tmp: Path) -> None:
+    del tmp
+    cmd = ROOT / "tools" / "optix.cmd"
+    expect(cmd.is_file(), "missing Windows launcher: tools/optix.cmd", failures)
+    if cmd.is_file():
+        expect("%~dp0optix" in read(cmd),
+               "Windows launcher does not resolve its own directory", failures)
+
+    module = ROOT / "tools" / "optix_cli.py"
+    expect(module.is_file(), "missing importable module: tools/optix_cli.py", failures)
+    if module.is_file():
+        expect("def main(" in read(module),
+               "importable module does not expose main()", failures)
+
+    pyproject = ROOT / "pyproject.toml"
+    expect(pyproject.is_file(), "missing installable project: pyproject.toml", failures)
+    if pyproject.is_file():
+        text = read(pyproject)
+        expect('optix = "optix_cli:main"' in text,
+               "pyproject.toml does not declare the optix entry point", failures)
+        expect('package-dir = {"" = "tools"}' in text,
+               "pyproject.toml does not map the module directory", failures)
+
+
 def case_non_tty_defaults(failures: list[str], tmp: Path) -> None:
     target = tmp / "noninteractive"
     proc = run(["init", str(target)])
@@ -231,6 +255,7 @@ CASES = (
     ("invalid name", case_invalid_name),
     ("help", case_help),
     ("top-level version", case_top_level_version),
+    ("launchers", case_launchers),
     ("non-TTY defaults", case_non_tty_defaults),
 )
 

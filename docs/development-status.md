@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.40
+version: 1.41
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-07
@@ -62,6 +62,7 @@ source_of_truth: true
 | 2026-12-06 | subcommands guide | Documented the first-non-option rule, the measured placement table for git, npm, cargo, go, docker, kubectl, and argparse, the design rationale, and the interactions with `--`, response files, parent options, and unknown commands in both locales. |
 | 2026-12-06 | ADR-0011 / TC-026 | Docs toolchain moved from Bun to Node.js 24 LTS + npm: `package-lock.json` replaces `bun.lock`, CI uses `setup-node` + `npm ci`, direct deps stay at VitePress 1.6.4 and llms 1.14.0. Build passes with 152 pages / 153 HTML / 152 sitemap URLs; docs gates pass. Deploy Docs run 47672093838 succeeded; site returns 200; `setup-node@v4` reports a Node 20 deprecation annotation. |
 | 2026-12-07 | ADR-0012 / TC-027 | Added `tools/optix init`, a standard-library scaffolding command for layered C/C++ CMake projects. Interactive prompts, flag overrides, `-y`, FetchContent default, `--optix-package`, and a CMake renderer registry. New `tests/check_optix_init.py` 11/11; generated C and C++ projects build and pass CTest; package mode builds against a staged install; EN/ZH guide and sidebars added. |
+| 2026-12-07 | ADR-0012 / TC-028 | `optix init` now runs without a `python` prefix: logic moved to `tools/optix_cli.py`, with `tools/optix` and `tools/optix.cmd` repository launchers plus an installable `optix` console script in `pyproject.toml`. `check_optix_init` 12/12; `.cmd` launcher works; installed command ran `--version` and `init` from another directory. |
 
 ## Key facts (basis for planning)
 
@@ -70,7 +71,7 @@ source_of_truth: true
 - **User docs**: VitePress under `docs/` (`index.md`, `guide/`, `api/`, `examples/`), excluded from the governed document set and from gate checks. `docs/development/` is governed and excluded from publication via `srcExclude`.
 - **Builds**: CMake primary (`CMakeLists.txt`), with Meson, xmake, and Conan metadata also present. CI matrix covers Linux GCC/Clang (with ASan/UBSan), macOS Clang, and Windows MSVC.
 - **Dependencies**: C standard library only; helper scripts use the Python 3 standard library only (INV-05).
-- **Developer tooling**: `tools/optix init` is a Python 3 standard-library scaffolder for layered C/C++ CMake projects. It is not installed with the library; `tests/check_optix_init.py` covers its command surface, and generated C, C++, and package-mode projects were built and CTest-run.
+- **Developer tooling**: `tools/optix_cli.py` implements the Python 3 standard-library scaffolder for layered C/C++ CMake projects. It runs through `tools/optix` or `tools/optix.cmd` without a `python` prefix, and `pyproject.toml` declares an installable `optix` console script. It is not installed with the library; `tests/check_optix_init.py` covers its command surface, and generated C, C++, and package-mode projects were built and CTest-run.
 - **AI collaboration records**: `AGENTS.md` is the single entry point; `.ai/` holds handoffs, cards and the bug ledger; `docs/development-status.md` and `docs/development-log.md` hold state and history. `.workbuddy/` is a tool-local runtime with no project state, and `.local/environment.md` holds per-machine toolchain facts only.
 
 ## Next steps (suggested order)

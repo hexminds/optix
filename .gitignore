@@ -14,6 +14,10 @@ cmake-build-*/
 .temp/
 .tmp/
 
+# Python packaging
+*.egg-info/
+dist/
+
 # Compiled files
 *.o
 *.obj

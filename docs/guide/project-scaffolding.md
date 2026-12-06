@@ -20,12 +20,49 @@ uses only the Python 3 standard library.
 - A C99 or C++20 compiler
 - Git when the generated project uses FetchContent
 
+## Run without `python`
+
+From a clone, use the repository launcher:
+
+```sh
+# Windows
+tools\optix.cmd init myapp
+
+# Unix: make it executable once, then run it
+chmod +x tools/optix
+tools/optix init myapp
+```
+
+Adding the `tools` directory to your `PATH` lets you type `optix init` from any
+directory without installing anything.
+
+To install the command into your Python environment, run this from the
+repository root:
+
+```sh
+pipx install .
+# or
+python -m pip install --user .
+```
+
+After that, `optix init myapp` works from any directory. Reinstall after
+pulling changes with `pipx install --force .` or
+`python -m pip install --user --force-reinstall .`.
+
+The original `python tools/optix init myapp` form keeps working.
+
 ## Create a project
 
 Run the command from a clone of the repository:
 
 ```sh
 python tools/optix init myapp
+```
+
+or, after enabling one of the launchers above:
+
+```sh
+optix init myapp
 ```
 
 The command asks for the project name, language, build system, and dependency

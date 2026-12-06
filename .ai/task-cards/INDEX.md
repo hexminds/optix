@@ -29,3 +29,4 @@
 | [TC-025](TC-025-subcommand-first-non-option.md) | Recognize a subcommand only at the first non-option token | L2 | Done | 2026-12-06 |
 | [TC-026](TC-026-node-npm-docs-toolchain.md) | Use Node.js and npm for the documentation site | L2 | Confirmed | 2026-12-06 |
 | [TC-027](TC-027-project-scaffolding-tool.md) | Add an optix init project scaffolding tool | L3 | Done | 2026-12-07 |
+| [TC-028](TC-028-direct-optix-command.md) | Make the optix developer command directly runnable | L2 | Done | 2026-12-07 |

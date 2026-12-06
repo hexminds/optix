@@ -15,7 +15,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - `optix_was_given()` reports whether a command-line token supplied a destination, so "no value" is distinguishable from "never supplied" when defaults, environment, or config files also set a value.
 - Opt-in `optix_arena` allocator adapter with create/destroy/reset/bytes-used and a borrowed `optix_allocator` view, documented in both language editions.
 - A dedicated English and Chinese "getopt and getopt_long comparison" guide that lists every shared behavior and every difference with runnable examples, a migration checklist, and an error-code mapping.
-- `optix init`, a Python standard-library developer tool that interactively scaffolds a layered C or C++ CMake project using optix. It accepts flags for every answer, takes defaults with `-y`, fetches a pinned release with FetchContent by default, and can use an installed package with `--optix-package`.
+- `optix init`, a Python standard-library developer tool that interactively scaffolds a layered C or C++ CMake project using optix. It accepts flags for every answer, takes defaults with `-y`, fetches a pinned release with FetchContent by default, and can use an installed package with `--optix-package`. The command runs through `tools/optix.cmd` or `tools/optix` without a `python` prefix, and `pyproject.toml` declares an installable `optix` console script for use from any directory.
 
 ### Changed
 

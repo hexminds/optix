@@ -1,7 +1,7 @@
 ---
 title: Traceability
 doc_id: TRACEABILITY
-version: 0.9
+version: 1.0
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-07
@@ -42,7 +42,7 @@ Maps every requirement in [`requirements.md`](requirements.md) to implementation
 | FR-024 | `src/optix_unicode.c` | `tests/test_unicode.c`, `docs/guide/unicode.md` | Covered |
 | FR-025 | `src/optix_cpp.cpp`, `include/optix/optix.hpp` | `tests/test_cpp.cpp`, `examples/cpp_basic.cpp` | Covered |
 | FR-026 | `src/optix_version.c`, `include/optix/optix_version.h` | `tests/test_main.c` | Covered |
-| FR-027 | `tools/optix` | `tests/check_optix_init.py`; generated C/C++ projects built and CTest-run | Covered |
+| FR-027 | `tools/optix_cli.py`; `tools/optix`; `tools/optix.cmd`; `pyproject.toml` | `tests/check_optix_init.py`; generated C/C++ projects built and CTest-run; installed console script run from another directory | Covered |
 | NFR-001 | `CMakeLists.txt`, `optix.hpp` | CI matrix (`.github/workflows/ci.yml`) | Covered |
 | NFR-002 | `.github/workflows/ci.yml` | 7 CI jobs incl. ASan/UBSan | Covered |
 | NFR-003 | `CMakeLists.txt`, `conanfile.py`, `vcpkg.json` | Dependency lists; `tools/check_context_budget.py` uses stdlib only | Covered |
