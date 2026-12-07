@@ -1441,7 +1441,7 @@ int main(void)
 
 ## 31. 与 getopt 和 getopt_long 的差异
 
-optix 实现了常见的 `getopt`/`getopt_long` 命令行语法，但对若干歧义场景采用不同规则，并通过结果对象报告失败。专门的 [getopt 与 getopt_long 对比](./getopt-comparison) 页面逐一列出了相同行为、所有差异和可运行示例，包括 `=`、负数、缩写、重排、单横线长名称和错误映射。
+optix 实现了常见的 `getopt`/`getopt_long` 命令行语法，但对若干歧义场景采用不同规则，并通过结果对象报告失败。专门的 [getopt 与 getopt_long 对比](./getopt-comparison) 页面逐一列出了相同行为、所有差异和可运行示例，包括 `=`、负数、缩写、重排、单横线长名称和错误映射。配套的 [argparse 与 getopt 对比](./argparse-comparison) 页面补充 cofyc/argparse 这一维度，并汇总三方视角。
 
 最可能改变现有命令行的差异如下：
 

@@ -5,7 +5,7 @@ description: "optix 与 getopt、getopt_long 的相同行为和全部差异，�
 
 # getopt 与 getopt_long 对比
 
-这个页面面向两种情况：你正在移植现有的 `getopt`/`getopt_long` 程序，或者需要确认一条在其中一个解析器中可用的命令行，在另一个解析器中是否表现一致。下面每个差异都给出了具体命令和两个解析器各自得到的值。
+这个页面面向两种情况：你正在移植现有的 `getopt`/`getopt_long` 程序，或者需要确认一条在其中一个解析器中可用的命令行，在另一个解析器中是否表现一致。下面每个差异都给出了具体命令和两个解析器各自得到的值。配套的 [argparse 与 getopt 对比](./argparse-comparison) 页面补充 cofyc/argparse，并汇总三方视角。
 
 示例假设：
 

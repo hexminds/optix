@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.42
+version: 1.43
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-07
@@ -704,6 +704,15 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Artifacts**: rebuilt wheel 11,058 bytes and sdist 15,862 bytes; `twine check` passed both.
 - **Records**: TC-032, ADR-0012 0.3, requirements 0.4, traceability 1.1, status 1.42, log 1.42, `SESSION-20261207-05.md`.
 - **Open issues**: BUG-017 remains open; all TC-029–TC-032 records are uncommitted; `7427b24` and `1e71b10` remain unpushed.
+- **Commit hash**: not committed.
+
+## 2026-12-07T05:10:00+08:00 - Added the argparse comparison guide
+
+- **Report**: the user site had a getopt comparison page but no cofyc/argparse axis, so a new bilingual page was drafted.
+- **Changes**: added `docs/guide/argparse-comparison.md` and its zh-CN mirror, both sidebar entries, and refreshed the parity/build evidence in `TRANSLATION.md`. Review corrected four cofyc/argparse claims against the v1.0.0 and v1.1.0 sources: flags cluster, a short `=` is kept, integers and floats use `strtol`/`strtof` with `ERANGE` handling, and `arg_count` does not exist. Restored the four-space indentation in `docs/.vitepress/config.ts` and `locales/zh-CN.ts` so each diff is one sidebar line.
+- **Verification**: `check_docs` reports 42 docs / 180 links / 78 localized pages; `doc_version --check` and `check_context_budget` pass; `git diff --check` is clean; the VitePress build produces 157 HTML pages with the new EN/ZH routes.
+- **Records**: status 1.43, this log 1.43, `SESSION-20261207-06.md`.
+- **Open issues**: BUG-017 remains open; TC-029 through TC-032 remain uncommitted; `7427b24` and `1e71b10` remain unpushed.
 - **Commit hash**: not committed.
 
 

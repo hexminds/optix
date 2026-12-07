@@ -8,7 +8,9 @@ description: "How optix compares with getopt and getopt_long, with a runnable ex
 This page is for two situations: you are porting an existing `getopt` or
 `getopt_long` program, or you need to know whether a command line that works
 with one parser behaves the same with the other. Every difference below has a
-concrete command line and the value each parser produces.
+concrete command line and the value each parser produces. A companion
+[argparse comparison](./argparse-comparison) page adds cofyc/argparse and
+consolidates the three-way picture.
 
 The examples assume:
 

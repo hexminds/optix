@@ -37,3 +37,4 @@
 | 2026-12-07 | [SESSION-20261207-03](SESSION-20261207-03.md) | Publish the missing v0.1.0 tag for generated projects (BUG-019) | Complete | `SESSION-20261207-03.md` |
 | 2026-12-07 | [SESSION-20261207-04](SESSION-20261207-04.md) | Vendor optix sources under `third_party` (TC-029) | Complete | `SESSION-20261207-04.md` |
 | 2026-12-07 | [SESSION-20261207-05](SESSION-20261207-05.md) | Default `optix init` to vendored sources (TC-032) | Complete | `SESSION-20261207-05.md` |
+| 2026-12-07 | [SESSION-20261207-06](SESSION-20261207-06.md) | Review and repair the argparse comparison guide | Complete | `SESSION-20261207-06.md` |

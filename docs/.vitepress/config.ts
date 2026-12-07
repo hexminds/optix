@@ -154,6 +154,7 @@ const enSidebar = [
       { text: 'Performance', link: '/guide/performance' },
       { text: 'Internals', link: '/guide/internals' },
       { text: 'getopt Comparison', link: '/guide/getopt-comparison' },
+      { text: 'argparse Comparison', link: '/guide/argparse-comparison' },
       { text: 'Advanced Usage', link: '/guide/advanced' }
     ]
   },

@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.42
+version: 1.43
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-07
@@ -10,7 +10,7 @@ source_of_truth: true
 
 # Development Status
 
-> **Snapshot date: 2026-12-06.** This is the current-state snapshot; it is rewritten as a whole after each batch. The full history is in [`development-log.md`](development-log.md) (append-only, **do not read whole**; use `grep -n '^## '`). The document map is [`README.md`](README.md).
+> **Snapshot date: 2026-12-07.** This is the current-state snapshot; it is rewritten as a whole after each batch. The full history is in [`development-log.md`](development-log.md) (append-only, **do not read whole**; use `grep -n '^## '`). The document map is [`README.md`](README.md).
 >
 > **Session startup (P0)**: run `python tools/check_context_budget.py --boot` first (exit code 1 above 20,000 tokens; report the number to the user before continuing) -> this file in full -> newest handoff in `.ai/sessions/` -> locate relevant sections via `README.md` and read only 1–3 segments. Never read `development-log.md` whole.
 
@@ -65,6 +65,7 @@ source_of_truth: true
 | 2026-12-07 | ADR-0012 / TC-028 | `optix init` now runs without a `python` prefix: logic moved to `tools/optix_cli.py`, with `tools/optix` and `tools/optix.cmd` repository launchers plus an installable `optix` console script in `pyproject.toml`. `check_optix_init` 12/12; `.cmd` launcher works; installed command ran `--version` and `init` from another directory. |
 | 2026-12-07 | BUG-019 | Published annotated tag `v0.1.0` at `1027c83`; the tag was missing, so generated FetchContent projects failed at checkout. A fresh generated project now clones the tag, builds 62/62, passes CTest 1/1, and prints `Hello, World!`. |
 | 2026-12-07 | ADR-0012 / TC-029 / TC-032 / FR-027 | Vendored sources are the default: optix is copied to `third_party/optix` and consumed with `add_subdirectory(... EXCLUDE_FROM_ALL)`; `--optix-fetchcontent` opts into configure-time downloads. `check_optix_init` 13/13; the default project built offline with no `build/_deps`, CTest 1/1. |
+| 2026-12-07 | argparse guide | Dedicated EN/ZH argparse and getopt comparison page: three-way matrix, optional-value, abbreviation, and numeric-token differences, plus a decision guide. cofyc/argparse facts were re-checked against v1.0.0 and v1.1.0; sidebar and the 157-page build verified. |
 
 ## Key facts (basis for planning)
 
@@ -91,7 +92,6 @@ source_of_truth: true
 | --- | --- | --- |
 | Baseline docs | Completed on 2026-12-04 as `docs/development/` semantic pages; no numeric prefixes remain outside ADRs | `docs/README.md` §1 |
 | CTest baseline | Completed 2026-12-05: 26/26 pass in Debug and Release with MSVC 14.52, `OPTIX_WERROR=ON` clean | `development-log.md` |
-| VitePress build | Completed 2026-12-05: 151 pages, sitemap, zero dead links; both locales checked in built output | `development-log.md` |
 | Mirror build systems | Meson default and optional targets configured and compiled with Clang/Ninja in earlier batches; Meson test 26/26 after TC-006. TC-010 added `tests/test_subcommand_memory.c` to `tests/meson.build` and TC-012 through TC-016 added three more test files, but no Meson executable is available in this session, so those registrations are unexecuted. `OPTIX_BUILD_BENCHMARKS=ON` built and ran with CMake/MSVC. `vcpkg.json` is valid JSON and `conanfile.py` parses, but neither tool nor xmake was available. | Execute Meson, xmake and Conan where available |
 | Prose width | Fully fluid; at 2560 CSS px the reading column is ~1874px. `--optix-content-max` in `theme/custom.css` can cap it without affecting the rest of the full-width layout. | Decision needed from the user |
 | Abbreviation contract | Completed 2026-12-05 under TC-002 / ADR-0002 and TC-003; BUG-003 and BUG-004 closed, verified in both builds and committed as `40fc07e` and `f2eb6ef`. | `.ai/task-cards/TC-002-abbreviation-warning.md`, `.ai/task-cards/TC-003-preserve-diagnostic-on-help-version.md`, `.ai/bug-log.md` |

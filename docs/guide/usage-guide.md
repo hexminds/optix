@@ -1447,7 +1447,7 @@ These are properties of the current implementation, not usage advice:
 
 ## 31. Differences from getopt and getopt_long
 
-optix implements the common `getopt`/`getopt_long` command-line syntax but resolves several ambiguous cases differently and reports failures through the result object. The dedicated [getopt and getopt_long comparison](./getopt-comparison) page covers every shared behavior and every difference with runnable examples, including `=` handling, negative numbers, abbreviations, permutation, single-dash long names, and error mapping.
+optix implements the common `getopt`/`getopt_long` command-line syntax but resolves several ambiguous cases differently and reports failures through the result object. The dedicated [getopt and getopt_long comparison](./getopt-comparison) page covers every shared behavior and every difference with runnable examples, including `=` handling, negative numbers, abbreviations, permutation, single-dash long names, and error mapping. A companion [argparse comparison](./argparse-comparison) page adds the cofyc/argparse axis and consolidates the three-way picture.
 
 The differences most likely to change an existing command line are:
 
