@@ -34,3 +34,5 @@
 | [TC-030](TC-030-optix-cli-distribution-name.md) | Name the installable distribution optix-cli | L2 | Done | 2026-12-07 |
 | [TC-031](TC-031-publishing-metadata.md) | Prepare optix-cli publishing metadata and local artifacts | L2 | Done | 2026-12-07 |
 | [TC-032](TC-032-default-vendor.md) | Default optix init to vendored sources | L2 | Done | 2026-12-07 |
+| [TC-033](TC-033-cpp-wrapper-group-validator.md) | Implement the C++ Group option creation and validator callbacks | L2 | Done | 2026-12-07 |
+| [TC-034](TC-034-inv01-contract-reconciliation.md) | Reconcile requirement claims with documented behavior | L2 | Confirmed | 2026-12-07 |

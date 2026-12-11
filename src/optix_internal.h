@@ -84,6 +84,13 @@ struct optix {
     const optix_allocator *allocator;
 
     bool frozen;
+
+    /* Opaque C++-wrapper state owned by the parser. The C core never reads or
+     * writes this pointer; it exists so the C++ wrapper can attach per-parser
+     * data (e.g. validator std::function objects) without changing the public
+     * C API/ABI. Initialized to NULL by optix_calloc() and never freed by the
+     * C core. */
+    void *cpp_state;
 };
 
 typedef struct optix_value {

@@ -5,7 +5,10 @@
 
 #include "optix/optix.hpp"
 
+#include "optix_internal.h"
+
 #include <algorithm>
+#include <cstdio>
 #include <cstring>
 #include <unordered_map>
 #include <vector>
@@ -18,12 +21,44 @@ namespace {
 
 using ValidatorFn = std::function<bool(const std::string &, std::string &)>;
 
+struct ValidatorState {
+    std::unordered_map<struct optix_option *, ValidatorFn> validators;
+};
+
+ValidatorState *get_cpp_state(struct optix *parser) {
+    return parser ? static_cast<ValidatorState *>(parser->cpp_state) : nullptr;
+}
+
+void free_cpp_state(struct optix *parser) {
+    if (parser && parser->cpp_state) {
+        delete static_cast<ValidatorState *>(parser->cpp_state);
+        parser->cpp_state = nullptr;
+    }
+}
+
 bool validator_bridge(const char *value, char *error_buf,
                       size_t error_buf_size) {
-    (void)value;
-    (void)error_buf;
-    (void)error_buf_size;
-    return true;
+    struct optix_option *opt = optix_get_validator_context();
+    if (!opt || !opt->owner) {
+        return true;
+    }
+
+    ValidatorState *state = get_cpp_state(opt->owner);
+    if (!state) {
+        return true;
+    }
+
+    auto it = state->validators.find(opt);
+    if (it == state->validators.end()) {
+        return true;
+    }
+
+    std::string err;
+    bool ok = it->second(value ? value : "", err);
+    if (!ok && error_buf && error_buf_size > 0) {
+        std::snprintf(error_buf, error_buf_size, "%s", err.c_str());
+    }
+    return ok;
 }
 
 } // anonymous namespace
@@ -77,8 +112,13 @@ Option &Option::choices(std::vector<std::string> choice_list) {
 
 Option &
 Option::validator(std::function<bool(const std::string &, std::string &)> fn) {
-    (void)fn;
-    optix_option_set_validator(handle_, validator_bridge);
+    if (handle_ && handle_->owner) {
+        ValidatorState *state = get_cpp_state(handle_->owner);
+        if (state) {
+            state->validators[handle_] = std::move(fn);
+            optix_option_set_validator(handle_, validator_bridge);
+        }
+    }
     return *this;
 }
 
@@ -93,8 +133,9 @@ Group::Group(struct optix_group *handle) : handle_(handle) {}
 Option Group::add_option(char short_name, std::string_view long_name,
                          optix_nargs nargs, optix_type type,
                          std::string_view help, std::string_view dest) {
+    struct optix *owner = handle_ ? handle_->owner : nullptr;
     auto *opt = optix_add_option(
-        nullptr, short_name, std::string(long_name).c_str(), nargs, type,
+        owner, short_name, std::string(long_name).c_str(), nargs, type,
         std::string(help).c_str(), std::string(dest).c_str());
     if (opt) {
         optix_group_add_option(handle_, opt);
@@ -104,11 +145,14 @@ Option Group::add_option(char short_name, std::string_view long_name,
 
 Option Group::add_positional(optix_nargs nargs, optix_type type,
                              std::string_view help, std::string_view dest) {
-    (void)nargs;
-    (void)type;
-    (void)help;
-    (void)dest;
-    return Option(nullptr);
+    struct optix *owner = handle_ ? handle_->owner : nullptr;
+    auto *opt =
+        optix_add_positional(owner, nargs, type, std::string(help).c_str(),
+                             std::string(dest).c_str());
+    if (opt) {
+        optix_group_add_option(handle_, opt);
+    }
+    return Option(opt);
 }
 
 struct optix_group *Group::handle() const noexcept { return handle_; }
@@ -230,10 +274,15 @@ struct optix_result *Result::handle() const noexcept { return handle_; }
 
 Parser::Parser(std::string_view prog, std::string_view description)
     : handle_(optix_new(std::string(prog).c_str(),
-                        std::string(description).c_str())) {}
+                        std::string(description).c_str())) {
+    if (handle_) {
+        handle_->cpp_state = new ValidatorState();
+    }
+}
 
 Parser::~Parser() {
     if (handle_) {
+        free_cpp_state(handle_);
         optix_free(handle_);
         handle_ = nullptr;
     }
@@ -246,6 +295,7 @@ Parser::Parser(Parser &&other) noexcept : handle_(other.handle_) {
 Parser &Parser::operator=(Parser &&other) noexcept {
     if (this != &other) {
         if (handle_) {
+            free_cpp_state(handle_);
             optix_free(handle_);
         }
         handle_ = other.handle_;

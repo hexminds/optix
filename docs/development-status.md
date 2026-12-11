@@ -1,25 +1,24 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.43
+version: 1.44
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-12
 source_of_truth: true
 ---
 
 # Development Status
 
-> **Snapshot date: 2026-12-07.** This is the current-state snapshot; it is rewritten as a whole after each batch. The full history is in [`development-log.md`](development-log.md) (append-only, **do not read whole**; use `grep -n '^## '`). The document map is [`README.md`](README.md).
+> **Snapshot date: 2026-12-12.** This is the current-state snapshot; it is rewritten as a whole after each batch. The full history is in [`development-log.md`](development-log.md) (append-only, **do not read whole**; use `grep -n '^## '`). The document map is [`README.md`](README.md).
 >
 > **Session startup (P0)**: run `python tools/check_context_budget.py --boot` first (exit code 1 above 20,000 tokens; report the number to the user before continuing) -> this file in full -> newest handoff in `.ai/sessions/` -> locate relevant sections via `README.md` and read only 1–3 segments. Never read `development-log.md` whole.
 
 ## Current stage: published on master, precision contract closed for options, the terminator, greedy positionals, and subcommand placement
 
-- **Completed**: the AI collaboration model was introduced on 2026-12-04 — `AGENTS.md`, ten process documents, `.ai/` records, three local gates, and this snapshot. The project was then renamed to optix and the engineering baseline in `docs/development/` was written with real project facts. The library, its CTest suite, the VitePress site, the staged-install consumer chain and the complete bilingual usage guide have all been executed and verified. On 2026-12-05 the local AI memory was promoted into the governed record tree and a git repository was initialized on `master`.
-- **Completed**: TC-002 / ADR-0002 was committed as `40fc07e` after the baseline `452963f`. Every abbreviated long spelling warns, lists candidates, continues parsing and blocks execution; shell completion offers full names only. On 2026-12-05 the two allocator-snapshot tests were restored to their original tag-allocator semantics and BUG-002 was closed as not reproducible against the current tree.
-- **Completed**: TC-003 and TC-004 were committed as `f2eb6ef` and `cfa7f9a` after the user authorized a commit and a public remote. `https://github.com/hexminds/optix` was created and `master` pushed. The first commit attempt was rejected by the pre-commit hook; the size gate was repaired instead of bypassed and the oversized handoff was split without deleting text.
-- **Repository state**: `master` tracks `origin/master` at `https://github.com/hexminds/optix`; every local commit is pushed and the tree is clean. CI was red on every push from the 2026-12-05 baseline until TC-017 repaired the gates; the commit list is authoritative in `git log`.
+- **Completed**: the AI collaboration model (2026-12-04), the optix rename, the engineering baseline, the VitePress site, the staged-install consumer chain and the bilingual usage guide; local AI memory was promoted into the governed tree and `master` initialized on 2026-12-05.
+- **Completed**: TC-002/ADR-0002 abbreviation policy (`40fc07e`); TC-003/TC-004 diagnostic preservation and the context-size gate (`f2eb6ef`, `cfa7f9a`); the pre-commit size gate was repaired rather than bypassed.
+- **Repository state**: `master` tracks `origin/master` at `https://github.com/hexminds/optix`; CI was repaired by TC-017; the commit list is authoritative in `git log`.
 - **Library baseline**: CMake + CTest; Debug and Release configurations are the supported verification paths; C99+ and C++20 consumers must compile.
 
 | Date | Card | Content |
@@ -66,6 +65,7 @@ source_of_truth: true
 | 2026-12-07 | BUG-019 | Published annotated tag `v0.1.0` at `1027c83`; the tag was missing, so generated FetchContent projects failed at checkout. A fresh generated project now clones the tag, builds 62/62, passes CTest 1/1, and prints `Hello, World!`. |
 | 2026-12-07 | ADR-0012 / TC-029 / TC-032 / FR-027 | Vendored sources are the default: optix is copied to `third_party/optix` and consumed with `add_subdirectory(... EXCLUDE_FROM_ALL)`; `--optix-fetchcontent` opts into configure-time downloads. `check_optix_init` 13/13; the default project built offline with no `build/_deps`, CTest 1/1. |
 | 2026-12-07 | argparse guide | Dedicated EN/ZH argparse and getopt comparison page: three-way matrix, optional-value, abbreviation, and numeric-token differences, plus a decision guide. cofyc/argparse facts were re-checked against v1.0.0 and v1.1.0; sidebar and the 157-page build verified. |
+| 2026-12-12 | ADR-0013 / TC-033 | Completed the C++ wrapper: `Group::add_option()`, `Group::add_positional()` and `Option::validator()` now create options and run `std::function` validators through an internal per-parser registry bridged by the thread-local validator context; no C API, exported symbol or public class layout change. Four new `test_cpp` cases; `test_cpp` 15/15; Debug and Release CTest 33/33; BUG-017 closed. |
 
 ## Key facts (basis for planning)
 
@@ -101,4 +101,4 @@ source_of_truth: true
 | Memory design | ADR-0003 is `Accepted`; TC-009 implemented and committed the opt-in arena adapter as `ff39174`. TC-010 implemented field-wise allocator equality, ownership transfer and the mixed-allocator fallback, committed as `e3241c8`; Meson verification for it is still open. Helper cleanup still needs a card. | `.ai/task-cards/TC-009-arena-allocator.md`, `.ai/task-cards/TC-010-subcommand-result-ownership.md`, `docs/adr/0003-memory-ownership-strategy.md` |
 | Commit authorization | All local commits are pushed to `https://github.com/hexminds/optix` on `master`; the TC-010 through TC-013 records are committed in `e3241c8` and `7aa68c1`, and the `.github/FUNDING.yml` deletion was committed as `226d5b9` | `.ai/sessions/SESSION-20261206-08.md`, `.ai/sessions/SESSION-20261206-09.md` |
 | Precision alignment | ADR-0004's four rules are binding; ADR-0005 amends one consequence for numeric positional tokens. BUG-006 and BUG-007 were the two measured violations and both are fixed; Q-1 and Q-3 are decided by ADR-0005 and ADR-0006 and implemented by TC-014 and TC-016; environment and response-file diagnostics stay unaudited. | `.ai/bug-log.md`, `docs/adr/0004-precision-before-convenience.md`, `docs/adr/0005-numeric-positional-exception.md` |
-| Bug ledger | BUG-001 through BUG-008 closed; BUG-006, BUG-007 and BUG-008 were all fixed on 2026-12-06 | `.ai/bug-log.md` |
+| Bug ledger | BUG-001 through BUG-019 closed; BUG-017 (C++ Group and validator stubs) was fixed under ADR-0013 / TC-033 on 2026-12-12 | `.ai/bug-log.md` |

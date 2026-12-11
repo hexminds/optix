@@ -1,10 +1,10 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.43
+version: 1.44
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-12
 source_of_truth: true
 ---
 
@@ -715,4 +715,12 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Open issues**: BUG-017 remains open; TC-029 through TC-032 remain uncommitted; `7427b24` and `1e71b10` remain unpushed.
 - **Commit hash**: not committed.
 
+## 2026-12-12T02:03:00+08:00 - TC-033 implements the C++ Group option creation and validator callbacks
 
+- **Objective**: three documented C++ methods silently discarded their work — `Group::add_option()` passed a null parser to `optix_add_option()`, `Group::add_positional()` returned `Option(nullptr)` without calling the C API, and `Option::validator()` installed a bridge that always returned `true` (BUG-017). The header and the guide both promise working behavior, so the stubs broke the documented contract.
+- **Basis**: ADR-0013 (Accepted) chose C++-only storage: recover the owning parser from the existing `struct optix_group::owner` field and carry `std::function` validators in an internal per-parser registry bridged by the thread-local validator context. No public header signature, exported symbol or public class layout changes.
+- **Changes**: `src/optix_cpp.cpp` implements `Group::add_option()`, `Group::add_positional()`, `Option::validator()` and the real `validator_bridge`, and allocates/frees/transfers the per-parser state across the `Parser` constructor, destructor and move assignment. `src/optix_internal.h` adds an internal `void *cpp_state` field to `struct optix`, zeroed by the existing calloc and never read by the C core. `tests/test_cpp.cpp` adds `test_group_add_option`, `test_group_add_positional`, `test_validator_accepts` and `test_validator_rejects`. `include/optix/optix.hpp` and both locale editions of `guide/usage-guide.md` section 27 state the validator lifetime rule (copied into the parser, lives until parser destruction, install before freeze).
+- **Verification**: red stage — the three behavior-changing cases failed exactly as the stubs predict (`OPTIX_ERROR_UNKNOWN` for the group option, no `input` value for the group positional, and an error-free result for the rejecting validator). Green stage — `test_cpp` 15/15 and full Debug and Release CTest 33/33 each; pinned `clang-format --dry-run --Werror` exit 0; `python tests/check_docs.py` ok; `python tests/doc_version.py --check` 2 changed, 0 stale.
+- **Records**: ADR-0013, TC-033 (`Done`), `src/optix_cpp.cpp`, `src/optix_internal.h`, `tests/test_cpp.cpp`, `include/optix/optix.hpp` (comments), both usage guides, `.ai/bug-log.md` (BUG-017 closed), status 1.44, this log 1.44, `SESSION-20261212-01.md`.
+- **Open issues**: none for this change; TC-034 (contract reconciliation) is the next card. `7427b24` and `1e71b10` remain unpushed from earlier sessions.
+- **Commit hash**: not committed.

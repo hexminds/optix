@@ -12,37 +12,44 @@ This guide is the practical companion to the [API reference](../api/overview). E
 
 ## Contents
 
-- [1. Install and link](#_1-install-and-link)
-- [2. The five-step lifecycle](#_2-the-five-step-lifecycle)
-- [3. Options and argument syntax](#_3-options-and-argument-syntax)
-- [4. Positional arguments](#_4-positional-arguments)
-- [5. Types and value access](#_5-types-and-value-access)
-- [6. Actions](#_6-actions)
-- [7. Defaults, required options, and choices](#_7-defaults-required-options-and-choices)
-- [8. Validators](#_8-validators)
-- [9. Groups and mutual exclusion](#_9-groups-and-mutual-exclusion)
-- [10. Subcommands](#_10-subcommands)
-- [11. Callbacks](#_11-callbacks)
-- [12. Help, usage, and version output](#help-usage-and-version-output)
-- [13. Error handling](#_13-error-handling)
-- [14. Environment variables and configuration files](#_14-environment-variables-and-configuration-files)
-- [15. Response files](#_15-response-files)
-- [16. Shell completion](#_16-shell-completion)
-- [17. Unicode](#_17-unicode)
-- [18. Custom allocators](#_18-custom-allocators)
-- [19. Colored output](#_19-colored-output)
-- [20. Thread safety](#_20-thread-safety)
-- [21. Lazy defaults](#_21-lazy-defaults)
-- [22. Batch registration](#_22-batch-registration)
-- [23. JSON export](#_23-json-export)
-- [24. Man page generation](#_24-man-page-generation)
-- [25. Internationalization](#_25-internationalization)
-- [26. Custom type registration](#_26-custom-type-registration)
-- [27. C++ wrapper](#_27-c-wrapper)
-- [28. Version queries](#_28-version-queries)
-- [29. Testing a parser](#_29-testing-a-parser)
-- [30. Current limitations](#_30-current-limitations)
-- [31. Differences from getopt and getopt_long](#_31-differences-from-getopt-and-getopt-long)
+- [Complete Usage Guide](#complete-usage-guide)
+  - [Contents](#contents)
+  - [1. Install and link](#1-install-and-link)
+    - [From source with CMake](#from-source-with-cmake)
+    - [As a project dependency](#as-a-project-dependency)
+  - [2. The five-step lifecycle](#2-the-five-step-lifecycle)
+  - [3. Options and argument syntax](#3-options-and-argument-syntax)
+  - [4. Positional arguments](#4-positional-arguments)
+  - [5. Types and value access](#5-types-and-value-access)
+  - [6. Actions](#6-actions)
+  - [7. Defaults, required options, and choices](#7-defaults-required-options-and-choices)
+  - [8. Validators](#8-validators)
+  - [9. Groups and mutual exclusion](#9-groups-and-mutual-exclusion)
+  - [10. Subcommands](#10-subcommands)
+  - [11. Callbacks](#11-callbacks)
+  - [Help, usage, and version output](#help-usage-and-version-output)
+  - [13. Error handling](#13-error-handling)
+  - [14. Environment variables and configuration files](#14-environment-variables-and-configuration-files)
+  - [15. Response files](#15-response-files)
+  - [16. Shell completion](#16-shell-completion)
+    - [Full-name-only completion](#full-name-only-completion)
+  - [17. Unicode](#17-unicode)
+  - [18. Custom allocators](#18-custom-allocators)
+    - [18.1 Opt-in arena](#181-opt-in-arena)
+  - [19. Colored output](#19-colored-output)
+  - [20. Thread safety](#20-thread-safety)
+  - [21. Lazy defaults](#21-lazy-defaults)
+  - [22. Batch registration](#22-batch-registration)
+  - [23. JSON export](#23-json-export)
+  - [24. Man page generation](#24-man-page-generation)
+  - [25. Internationalization](#25-internationalization)
+  - [26. Custom type registration](#26-custom-type-registration)
+  - [27. C++ wrapper](#27-c-wrapper)
+  - [28. Version queries](#28-version-queries)
+  - [29. Testing a parser](#29-testing-a-parser)
+  - [30. Current limitations](#30-current-limitations)
+  - [31. Differences from getopt and getopt\_long](#31-differences-from-getopt-and-getopt_long)
+  - [Next steps](#next-steps)
 
 ## 1. Install and link
 
@@ -1376,7 +1383,25 @@ int main(int argc, const char **argv)
 # verbose=1 output=out.txt input=in.txt
 ```
 
-`Parser::add_group()` and `Parser::add_mutex()` expose the group and mutex wrappers. Compile with `cxx_std_20` or later.
+`Parser::add_group()` and `Parser::add_mutex()` expose the group and mutex wrappers. A group-created option belongs to the parser that owns the group, and a validator is copied into that parser:
+
+```cpp
+  auto group = parser.add_group("Advanced", "Advanced options");
+  group.add_option('e', "extra", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
+                   "Extra value", "extra");
+
+  parser.add_option('m', "mode", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Mode",
+                    "mode")
+      .validator([](const std::string &value, std::string &err) {
+        if (value != "ok") {
+          err = "mode must be 'ok'";
+          return false;
+        }
+        return true;
+      });
+```
+
+The validator lives until the parser is destroyed, so install it before the parser is frozen; installing it on a frozen parser is a no-op. Compile with `cxx_std_20` or later.
 
 ## 28. Version queries
 

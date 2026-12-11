@@ -208,6 +208,78 @@ static void test_group_and_mutex(void **state) {
     assert_int_equal(OPTIX_ERROR_CONFLICT, conflict.error_code());
 }
 
+static void test_group_add_option(void **state) {
+    (void)state;
+    optix_c::Parser parser("cpp_test", "C++ wrapper test");
+    auto group = parser.add_group("Extras", "Extra options");
+    group.add_option('e', "extra", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Extra",
+                     "extra");
+
+    const char *argv[] = {"cpp_test", "--extra", "v"};
+    auto result = parser.parse(3, argv);
+    assert_false(result.has_error());
+
+    auto extra = result.get_string("extra");
+    assert_true(extra.has_value());
+    assert_string_equal("v", extra->c_str());
+}
+
+static void test_group_add_positional(void **state) {
+    (void)state;
+    optix_c::Parser parser("cpp_test", "C++ wrapper test");
+    auto group = parser.add_group("Inputs", "Input options");
+    group.add_positional(OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Input file",
+                         "input");
+
+    const char *argv[] = {"cpp_test", "file.txt"};
+    auto result = parser.parse(2, argv);
+    assert_false(result.has_error());
+
+    auto input = result.get_string("input");
+    assert_true(input.has_value());
+    assert_string_equal("file.txt", input->c_str());
+}
+
+static void test_validator_accepts(void **state) {
+    (void)state;
+    optix_c::Parser parser("cpp_test", "C++ wrapper test");
+    parser
+        .add_option('m', "mode", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Mode",
+                    "mode")
+        .validator([](const std::string &value, std::string &err) {
+            (void)err;
+            return value == "ok";
+        });
+
+    const char *argv[] = {"cpp_test", "--mode", "ok"};
+    auto result = parser.parse(3, argv);
+    assert_false(result.has_error());
+
+    auto mode = result.get_string("mode");
+    assert_true(mode.has_value());
+    assert_string_equal("ok", mode->c_str());
+}
+
+static void test_validator_rejects(void **state) {
+    (void)state;
+    optix_c::Parser parser("cpp_test", "C++ wrapper test");
+    parser
+        .add_option("num", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Number", "num")
+        .validator([](const std::string &value, std::string &err) {
+            if (value == "bad") {
+                err = "value must not be bad";
+                return false;
+            }
+            return true;
+        });
+
+    const char *argv[] = {"cpp_test", "--num", "bad"};
+    auto result = parser.parse(3, argv);
+    assert_true(result.has_error());
+    assert_int_equal(OPTIX_ERROR_INVALID_VALUE, result.error_code());
+    assert_string_equal("value must not be bad", result.error().c_str());
+}
+
 static void test_setters_and_move(void **state) {
     (void)state;
     optix_c::Parser first("first", "desc");
@@ -252,6 +324,10 @@ int main(void) {
         cmocka_unit_test(test_required_and_choices),
         cmocka_unit_test(test_typed_getters),
         cmocka_unit_test(test_group_and_mutex),
+        cmocka_unit_test(test_group_add_option),
+        cmocka_unit_test(test_group_add_positional),
+        cmocka_unit_test(test_validator_accepts),
+        cmocka_unit_test(test_validator_rejects),
         cmocka_unit_test(test_setters_and_move),
         cmocka_unit_test(test_parse_error_type),
     };

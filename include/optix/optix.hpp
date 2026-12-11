@@ -117,6 +117,11 @@ public:
      * The validator function receives the parsed value and an error string
      * to populate if validation fails.
      *
+     * The function is copied into the owning parser and lives until that
+     * parser is destroyed, so it must be installed before the parser is
+     * frozen; installing it on a frozen parser is a no-op, matching the C
+     * API.
+     *
      * @param fn Validator function: returns true if valid, false otherwise.
      *            On failure, writes the reason into the second parameter.
      * @return Reference to this Option for chaining.

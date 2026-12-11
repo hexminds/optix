@@ -210,15 +210,15 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 - **Verification**: new `test_cpp.cpp::test_typed_getters` parses `-i 0 -u 7 -f 1.5 -d 2.5 -v` and asserts every optional, including the zero and the missing-destination nullopts. Debug and Release CTest 32/32.
 - **Lesson**: a presence check must use a representation that is populated for every type it gates. Reusing the string slot as a universal "has value" flag only works if every writer fills it.
 
-## BUG-017 — C++ Group and validator methods are stubs that silently discard their work (open)
+## BUG-017 — C++ Group and validator methods are stubs that silently discard their work (fixed)
 
 - **Date**: 2026-12-06T23:05:00+08:00
 - **Category**: cpp-wrapper
 - **Symptom**: `Group::add_option()` always produces `Option(nullptr)` because it calls `optix_add_option(nullptr, ...)`; `Group::add_positional()` returns `Option(nullptr)` without calling the C API; `Option::validator()` ignores the supplied `std::function` and installs a bridge that always returns `true`.
 - **Trigger**: any use of those three documented methods. The P1 C++ tests deliberately avoid them because they cannot pass.
 - **Root cause**: `Group` owns only `struct optix_group *` and has no route to the parser that must create the option; the C validator setter (`optix_option_set_validator`) has no user-data parameter, so a `std::function` cannot be carried into its bridge.
-- **Fix**: not fixed in this batch. It requires a public API decision — for example a `Group` that holds its parser, or `Parser::add_option(Group&, ...)`; and a validator API that accepts a context pointer or a per-parser registry. That is a task card plus ADR, not a test-only change.
-- **Verification**: confirmed by reading `src/optix_cpp.cpp:78-112`; the new P1 tests cover `add_group`, `add_mutex` and `Mutex::add_option`, which do work. Full CTest remains 32/32.
+- **Fix**: under ADR-0013 (Accepted), the owning parser is recovered from the existing `struct optix_group::owner` field — no public class layout change. `Group::add_option()` and `Group::add_positional()` pass that owner to `optix_add_option()`/`optix_add_positional()` and then register the option with `optix_group_add_option()`. A per-parser `std::unordered_map<optix_option*, std::function>` is stored in a new opaque `void *cpp_state` field of `struct optix` (internal only; the C core never reads it), so `Option::validator()` stores the function against the parser and installs the bridge; the bridge resolves the option via the existing thread-local `optix_get_validator_context()` and calls the stored function. `Parser` allocates, frees and transfers that state across destruction and moves.
+- **Verification**: four new `test_cpp` cases — `test_group_add_option`, `test_group_add_positional`, `test_validator_accepts`, `test_validator_rejects` — fail on the stub and pass after the fix; `test_cpp` 15/15, full Debug and Release CTest 33/33 each. Pinned `clang-format --dry-run --Werror`, `check_docs` and `doc_version` pass. `struct optix` remains opaque to consumers; no C API, exported symbol or public class layout changed.
 - **Lesson**: a wrapper that silently substitutes a stub is worse than one that omits the method, because the compiler and the documentation both claim the capability exists. Either implement it or remove it from the public surface.
 
 ## BUG-018 — a greedy positional stops at an option and never resumes (fixed)
