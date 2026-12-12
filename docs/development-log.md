@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.46
+version: 1.47
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-12
@@ -743,3 +743,12 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Records**: this log, the status snapshot, and `SESSION-20261212-02.md`.
 - **Open issues**: none. The older `zh-CN` mentions in this log, the snapshot, ADRs and `.ai/` records are retained as append-only history.
 - **Commit hash**: `75c0bf0`, pushed to `origin/master`.
+
+## 2026-12-12T21:53:36+08:00 - TC-005 re-verified: Meson mirror builds and runs under MSVC
+
+- **Objective**: close the "Mirror build systems" open item from the status snapshot. The 2026-12-05 Meson verification had substituted Clang for MSVC compiler detection because the sandbox blocked `reg.exe`; this session makes the Meson mirror build and run on the current Windows/MSVC host so Meson parity with the CMake reference is measured directly.
+- **Changes**: `tests/meson.build` only, within the TC-005 whitelist. The vendored cmocka feature detection now mirrors `tests/vendor/cmocka/CMakeLists.txt`: `snprintf`/`vsnprintf` detection passes `prefix: '#include <stdio.h>'`; an `if cc.get_id() == 'msvc'` block detects `_snprintf_s`, `_snprintf`, `_vsnprintf_s` and `_vsnprintf`; `siglongjmp` (`setjmp.h`), `strsignal` (`string.h`) and `clock_gettime` (`time.h`) pass their header prefixes; and `HAVE_BUILTIN_ALIGN_DOWN` switched from `cc.compiles()` to `cc.links()` so the MSVC implicit-declaration case resolves to absent, matching CMake's link-time `check_c_source_compiles`. No CMake, library source or installed header changed.
+- **Verification**: `meson setup --reconfigure builddir -Dtests=true -Dexamples=true -Dbenchmarks=true` reports Meson 1.12.1, MSVC 19.52.37029, Ninja 1.13.2 and 50 targets; the feature probe results match CMake under MSVC (`snprintf`/`vsnprintf`/`_snprintf_s`/`_snprintf`/`_vsnprintf_s`/`_vsnprintf` YES, `siglongjmp`/`strsignal`/`clock_gettime` NO); `meson compile -C builddir` builds all 50 targets; `meson test -C builddir` passes 32/32 with 0 failures. The existing CMake build still passes 33/33.
+- **Records**: this log, status snapshot 1.50, `SESSION-20261212-03.md`, `.ai/sessions/INDEX.md`.
+- **Open issues**: xmake and Conan remain unexecuted on this host; the Meson change is uncommitted.
+- **Commit hash**: not committed.

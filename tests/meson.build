@@ -11,18 +11,24 @@ cmocka_conf.set10(
   'HAVE_MSVC_THREAD_LOCAL_STORAGE',
   cc.compiles('int main(void) { static __declspec(thread) int x; x = 1; return x - 1; }'),
 )
-cmocka_conf.set10('HAVE_SNPRINTF', cc.has_function('snprintf'))
-cmocka_conf.set10('HAVE_VSNPRINTF', cc.has_function('vsnprintf'))
-cmocka_conf.set10('HAVE_SIGLONGJMP', cc.has_function('siglongjmp'))
-cmocka_conf.set10('HAVE_STRSIGNAL', cc.has_function('strsignal'))
-cmocka_conf.set10('HAVE_CLOCK_REALTIME', cc.has_function('clock_gettime'))
+cmocka_conf.set10('HAVE_SNPRINTF', cc.has_function('snprintf', prefix: '#include <stdio.h>'))
+cmocka_conf.set10('HAVE_VSNPRINTF', cc.has_function('vsnprintf', prefix: '#include <stdio.h>'))
+if cc.get_id() == 'msvc'
+  cmocka_conf.set10('HAVE__SNPRINTF_S', cc.has_function('_snprintf_s', prefix: '#include <stdio.h>'))
+  cmocka_conf.set10('HAVE__SNPRINTF', cc.has_function('_snprintf', prefix: '#include <stdio.h>'))
+  cmocka_conf.set10('HAVE__VSNPRINTF_S', cc.has_function('_vsnprintf_s', prefix: '#include <stdio.h>'))
+  cmocka_conf.set10('HAVE__VSNPRINTF', cc.has_function('_vsnprintf', prefix: '#include <stdio.h>'))
+endif
+cmocka_conf.set10('HAVE_SIGLONGJMP', cc.has_function('siglongjmp', prefix: '#include <setjmp.h>'))
+cmocka_conf.set10('HAVE_STRSIGNAL', cc.has_function('strsignal', prefix: '#include <string.h>'))
+cmocka_conf.set10('HAVE_CLOCK_REALTIME', cc.has_function('clock_gettime', prefix: '#include <time.h>'))
 cmocka_conf.set10(
   'HAVE_STRUCT_TIMESPEC',
   cc.has_header_symbol('time.h', 'struct timespec'),
 )
 cmocka_conf.set10(
   'HAVE_BUILTIN_ALIGN_DOWN',
-  cc.compiles('int main(void) { void *p = 0; return (int)(long)__builtin_align_down(p, 16); }'),
+  cc.links('int main(void) { void *p = 0; return (int)(long)__builtin_align_down(p, 16); }'),
 )
 
 configure_file(

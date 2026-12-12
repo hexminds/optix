@@ -40,3 +40,4 @@
 | 2026-12-07 | [SESSION-20261207-06](SESSION-20261207-06.md) | Review and repair the argparse comparison guide | Complete | `SESSION-20261207-06.md` |
 | 2026-12-12 | [SESSION-20261212-01](SESSION-20261212-01.md) | Implement the C++ Group option creation and validator callbacks (ADR-0013 / TC-033 / BUG-017) | Complete | `SESSION-20261212-01.md` |
 | 2026-12-12 | [SESSION-20261212-02](SESSION-20261212-02.md) | Rename the Simplified Chinese docs locale from zh-CN to zh-Hans | Complete | `SESSION-20261212-02.md` |
+| 2026-12-12 | [SESSION-20261212-03](SESSION-20261212-03.md) | Verify the Meson mirror build under MSVC (TC-005) | Complete | `SESSION-20261212-03.md` |

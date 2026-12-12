@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.49
+version: 1.50
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-12
@@ -68,6 +68,7 @@ source_of_truth: true
 | 2026-12-12 | ADR-0013 / TC-033 | Completed the C++ wrapper: `Group::add_option()`, `Group::add_positional()`, `Option::validator()` create options and run `std::function` validators via an internal per-parser registry; no C API, symbol or layout change. Four new cases; `test_cpp` 15/15; Debug/Release CTest 33/33; BUG-017 closed. |
 | 2026-12-12 | ADR-0014 / TC-034 | Reconciled requirement claims with implemented behavior: FR-005, FR-010 and FR-020 narrowed to guide §30, FR-025 evidence corrected to `tests/test_cpp.cpp`; the traceability matrix records the HELP/VERSION and custom-type dispatch gaps instead of `Covered`. The actions, plugin and format API pages and their zh-Hans mirrors link to guide §30; three characterization cases freeze the behavior in `tests/test_format.c`. No `src/` change. |
 | 2026-12-12 | Locale rename | `zh-CN` → `zh-Hans` (Simplified), `zh-TW` → `zh-Hant` (Traditional); `75c0bf0`. |
+| 2026-12-12 | Meson mirror (MSVC) | Verified the Meson mirror on the current MSVC host: `tests/meson.build` cmocka feature detection now mirrors CMake (`snprintf`/`vsnprintf` with a `stdio.h` prefix, an MSVC `_snprintf*` block, and `HAVE_BUILTIN_ALIGN_DOWN` via `cc.links`). `meson compile` 50/50 (default + tests + examples + benchmarks); `meson test` 32/32. |
 
 ## Key facts (basis for planning)
 
@@ -81,12 +82,11 @@ source_of_truth: true
 
 ## Next steps (suggested order)
 
-1. Confirm the CI run on the TC-018 commit closes the last red job, then close the Meson verification gap shared by TC-010, TC-012, TC-013, TC-014, TC-016 and TC-018; the mirror targets are registered but never executed.
-2. Execute xmake and Conan with their real toolchains; vcpkg and `conanfile.py` currently have only static validation. Do not change their metadata without a reproducible failure.
-3. Decide the prose-width cap (`--optix-content-max` in `theme/custom.css`) if the current fluid column is too wide on large displays; rebuild and verify both locales.
-4. Continue the comparison-driven backlog: subcommand callbacks on failed subparses, response-file diagnostics, configurable option ordering, and built-in help/version semantics. Each needs a design decision before code.
-5. Extend `optix init` beyond CMake by adding one renderer to the registry in `tools/optix`, with tests and bilingual documentation; the existing flags and exit codes must not change.
-6. For any product change, start with `AGENTS.md` §2, the context matrix in `process/ai-workflow.md` §3, and the engineering baseline in `development/README.md`.
+1. Execute xmake and Conan with their real toolchains; vcpkg and `conanfile.py` currently have only static validation. Do not change their metadata without a reproducible failure.
+2. Decide the prose-width cap (`--optix-content-max` in `theme/custom.css`) if the current fluid column is too wide on large displays; rebuild and verify both locales.
+3. Continue the comparison-driven backlog: subcommand callbacks on failed subparses, response-file diagnostics, configurable option ordering, and built-in help/version semantics. Each needs a design decision before code.
+4. Extend `optix init` beyond CMake by adding one renderer to the registry in `tools/optix`, with tests and bilingual documentation; the existing flags and exit codes must not change.
+5. For any product change, start with `AGENTS.md` §2, the context matrix in `process/ai-workflow.md` §3, and the engineering baseline in `development/README.md`.
 
 ## Open items
 
@@ -94,7 +94,7 @@ source_of_truth: true
 | --- | --- | --- |
 | Baseline docs | Completed on 2026-12-04 as `docs/development/` semantic pages; no numeric prefixes remain outside ADRs | `docs/README.md` §1 |
 | CTest baseline | Completed 2026-12-05: 26/26 pass in Debug and Release with MSVC 14.52, `OPTIX_WERROR=ON` clean | `development-log.md` |
-| Mirror build systems | Meson default/optional targets built with Clang/Ninja; test 26/26 after TC-006. TC-010 added `test_subcommand_memory.c` and TC-012 through TC-016 added three more to `tests/meson.build`; no Meson tool in this session, so those registrations are unexecuted. `OPTIX_BUILD_BENCHMARKS=ON` ran via CMake/MSVC. `vcpkg.json` valid; `conanfile.py` parses; xmake untested. | Execute Meson, xmake and Conan where available |
+| Mirror build systems | Meson mirror verified on MSVC (2026-12-12): 50 build targets (default + tests + examples + benchmarks), `meson test` 32/32. `vcpkg.json` valid; `conanfile.py` parses; xmake untested. | Execute xmake and Conan where available |
 | Prose width | Fully fluid; ~1874px reading column at 2560px. `--optix-content-max` in `theme/custom.css` can cap it | Decision needed from the user |
 | Abbreviation contract | Completed 2026-12-05 (TC-002 / ADR-0002, TC-003); BUG-003 and BUG-004 closed; `40fc07e`, `f2eb6ef` | `.ai/task-cards/TC-002-abbreviation-warning.md`, `.ai/task-cards/TC-003-preserve-diagnostic-on-help-version.md`, `.ai/bug-log.md` |
 | AI memory promotion | Completed 2026-12-05: durable conclusions are in `.ai/` and `docs/`; the oversized handoff was split into `SESSION-20261205-02.md` with all text preserved | `.ai/sessions/INDEX.md` |
