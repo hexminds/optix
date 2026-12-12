@@ -40,6 +40,10 @@ compile_commands.json
 # Meson
 builddir/
 
+# xmake
+.xmake/
+build-xmake/
+
 # Documentation
 docs/node_modules/
 docs/.vitepress/dist/

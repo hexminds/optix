@@ -1,16 +1,16 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.50
+version: 1.51
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-13
 source_of_truth: true
 ---
 
 # Development Status
 
-> **Snapshot date: 2026-12-12.** This is the current-state snapshot; it is rewritten as a whole after each batch. The full history is in [`development-log.md`](development-log.md) (append-only, **do not read whole**; use `grep -n '^## '`). The document map is [`README.md`](README.md).
+> **Snapshot date: 2026-12-13.** This is the current-state snapshot; it is rewritten as a whole after each batch. The full history is in [`development-log.md`](development-log.md) (append-only, **do not read whole**; use `grep -n '^## '`). The document map is [`README.md`](README.md).
 >
 > **Session startup (P0)**: run `python tools/check_context_budget.py --boot` first (exit code 1 above 20,000 tokens; report the number to the user before continuing) -> this file in full -> newest handoff in `.ai/sessions/` -> locate relevant sections via `README.md` and read only 1–3 segments. Never read `development-log.md` whole.
 
@@ -69,6 +69,7 @@ source_of_truth: true
 | 2026-12-12 | ADR-0014 / TC-034 | Reconciled requirement claims with implemented behavior: FR-005, FR-010 and FR-020 narrowed to guide §30, FR-025 evidence corrected to `tests/test_cpp.cpp`; the traceability matrix records the HELP/VERSION and custom-type dispatch gaps instead of `Covered`. The actions, plugin and format API pages and their zh-Hans mirrors link to guide §30; three characterization cases freeze the behavior in `tests/test_format.c`. No `src/` change. |
 | 2026-12-12 | Locale rename | `zh-CN` → `zh-Hans` (Simplified), `zh-TW` → `zh-Hant` (Traditional); `75c0bf0`. |
 | 2026-12-12 | Meson mirror (MSVC) | Verified the Meson mirror on the current MSVC host: `tests/meson.build` cmocka feature detection now mirrors CMake (`snprintf`/`vsnprintf` with a `stdio.h` prefix, an MSVC `_snprintf*` block, and `HAVE_BUILTIN_ALIGN_DOWN` via `cc.links`). `meson compile` 50/50 (default + tests + examples + benchmarks); `meson test` 32/32. |
+| 2026-12-13 | xmake + Conan mirrors (MSVC) | Verified the xmake and Conan mirrors on the current MSVC host. `xmake.lua` repaired (valid `set_kind("static")`, `set_basename("optix")`, `$(builddir)`, `cxx20`, `OPTIX_STATIC_DEFINE`); `xmake` builds `build-xmake/optix.lib` (829,392 bytes). `conan create .` (Conan 2.35.0, Visual Studio 18 2026) packages `optix.lib` plus 26 headers and the CMake/pkg-config files. |
 
 ## Key facts (basis for planning)
 
@@ -82,7 +83,7 @@ source_of_truth: true
 
 ## Next steps (suggested order)
 
-1. Execute xmake and Conan with their real toolchains; vcpkg and `conanfile.py` currently have only static validation. Do not change their metadata without a reproducible failure.
+1. Execute vcpkg with its real toolchain; `vcpkg.json` currently has only static validation. xmake and Conan are verified (2026-12-13). Do not change metadata without a reproducible failure.
 2. Decide the prose-width cap (`--optix-content-max` in `theme/custom.css`) if the current fluid column is too wide on large displays; rebuild and verify both locales.
 3. Continue the comparison-driven backlog: subcommand callbacks on failed subparses, response-file diagnostics, configurable option ordering, and built-in help/version semantics. Each needs a design decision before code.
 4. Extend `optix init` beyond CMake by adding one renderer to the registry in `tools/optix`, with tests and bilingual documentation; the existing flags and exit codes must not change.
@@ -94,7 +95,7 @@ source_of_truth: true
 | --- | --- | --- |
 | Baseline docs | Completed on 2026-12-04 as `docs/development/` semantic pages; no numeric prefixes remain outside ADRs | `docs/README.md` §1 |
 | CTest baseline | Completed 2026-12-05: 26/26 pass in Debug and Release with MSVC 14.52, `OPTIX_WERROR=ON` clean | `development-log.md` |
-| Mirror build systems | Meson mirror verified on MSVC (2026-12-12): 50 build targets (default + tests + examples + benchmarks), `meson test` 32/32. `vcpkg.json` valid; `conanfile.py` parses; xmake untested. | Execute xmake and Conan where available |
+| Mirror build systems | xmake and Conan verified on MSVC (2026-12-13): `xmake.lua` repaired and `conan create .` packages `optix.lib` plus headers and CMake/pkg-config files. `vcpkg.json` remains valid but unexecuted. | Execute vcpkg where available |
 | Prose width | Fully fluid; ~1874px reading column at 2560px. `--optix-content-max` in `theme/custom.css` can cap it | Decision needed from the user |
 | Abbreviation contract | Completed 2026-12-05 (TC-002 / ADR-0002, TC-003); BUG-003 and BUG-004 closed; `40fc07e`, `f2eb6ef` | `.ai/task-cards/TC-002-abbreviation-warning.md`, `.ai/task-cards/TC-003-preserve-diagnostic-on-help-version.md`, `.ai/bug-log.md` |
 | AI memory promotion | Completed 2026-12-05: durable conclusions are in `.ai/` and `docs/`; the oversized handoff was split into `SESSION-20261205-02.md` with all text preserved | `.ai/sessions/INDEX.md` |

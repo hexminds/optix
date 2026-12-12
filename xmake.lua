@@ -1,13 +1,14 @@
 add_rules("mode.debug", "mode.release")
 
 target("optix")
-    set_kind("$(shell if is_mode(shared) then return \"shared\" else return \"static\" end)")
+    set_kind("static")
     add_files("src/*.c", "src/*.cpp")
     add_includedirs("include", "src")
-    set_targetdir("$(buildir)")
-    set_targetfile("optix")
+    set_targetdir("$(builddir)")
+    set_basename("optix")
     add_headerfiles("include/optix/*.h", "include/optix/*.hpp")
-    set_languages("c99", "cpp20")
+    set_languages("c99", "cxx20")
+    add_defines("OPTIX_STATIC_DEFINE")
 
     if is_plat("windows") then
         add_cflags("/W4")

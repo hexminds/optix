@@ -1,10 +1,10 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.47
+version: 1.48
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-13
 source_of_truth: true
 ---
 
@@ -751,4 +751,13 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Verification**: `meson setup --reconfigure builddir -Dtests=true -Dexamples=true -Dbenchmarks=true` reports Meson 1.12.1, MSVC 19.52.37029, Ninja 1.13.2 and 50 targets; the feature probe results match CMake under MSVC (`snprintf`/`vsnprintf`/`_snprintf_s`/`_snprintf`/`_vsnprintf_s`/`_vsnprintf` YES, `siglongjmp`/`strsignal`/`clock_gettime` NO); `meson compile -C builddir` builds all 50 targets; `meson test -C builddir` passes 32/32 with 0 failures. The existing CMake build still passes 33/33.
 - **Records**: this log, status snapshot 1.50, `SESSION-20261212-03.md`, `.ai/sessions/INDEX.md`.
 - **Open issues**: xmake and Conan remain unexecuted on this host; the Meson change is uncommitted.
+- **Commit hash**: not committed.
+
+## 2026-12-13T02:12:50+08:00 - xmake and Conan mirrors build under MSVC
+
+- **Objective**: close the remaining "Mirror build systems" open item. xmake and Conan had only static validation; this session makes both mirrors build the library on the current Windows/MSVC host with their real toolchains, repairing xmake metadata only where it produced a reproducible failure and leaving the Conan recipe untouched.
+- **Changes**: `xmake.lua` only (build metadata). The `set_kind("$(shell ...)")` Lua fragment is not valid xmake configuration and was replaced with `set_kind("static")`; the deprecated `set_targetdir("$(buildir)")` variable and the removed `set_targetfile()` interface were replaced with `set_targetdir("$(builddir)")` and `set_basename("optix")` (the latter keeps the default `.lib` extension, unlike `set_filename`, which overrode it and produced an extension-less archive); `set_languages("c99", "cpp20")` used the unrecognized `cpp20` tag, which silently lowered the C++ standard and broke the `<optional>`/`<string_view>` consumer, so it became `set_languages("c99", "cxx20")`; and `add_defines("OPTIX_STATIC_DEFINE")` was added to mirror the CMake static target and disable the `__declspec(dllimport)` annotation. `.gitignore` gained `.xmake/` and `build-xmake/` entries. No CMake, library source, installed header, or Conan recipe changed.
+- **Verification**: xmake v3.1.3 (`xmake f` and `xmake`) compiles the static library to `build-xmake/optix.lib` (829,392 bytes) with only the pre-existing C4200 source warning. Conan 2.35.0 (`conan create .`) exports the recipe, generates the CMake toolchain/deps, builds with the Visual Studio 18 2026 generator, and packages `optix.lib`, 26 headers, the `optix-config.cmake` package files and `optix.pc`; created package `optix/0.1.0` revision `cda9963c`.
+- **Records**: this log 1.48, status snapshot 1.51, `SESSION-20261213-01.md`, `.ai/sessions/INDEX.md`.
+- **Open issues**: vcpkg remains unexecuted on this host; the xmake change and the `.gitignore` entry are uncommitted.
 - **Commit hash**: not committed.
