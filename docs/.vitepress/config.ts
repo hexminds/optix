@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitepress'
 import llmstxt from 'vitepress-plugin-llms'
-import { breadcrumbHome as zhBreadcrumbHome, locale as zhCN } from './locales/zh-CN'
+import { breadcrumbHome as zhBreadcrumbHome, locale as zhHans } from './locales/zh-Hans'
 
 const siteName = 'optix'
 const siteDescription = 'Production-quality C/C++ argument parsing library for modern applications'
@@ -33,12 +33,12 @@ function toAbsoluteUrl(pathOrUrl: string): string {
 
 /**
  * Every user-facing page exists twice: English at the root and Chinese under
- * /zh-CN/. This returns both relative paths so the head can advertise hreflang
+ * /zh-Hans/. This returns both relative paths so the head can advertise hreflang
  * alternates and the breadcrumb can point at the right locale home.
  */
 function localePair(relativePath: string): { en: string; zh: string } {
   const normalized = relativePath.replace(/\\/g, '/')
-  // Any zh-* locale prefix is recognised, so adding zh-TW later needs no
+  // Any zh-* locale prefix is recognised, so adding zh-Hant later needs no
   // change here.
   const match = normalized.match(/^(zh(?:-[A-Za-z]+)?)(?:\/|$)/)
   if (match) {
@@ -48,7 +48,7 @@ function localePair(relativePath: string): { en: string; zh: string } {
   }
   return {
     en: normalized,
-    zh: normalized === 'index.md' ? 'zh-CN/index.md' : `zh-CN/${normalized}`,
+    zh: normalized === 'index.md' ? 'zh-Hans/index.md' : `zh-Hans/${normalized}`,
   }
 }
 
@@ -73,7 +73,7 @@ function toBreadcrumbHead(pageData: { relativePath: string; title?: string | nul
             '@type': 'ListItem',
             position: 1,
             name: homeName,
-            item: isChinese ? `${siteUrl}${siteBase}zh-CN/` : `${siteUrl}${siteBase}`,
+            item: isChinese ? `${siteUrl}${siteBase}zh-Hans/` : `${siteUrl}${siteBase}`,
           },
           {
             '@type': 'ListItem',
@@ -233,7 +233,7 @@ export default defineConfig({
       'process/**',
       'plan/**',
       'adr/**',
-      'zh-CN/TRANSLATION.md',
+      'zh-Hans/TRANSLATION.md',
     ],
 
     lastUpdated: true,
@@ -366,7 +366,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       const pair = localePair(pageData.relativePath)
       const alternates: any[] = [
         ['link', { rel: 'alternate', hreflang: 'en', href: toCanonicalUrl(pair.en) }],
-        ['link', { rel: 'alternate', hreflang: 'zh-CN', href: toCanonicalUrl(pair.zh) }],
+        ['link', { rel: 'alternate', hreflang: 'zh-Hans', href: toCanonicalUrl(pair.zh) }],
         ['link', { rel: 'alternate', hreflang: 'x-default', href: toCanonicalUrl(pair.en) }]
       ]
 
@@ -378,8 +378,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         ['meta', { property: 'og:description', content: description }],
         ['meta', { property: 'og:url', content: canonical }],
         ['meta', { property: 'og:image', content: ogImage }],
-        ['meta', { property: 'og:locale', content: isChinese ? 'zh_CN' : 'en_US' }],
-        ['meta', { property: 'og:locale:alternate', content: isChinese ? 'en_US' : 'zh_CN' }],
+        ['meta', { property: 'og:locale', content: isChinese ? 'zh_Hans' : 'en_US' }],
+        ['meta', { property: 'og:locale:alternate', content: isChinese ? 'en_US' : 'zh_Hans' }],
         ['meta', { name: 'twitter:title', content: ogTitle }],
         ['meta', { name: 'twitter:description', content: description }],
         ['meta', { name: 'twitter:image', content: ogImage }],
@@ -433,7 +433,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           sidebar: enSidebar
         }
       },
-      'zh-CN': zhCN
+      'zh-Hans': zhHans
     },
 
     sitemap: {

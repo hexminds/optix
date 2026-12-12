@@ -26,8 +26,8 @@ Checks:
      docs/zh-*, where they are the localized user documentation (see
      CONTRIBUTING.md -> "Language").
   8. The localized user site mirrors the English one: every published English
-     page under docs/ has a docs/zh-CN/ counterpart at the same relative path,
-     and every zh-CN page has an English original.
+     page under docs/ has a docs/zh-Hans/ counterpart at the same relative path,
+     and every zh-Hans page has an English original.
 
 Exit code: 0 = all checks pass; 1 = problems found (printed line by line).
 """
@@ -74,7 +74,7 @@ INV_ROW_RE = re.compile(r"\bINV-\d{2}\b")
 # English-only rule (CONTRIBUTING.md -> "Language"). CJK ranges cover the CJK
 # Unified Ideographs and Extension A, CJK punctuation, and full-width forms.
 # Code and English documentation must stay ASCII-clean; the Chinese user-site
-# translation under docs/zh/ and the Unicode examples are the only exceptions.
+# translation under docs/zh-Hans/ and the Unicode examples are the only exceptions.
 CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
 ALLOWED_NON_ASCII = {
     "docs/guide/unicode.md",
@@ -82,8 +82,6 @@ ALLOWED_NON_ASCII = {
 }
 ALLOWED_NON_ASCII_PREFIXES = (
     "docs/.vitepress/locales/zh-",
-    "docs/zh-CN/",
-    "docs/zh-TW/",
     "docs/zh-Hans/",
     "docs/zh-Hant/",
 )
@@ -146,10 +144,10 @@ def check_language(root: Path) -> tuple[int, list[str]]:
 
 
 # The user site is bilingual: English at docs/, Simplified Chinese mirrored one
-# page at a time under docs/zh-CN/. The parity gate could not run while the
+# page at a time under docs/zh-Hans/. The parity gate could not run while the
 # translation was partial, so it was deferred until every page existed; see
-# docs/zh-CN/TRANSLATION.md.
-LOCALE_DIR = "zh-CN"
+# docs/zh-Hans/TRANSLATION.md.
+LOCALE_DIR = "zh-Hans"
 NON_USER_DOC_DIRS = {"process", "plan", "adr", "development"}
 NON_USER_DOC_FILES = {"README.md", "development-status.md", "development-log.md"}
 LOCALE_ONLY_FILES = {"TRANSLATION.md"}
@@ -180,7 +178,7 @@ def user_pages(docs: Path) -> list[Path]:
 
 
 def check_locale_parity(root: Path) -> tuple[int, list[str]]:
-    """Require a one-to-one pairing between English and zh-CN user pages."""
+    """Require a one-to-one pairing between English and zh-Hans user pages."""
     docs = root / "docs"
     if not docs.is_dir():
         return 0, []
@@ -602,13 +600,13 @@ def _selftest() -> int:
             elif not any(needle in e for e in errors):
                 failures.append(f"selftest error text missing {needle!r}: {errors}")
     # The parity gate only runs when the fixture has user pages, so it gets its
-    # own case: one English page plus a zh-CN twin, then the twin is removed.
+    # own case: one English page plus a zh-Hans twin, then the twin is removed.
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         _build_fixture(root)
         for folder, name in (
             ("guide", "a.md"),
-            ("zh-CN/guide", "a.md"),
+            ("zh-Hans/guide", "a.md"),
         ):
             target = root / "docs" / folder
             target.mkdir(parents=True, exist_ok=True)
@@ -616,7 +614,7 @@ def _selftest() -> int:
         ok, errors, _ = run(root)
         if not ok:
             failures.append(f"paired fixture should pass: {errors}")
-        (root / "docs" / "zh-CN" / "guide" / "a.md").unlink()
+        (root / "docs" / "zh-Hans" / "guide" / "a.md").unlink()
         ok, errors, _ = run(root)
         if ok:
             failures.append("selftest did not detect: missing translation")

@@ -1,10 +1,10 @@
 ---
 title: AI Collaboration Contract
 doc_id: AGENTS
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-12
 source_of_truth: false
 ---
 
@@ -78,11 +78,11 @@ Compiler, CMake and shell-initialisation paths differ per machine, so they are *
 
 ### 2.4 Working language: English code, bilingual user docs
 
-**Code, governance documents, and repository metadata are English only.** User documentation is bilingual: English under `docs/` is the source of truth, and Simplified Chinese mirrors it at the same relative path under `docs/zh-CN/`. [`CONTRIBUTING.md`](CONTRIBUTING.md) → "Language" holds the full rule and takes precedence over this summary.
+**Code, governance documents, and repository metadata are English only.** User documentation is bilingual: English under `docs/` is the source of truth, and Simplified Chinese mirrors it at the same relative path under `docs/zh-Hans/`. [`CONTRIBUTING.md`](CONTRIBUTING.md) → "Language" holds the full rule and takes precedence over this summary.
 
 - Code, comments, diagnostic strings, commit messages, and everything under `docs/process/`, `docs/plan/`, `docs/adr/`, `docs/development/`, `.ai/` stay English. Never add prose in another language there, even when the user writes to you in Chinese: reply in their language, write the artifact in English.
 - Every English user page needs its Chinese counterpart updated in the same change; keep code blocks, identifiers, flags, and paths byte-identical.
-- The locale prefix is `zh-CN`, never bare `zh`, so a `zh-TW` locale can be added later without renaming URLs.
+- The locale prefix is `zh-Hans`, never bare `zh`, so a `zh-Hant` locale can be added later without renaming URLs.
 - Non-ASCII in English files is acceptable only as *data* — a UTF-8 fixture or a Unicode example. Gitignored local notes (`.local/`, `.workbuddy/`) may use any language.
 
 ## 3. Hard constraints summary (full text in `docs/development/scope.md`)

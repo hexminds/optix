@@ -30,23 +30,23 @@ Two rules, one for code, one for documentation.
 | Content | Language | Path |
 | --- | --- | --- |
 | User site pages (home, guide, API reference, examples) | English (source) | `docs/…` |
-| Same pages in Simplified Chinese | `zh-CN` | `docs/zh-CN/…`, same path below the prefix |
+| Same pages in Simplified Chinese | `zh-Hans` | `docs/zh-Hans/…`, same path below the prefix |
 | Governance and process documents (`AGENTS.md`, `docs/README.md`, `docs/process/`, `docs/plan/`, `docs/adr/`, `docs/development/`, `docs/development-status.md`, `docs/development-log.md`, `.ai/`) | English only | as listed |
 | `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md` | English only | repository root |
 
 Rules for translated pages:
 
-- Every English user page has exactly one Chinese counterpart at the same relative path under `docs/zh-CN/`; `tests/check_docs.py` enforces the pairing.
+- Every English user page has exactly one Chinese counterpart at the same relative path under `docs/zh-Hans/`; `tests/check_docs.py` enforces the pairing.
 - Translate the prose. Keep code blocks, identifiers, CLI flag names, file paths, and numbers byte-identical; translate comments inside code blocks only when they are explanatory prose.
 - When an English page changes, update its Chinese counterpart in the same change. A stale translation is a defect, not a follow-up.
-- The locale prefix is `zh-CN`, never bare `zh`, so that a Traditional Chinese locale (`zh-TW`) can be added later without renaming URLs.
+- The locale prefix is `zh-Hans`, never bare `zh`, so that a Traditional Chinese locale (`zh-Hant`) can be added later without renaming URLs.
 
 Two deliberate exceptions to the code rule:
 
 - **Unicode sample data.** Files that document or test UTF-8 handling (for example `docs/guide/unicode.md`, `docs/api/unicode.md`, and the UTF-8 test fixtures) may contain non-ASCII strings. They are *data under test*, not prose, and must not be translated.
 - **Quoted external material.** A quoted upstream notice may keep its original language when a translation would change its meaning.
 
-This rule is enforced: `python tests/check_docs.py` scans every text file and fails on CJK characters outside `docs/zh-CN/` and the allowlisted Unicode-example files.
+This rule is enforced: `python tests/check_docs.py` scans every text file and fails on CJK characters outside `docs/zh-Hans/` and the allowlisted Unicode-example files.
 
 ## Getting Started
 

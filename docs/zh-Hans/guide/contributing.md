@@ -103,7 +103,7 @@ test(groups): add edge case tests
 
 ## 有问题？
 
-- 查看 [常见问题](https://hexminds.github.io/optix/zh-CN/guide/faq)
+- 查看 [常见问题](https://hexminds.github.io/optix/zh-Hans/guide/faq)
 - 搜索 [discussions](https://github.com/hexminds/optix/discussions)
 - 发起新的 discussion
 

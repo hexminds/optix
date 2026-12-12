@@ -187,15 +187,15 @@
    CJK glyph is a full em wide, so the twelve-character Chinese title overflows
    even at 56rem and leaves one orphan character on the next line. One size
    step down plus a full-width block keeps it on a single line. */
-html[lang='zh-CN'] .VPHero.has-image .main {
+html[lang='zh-Hans'] .VPHero.has-image .main {
   max-width: min(48rem, 60%) !important;
 }
 
-html[lang='zh-CN'] .VPHero .heading {
+html[lang='zh-Hans'] .VPHero .heading {
   display: block !important;
 }
 
-html[lang='zh-CN'] .VPHero .text {
+html[lang='zh-Hans'] .VPHero .text {
   display: block !important;
   width: 100%;
   font-size: clamp(2.25rem, 3.4vw, 3rem) !important;

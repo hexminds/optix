@@ -14,10 +14,10 @@ hero:
   actions:
     - theme: brand
       text: 快速开始
-      link: /zh-CN/guide/getting-started
+      link: /zh-Hans/guide/getting-started
     - theme: alt
       text: API 参考
-      link: /zh-CN/api/overview
+      link: /zh-Hans/api/overview
     - theme: alt
       text: 在 GitHub 上查看
       link: https://github.com/hexminds/optix

@@ -53,7 +53,7 @@ python tools/check_context_budget.py --selftest && python tools/check_context_bu
 
 The `.githooks/pre-commit` hook runs all seven checks. It is opt-in per clone: `git config core.hooksPath .githooks`.
 
-`check_docs.py` validates frontmatter, unique document ids, ADR numbering, relative links, index coverage, referenced identifiers, and the English-only rule: it scans every text file in the repository and fails on CJK characters outside the Unicode-example allowlist (`docs/guide/unicode.md`, `docs/api/unicode.md`) and the localized user site (`docs/zh-*`, `docs/.vitepress/locales/zh-*`). It also enforces locale parity: every published English page under `docs/` must have a `docs/zh-CN/` counterpart at the same relative path, and every Chinese page must have an English original.
+`check_docs.py` validates frontmatter, unique document ids, ADR numbering, relative links, index coverage, referenced identifiers, and the English-only rule: it scans every text file in the repository and fails on CJK characters outside the Unicode-example allowlist (`docs/guide/unicode.md`, `docs/api/unicode.md`) and the localized user site (`docs/zh-*`, `docs/.vitepress/locales/zh-*`). It also enforces locale parity: every published English page under `docs/` must have a `docs/zh-Hans/` counterpart at the same relative path, and every Chinese page must have an English original.
 
 ## Install and package layout
 
@@ -78,7 +78,7 @@ This section records observations from one development machine for reproducibili
 
 - `cmake`, `ctest`, and `cl` are not on PATH in the recorded shell. A full Release build (CMake 4.3.1 + Ninja + MSVC 14.52, `/W4`, zero warnings), 22/22 CTest cases, `cmake --install` to a staging prefix, and a downstream `find_package(optix)` consumer linking `optix::optix` and `optix::static` were executed on 2026-12-04.
 - The Visual Studio CMake generator does not work in the sandbox because `reg.exe` is blocked; `-G Ninja -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl` is the working form. `Launch-VsDevShell.ps1` sets the MSVC `INCLUDE`/`LIB` but not the Windows SDK paths, which must be added manually. Machine details are in the gitignored `.local/environment.md`, never in tracked documents.
-- `docs/node_modules` was installed with `npm install --no-package-lock` and `npx vitepress build` produced 149 HTML pages plus a sitemap with zero dead links and zero warnings. Both locales were checked in the built output: `<html lang>` is `en`/`zh-CN`, and `hreflang` carries `en`, `zh-CN`, and `x-default`. `srcExclude` excludes `development/**`, `process/**`, `plan/**`, `adr/**`, `README.md`, `development-status.md`, `development-log.md`, and the translation tracker.
+- `docs/node_modules` was installed with `npm install --no-package-lock` and `npx vitepress build` produced 149 HTML pages plus a sitemap with zero dead links and zero warnings. Both locales were checked in the built output: `<html lang>` is `en`/`zh-Hans`, and `hreflang` carries `en`, `zh-Hans`, and `x-default`. `srcExclude` excludes `development/**`, `process/**`, `plan/**`, `adr/**`, `README.md`, `development-status.md`, `development-log.md`, and the translation tracker.
 - `vitepress preview` caches its file list: rebuilding while the server is running makes the new asset hashes return 404 and pages render unstyled. Stop the server before building, then restart it.
 - Measured gate results and boot-token counts are recorded in `docs/development-status.md`; do not copy them from an earlier run.
 

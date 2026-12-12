@@ -9,8 +9,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - Engineering baseline under `docs/development/`: scope, glossary, requirements, technology selection, architecture, traceability, security posture, and operations, each written against the current headers, sources, tests, and CI configuration.
 - `docs/README.md` as the governed document map, replacing the numeric-prefixed index.
 - English-only working-language policy, documented in `CONTRIBUTING.md` → "Language" and summarized in `AGENTS.md` §2.4, enforced by a repository-wide CJK scan in `tests/check_docs.py` with an allowlist for Unicode sample data.
-- Bilingual user site: English at the root and Simplified Chinese under `/zh-CN/`, with per-locale navigation, sidebars, theme strings, and `hreflang` alternates. Chinese locale data lives in `docs/.vitepress/locales/zh-CN.ts`.
-- `docs/zh-CN/TRANSLATION.md`, an explicit parity tracker so a partially translated tree is never mistaken for a complete one.
+- Bilingual user site: English at the root and Simplified Chinese under `/zh-Hans/`, with per-locale navigation, sidebars, theme strings, and `hreflang` alternates. Chinese locale data lives in `docs/.vitepress/locales/zh-Hans.ts`.
+- `docs/zh-Hans/TRANSLATION.md`, an explicit parity tracker so a partially translated tree is never mistaken for a complete one.
 - This changelog.
 - `optix_was_given()` reports whether a command-line token supplied a destination, so "no value" is distinguishable from "never supplied" when defaults, environment, or config files also set a value.
 - Opt-in `optix_arena` allocator adapter with create/destroy/reset/bytes-used and a borrowed `optix_allocator` view, documented in both language editions.
@@ -36,6 +36,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - Greedy positionals (`OPTIX_NARGS_STAR` and `OPTIX_NARGS_PLUS`) now continue collecting values when an option, `--`, or a response file appears between values. `prog a -v b` stores `[a, b]`, `prog a -- b` stores `[a, b]`, and `prog a @args.rsp` expands the file. Declare greedy positionals after every fixed positional.
 - A declared subcommand is now recognized only at the first non-option token. `prog commit child` and `prog -v commit child` dispatch `commit`; `prog a commit child` treats all three tokens as positional values. Use the command first, or `--` to force positional parsing.
 - The documentation site now builds with Node.js 24 LTS and npm. `docs/package-lock.json` replaces `docs/bun.lock`; CI runs `npm ci` and `npm run docs:build`; the direct dependencies stay at VitePress 1.6.4 and `vitepress-plugin-llms` 1.14.0.
+- The Simplified Chinese documentation locale prefix is standardized from `zh-CN` to `zh-Hans` (ISO 639), and the reserved Traditional Chinese prefix from `zh-TW` to `zh-Hant`, across the docs tree, locale data, `hreflang` alternates, the parity gate, and CI triggers.
 
 ### Fixed
 
