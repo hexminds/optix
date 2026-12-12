@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.46
+version: 1.47
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-12
@@ -28,7 +28,7 @@ source_of_truth: true
 | 2026-12-04 | Build baseline | CMake + Ninja + MSVC Release, `/W4` clean, CTest 22/22, staged `find_package` consumer; workflows retargeted to `master`. |
 | 2026-12-04 | Coverage gaps closed | Added `test_complete`, `test_unicode`, and `test_cpp` for FR-023/024/025; CTest 25/25. Fixed the C++ `cxx_std_20` requirement and unicode header comments. |
 | 2026-12-05 | cmocka test framework | Vendored cmocka 2.0.2 replaced `test_framework.h`; all 25 tests migrated. Narrowed two allocator-snapshot tests after a latent crash; CTest 25/25 Release, `OPTIX_WERROR=ON`. |
-| 2026-12-05 | Complete usage guide | Added `usage-guide.md` and its zh-CN mirror: 30 sections, 28 compiled snippets, both locales linked. Gates and the 151-page build pass. |
+| 2026-12-05 | Complete usage guide | Added `usage-guide.md` and its zh-Hans mirror: 30 sections, 28 compiled snippets, both locales linked. Gates and the 151-page build pass. |
 | 2026-12-05 | TC-002 / ADR-0002 | Correctness-first abbreviation policy: every non-exact prefix warns, lists candidates, is never applied, and blocks execution. Added `optix_complete_matches()`, a demo, and six tests; CTest 26/26; BUG-003 closed; `40fc07e`. |
 | 2026-12-05 | BUG-002 closure | Reproduced the allocator-snapshot scenario three ways; none crashed. Restored the two tests and closed BUG-002 as not reproducible; CTest 26/26; `cc382eb`. |
 | 2026-12-05 | TC-003 / BUG-004 | Help and version actions no longer clear an earlier parser diagnostic. Two red tests first failed with `10 != 0`; both pass after the fix, with full Debug and Release CTest 26/26 in each and `OPTIX_WERROR=ON`. Committed as `f2eb6ef`. |
@@ -66,7 +66,7 @@ source_of_truth: true
 | 2026-12-07 | ADR-0012 / TC-029 / TC-032 / FR-027 | Vendored sources are the default: optix is copied to `third_party/optix` and consumed with `add_subdirectory(... EXCLUDE_FROM_ALL)`; `--optix-fetchcontent` opts into configure-time downloads. `check_optix_init` 13/13; the default project built offline with no `build/_deps`, CTest 1/1. |
 | 2026-12-07 | argparse guide | Dedicated EN/ZH argparse and getopt comparison page: three-way matrix, optional-value, abbreviation, and numeric-token differences, plus a decision guide. cofyc/argparse facts were re-checked against v1.0.0 and v1.1.0; sidebar and the 157-page build verified. |
 | 2026-12-12 | ADR-0013 / TC-033 | Completed the C++ wrapper: `Group::add_option()`, `Group::add_positional()` and `Option::validator()` now create options and run `std::function` validators through an internal per-parser registry bridged by the thread-local validator context; no C API, exported symbol or public class layout change. Four new `test_cpp` cases; `test_cpp` 15/15; Debug and Release CTest 33/33; BUG-017 closed. |
-| 2026-12-12 | ADR-0014 / TC-034 | Reconciled requirement claims with the implemented behavior: FR-005, FR-010 and FR-020 narrowed to the behavior documented in guide §30, FR-025 evidence corrected to `tests/test_cpp.cpp`, and the traceability matrix now records the HELP/VERSION action and custom-type dispatch gaps instead of `Covered`. The actions, plugin and format API pages and their zh-CN mirrors link to guide §30; three characterization cases freeze the current behavior in `tests/test_format.c`. No `src/` change. |
+| 2026-12-12 | ADR-0014 / TC-034 | Reconciled requirement claims with implemented behavior: FR-005, FR-010 and FR-020 narrowed to guide §30, FR-025 evidence corrected to `tests/test_cpp.cpp`; the traceability matrix records the HELP/VERSION and custom-type dispatch gaps instead of `Covered`. The actions, plugin and format API pages and their zh-Hans mirrors link to guide §30; three characterization cases freeze the behavior in `tests/test_format.c`. No `src/` change. |
 | 2026-12-12 | Locale rename | `zh-CN` → `zh-Hans` (Simplified), `zh-TW` → `zh-Hant` (Traditional); `75c0bf0`. |
 
 ## Key facts (basis for planning)
