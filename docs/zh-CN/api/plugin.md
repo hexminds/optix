@@ -7,6 +7,8 @@ description: 用于扩展类型体系的自定义类型处理器注册表
 
 用于扩展类型体系的自定义类型处理器注册表。
 
+> **注意**：`optix_register_type()` 会存储处理器以供后续使用，但 0.1.0 版本的解析过程不会调用它。请参阅[当前限制](../guide/usage-guide.md#_30-current-limitations)。
+
 ## 函数
 
 ### `optix_register_type`

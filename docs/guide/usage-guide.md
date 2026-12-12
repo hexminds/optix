@@ -353,8 +353,8 @@ Actions control what happens when an option is matched.
 | `OPTIX_APPEND` | Append each occurrence to a list | `optix_get_count` / `optix_get_string_at` |
 | `OPTIX_COUNT` | Increment an integer per occurrence | `optix_get_int` |
 | `OPTIX_EXTEND` | Append values from a multi-value occurrence | `optix_get_count` |
-| `OPTIX_HELP` | Reserved; currently does not print help | see section 12 |
-| `OPTIX_VERSION` | Prints the library version but does not stop parsing | see section 12 |
+| `OPTIX_HELP` | Reserved; currently does not print help | see section 12 and [section 30](#_30-current-limitations) |
+| `OPTIX_VERSION` | Prints the library version but does not stop parsing | see section 12 and [section 30](#_30-current-limitations) |
 
 ```c
 #include <optix/optix.h>
@@ -742,7 +742,7 @@ int main(int argc, const char **argv)
 ./helppdemo [OPTIONS] FILE    # optix_print_usage(p) can be called at any time
 ```
 
-`optix_set_prefix_chars(p, "/")` switches to slash-style options. `optix_set_usage()` stores a custom string but the current formatter still generates the usage line automatically; shape it with `optix_set_prog()` and `optix_option_set_metavar()` instead.
+`optix_set_prefix_chars(p, "/")` switches to slash-style options. `optix_set_usage()` stores a custom string but the current formatter still generates the usage line automatically; shape it with `optix_set_prog()` and `optix_option_set_metavar()` instead. See [Current limitations](#_30-current-limitations).
 
 ## 13. Error handling
 
@@ -1314,7 +1314,7 @@ The lookup order is active locale, then English, then the key string. Available 
 
 ## 26. Custom type registration
 
-The registration API exists, but this release does **not** dispatch registered handlers during parsing. Use `OPTIX_TYPE_STRING` with a validator or convert manually after parsing, as shown in [Validators](#_8-validators).
+The registration API exists, but this release does **not** dispatch registered handlers during parsing. Use `OPTIX_TYPE_STRING` with a validator or convert manually after parsing, as shown in [Validators](#_8-validators). See [Current limitations](#_30-current-limitations).
 
 ```c
 #include <optix/optix.h>

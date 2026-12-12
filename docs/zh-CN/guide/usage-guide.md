@@ -349,8 +349,8 @@ int main(int argc, const char **argv)
 | `OPTIX_APPEND` | 每次出现追加到列表 | `optix_get_count` / `optix_get_string_at` |
 | `OPTIX_COUNT` | 每次出现计数器加一 | `optix_get_int` |
 | `OPTIX_EXTEND` | 把多值参数展开追加 | `optix_get_count` |
-| `OPTIX_HELP` | 保留；当前不打印帮助 | 见第 12 节 |
-| `OPTIX_VERSION` | 打印库版本，但不会终止解析 | 见第 12 节 |
+| `OPTIX_HELP` | 保留；当前不打印帮助 | 见第 12 节和[第 30 节](#_30-当前限制) |
+| `OPTIX_VERSION` | 打印库版本，但不会终止解析 | 见第 12 节和[第 30 节](#_30-当前限制) |
 
 ```c
 #include <optix/optix.h>
@@ -738,7 +738,7 @@ int main(int argc, const char **argv)
 ./helppdemo [OPTIONS] FILE    # 可随时调用 optix_print_usage(p)
 ```
 
-`optix_set_prefix_chars(p, "/")` 可以切换到斜杠风格选项。`optix_set_usage()` 会保存字符串，但当前格式化器仍自动生成用法行；请改用 `optix_set_prog()` 与 `optix_option_set_metavar()` 调整。
+`optix_set_prefix_chars(p, "/")` 可以切换到斜杠风格选项。`optix_set_usage()` 会保存字符串，但当前格式化器仍自动生成用法行；请改用 `optix_set_prog()` 与 `optix_option_set_metavar()` 调整。见[当前限制](#_30-当前限制)。
 
 ## 13. 错误处理
 
@@ -1308,7 +1308,7 @@ int main(int argc, const char **argv)
 
 ## 26. 自定义类型注册
 
-注册接口存在，但本版本**不会**在解析时调用已注册的处理函数。请使用 `OPTIX_TYPE_STRING` 加校验器，或解析后自行转换，参见[校验器](#_8-校验器)。
+注册接口存在，但本版本**不会**在解析时调用已注册的处理函数。请使用 `OPTIX_TYPE_STRING` 加校验器，或解析后自行转换，参见[校验器](#_8-校验器)。见[当前限制](#_30-当前限制)。
 
 ```c
 #include <optix/optix.h>

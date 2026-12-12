@@ -1,10 +1,10 @@
 ---
 title: Requirements
 doc_id: REQUIREMENTS
-version: 0.4
+version: 0.5
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-12
 source_of_truth: true
 ---
 
@@ -20,12 +20,12 @@ This is the authoritative list of what optix is required to do. Each item has an
 | FR-002 | Register short and long options with type, action, nargs, default, const, choices, help text, and required flag. | `optix_add_option` and `optix_option_set_*`; `tests/test_options.c` |
 | FR-003 | Register positional arguments with the same type/action/nargs model. | `optix_add_positional`; `tests/test_positional.c` |
 | FR-004 | Convert tokens to STRING, INT, UINT, FLOAT, DOUBLE, BOOL, and ENUM; reject invalid conversions with a stable code. | `optix_types.h` enum; `tests/test_types.c`, `tests/test_errors.c` |
-| FR-005 | Perform STORE, STORE_CONST, STORE_TRUE, STORE_FALSE, APPEND, COUNT, HELP, VERSION, and EXTEND actions. | `optix_action.h` behavior; `tests/test_actions.c` |
+| FR-005 | Perform STORE, STORE_CONST, STORE_TRUE, STORE_FALSE, APPEND, COUNT, and EXTEND actions; HELP and VERSION are reserved — HELP is a no-op and VERSION prints the version without stopping parsing (see [`usage-guide.md`](../guide/usage-guide.md) §30). | `optix_action.h` behavior; `tests/test_actions.c`, `tests/test_format.c` |
 | FR-006 | Organize options into named help groups. | `optix_add_group`, `optix_group_add_option`; `tests/test_groups.c` |
 | FR-007 | Enforce mutual exclusion between designated options. | `optix_add_mutex`, `optix_mutex_add_option`; `tests/test_groups.c` |
 | FR-008 | Dispatch git-style nested subcommands with their own parsers. | `optix_add_command`, `optix_command_get_parser`; `tests/test_commands.c` |
 | FR-009 | Return typed values from a result, including indexed access for repeated values. | `optix_get_*` and `optix_get_*_at`; `tests/test_types.c`, `tests/test_basic.c` |
-| FR-010 | Produce help, usage, and version output from parser configuration. | `optix_print_help`, `optix_print_usage`, `optix_print_version`; `tests/test_format.c` |
+| FR-010 | Produce help, usage, and version output from parser configuration through the manual formatter functions; a usage string set with `optix_set_usage()` is not yet honored (see [`usage-guide.md`](../guide/usage-guide.md) §30). | `optix_print_help`, `optix_print_usage`, `optix_print_version`; `tests/test_format.c` |
 | FR-011 | Report failures through `optix_error_code` and `optix_result_error`, including did-you-mean suggestions. | `optix_error.h`; `tests/test_errors.c`, `tests/test_suggestions.c` |
 | FR-012 | Allow a caller-supplied default allocator for all library allocations. | `optix_set_default_allocator`; `tests/test_memory.c` |
 | FR-013 | Emit colored output when enabled, and report whether color is enabled. | `optix_color_*`; `tests/test_color.c` |
@@ -35,12 +35,12 @@ This is the authoritative list of what optix is required to do. Each item has an
 | FR-017 | Export JSON schema and parsed JSON values to a stream or a file. | `optix_export_json_*`; `tests/test_json.c` |
 | FR-018 | Generate a man page from parser configuration to a stream or a file. | `optix_generate_manpage*`; `tests/test_manpage.c` |
 | FR-019 | Select a locale and translate built-in help strings. | `optix_set_locale`, `optix_i18n_*`; `tests/test_i18n.c` |
-| FR-020 | Register and unregister custom value types. | `optix_register_type`, `optix_unregister_type`; `tests/test_plugin.c` |
+| FR-020 | Register and unregister custom value types; registered handlers are stored but not dispatched during parsing (see [`usage-guide.md`](../guide/usage-guide.md) §30). | `optix_register_type`, `optix_unregister_type`; `tests/test_plugin.c` |
 | FR-021 | Attach custom validators and use the provided range/pattern/non-empty validators. | `optix_option_set_validator`, `optix_validate_*`; `tests/test_validators_extra.c` |
 | FR-022 | Read default values from prefixed environment variables and flat KEY=VALUE config files. | `optix_set_env_prefix`, `optix_option_set_env`, `optix_load_config`; `tests/test_config.c` |
 | FR-023 | Generate completion scripts for Bash, Zsh, Fish, and PowerShell. | `optix_complete_*`; `docs/guide/shell-completion.md` |
 | FR-024 | Measure UTF-8 string width for help alignment. | `optix_utf8_strlen`; `docs/guide/unicode.md` |
-| FR-025 | Provide a C++20 RAII wrapper over the C API. | `include/optix/optix.hpp`, `src/optix_cpp.cpp`; `examples/cpp_basic.cpp` |
+| FR-025 | Provide a C++20 RAII wrapper over the C API. | `include/optix/optix.hpp`, `src/optix_cpp.cpp`; `tests/test_cpp.cpp` |
 | FR-026 | Report the library version at compile time and run time. | `optix_version.h`; `tests/test_main.c` |
 | FR-027 | Provide `optix init`, an interactive-or-flag-driven scaffolding tool that generates a layered C or C++ CMake project using optix, vendoring the sources under `third_party/optix` by default, optionally fetching a pinned release with `--optix-fetchcontent`, or consuming an installed package. The command runs from the repository without a `python` prefix and can be installed as an `optix` console script from the `optix-cli` distribution. | `tools/optix_cli.py`; `tools/optix`; `tools/optix.cmd`; `pyproject.toml`; `tests/check_optix_init.py`; `docs/guide/project-scaffolding.md` |
 

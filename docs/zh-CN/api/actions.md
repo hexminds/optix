@@ -17,9 +17,11 @@ description: 选项动作决定解析出的值如何存储，以及是否产生�
 | `OPTIX_STORE_FALSE` | 存储 `false`（开关） |
 | `OPTIX_APPEND` | 把取值追加到列表 |
 | `OPTIX_COUNT` | 递增计数器 |
-| `OPTIX_HELP` | 打印帮助并退出 |
-| `OPTIX_VERSION` | 打印版本并退出 |
+| `OPTIX_HELP` | 保留；不打印任何内容并继续解析 |
+| `OPTIX_VERSION` | 打印版本并继续解析 |
 | `OPTIX_EXTEND` | 用多个取值扩展列表 |
+
+> **注意**：`OPTIX_HELP` 和 `OPTIX_VERSION` 不会退出。请参阅[当前限制](../guide/usage-guide.md#_30-current-limitations)。
 
 ## 用法
 

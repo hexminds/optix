@@ -19,8 +19,9 @@
 #endif
 
 typedef void (*print_fn)(const struct optix *);
+typedef void (*run_fn)(void *ctx);
 
-static char *capture_output(print_fn fn, const struct optix *parser) {
+static char *capture_stdout(run_fn fn, void *ctx) {
     fflush(stdout);
     int saved = TEST_DUP(TEST_FILENO(stdout));
     FILE *tmp = tmpfile();
@@ -31,7 +32,7 @@ static char *capture_output(print_fn fn, const struct optix *parser) {
     }
 
     TEST_DUP2(TEST_FILENO(tmp), TEST_FILENO(stdout));
-    fn(parser);
+    fn(ctx);
     fflush(stdout);
     TEST_DUP2(saved, TEST_FILENO(stdout));
     TEST_CLOSE(saved);
@@ -62,6 +63,33 @@ static char *capture_output(print_fn fn, const struct optix *parser) {
     buffer[length] = '\0';
     fclose(tmp);
     return buffer;
+}
+
+struct print_ctx {
+    print_fn fn;
+    const struct optix *parser;
+};
+
+static void print_wrapper(void *ctx) {
+    struct print_ctx *pc = (struct print_ctx *)ctx;
+    pc->fn(pc->parser);
+}
+
+static char *capture_output(print_fn fn, const struct optix *parser) {
+    struct print_ctx ctx = {fn, parser};
+    return capture_stdout(print_wrapper, &ctx);
+}
+
+struct parse_ctx {
+    struct optix *parser;
+    int argc;
+    const char **argv;
+    struct optix_result *result;
+};
+
+static void parse_wrapper(void *ctx) {
+    struct parse_ctx *pc = (struct parse_ctx *)ctx;
+    pc->result = optix_parse(pc->parser, pc->argc, pc->argv);
 }
 
 static void test_help_does_not_crash(void **state) {
@@ -282,6 +310,66 @@ static void test_null_parser_prints_nothing(void **state) {
     free(usage);
 }
 
+static void test_help_action_prints_nothing_and_continues(void **state) {
+    (void)state;
+    struct optix *p = optix_new("myprog", "Test program");
+    struct optix_option *opt = optix_add_option(
+        p, 'H', "Help", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Show help", NULL);
+    optix_option_set_action(opt, OPTIX_HELP);
+    const char *argv[] = {"myprog", "-H"};
+
+    struct parse_ctx ctx = {p, 2, argv, NULL};
+    char *out = capture_stdout(parse_wrapper, &ctx);
+
+    assert_non_null(out);
+    assert_string_equal("", out);
+    assert_non_null(ctx.result);
+    assert_int_equal(OPTIX_OK, optix_result_error_code(ctx.result));
+
+    free(out);
+    optix_result_free(ctx.result);
+    optix_free(p);
+}
+
+static void test_version_action_prints_and_continues(void **state) {
+    (void)state;
+    struct optix *p = optix_new("myprog", "Test program");
+    struct optix_option *opt = optix_add_option(
+        p, 0, "version", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Show version", NULL);
+    optix_option_set_action(opt, OPTIX_VERSION);
+    const char *argv[] = {"myprog", "--version"};
+
+    struct parse_ctx ctx = {p, 2, argv, NULL};
+    char *out = capture_stdout(parse_wrapper, &ctx);
+
+    assert_non_null(out);
+    assert_non_null(ctx.result);
+    assert_int_equal(OPTIX_OK, optix_result_error_code(ctx.result));
+
+    char expected[64];
+    snprintf(expected, sizeof(expected), "%s\n", optix_version_string());
+    assert_string_equal(expected, out);
+
+    free(out);
+    optix_result_free(ctx.result);
+    optix_free(p);
+}
+
+static void test_custom_usage_is_ignored(void **state) {
+    (void)state;
+    struct optix *p = optix_new("myprog", "Test program");
+    optix_set_usage(p, "CUSTOM-USAGE-TOKEN [ARGS]");
+    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
+                     "Verbose", "verbose");
+
+    char *out = capture_output(optix_print_usage, p);
+    assert_non_null(out);
+    assert_non_null(strstr(out, "usage: myprog"));
+    assert_null(strstr(out, "CUSTOM-USAGE-TOKEN"));
+    free(out);
+    optix_free(p);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_help_does_not_crash),
@@ -301,6 +389,9 @@ int main(void) {
         cmocka_unit_test(test_help_sections_and_order),
         cmocka_unit_test(test_help_lists_commands),
         cmocka_unit_test(test_null_parser_prints_nothing),
+        cmocka_unit_test(test_help_action_prints_nothing_and_continues),
+        cmocka_unit_test(test_version_action_prints_and_continues),
+        cmocka_unit_test(test_custom_usage_is_ignored),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

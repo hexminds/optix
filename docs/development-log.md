@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.44
+version: 1.45
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-12
@@ -723,4 +723,14 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Verification**: red stage — the three behavior-changing cases failed exactly as the stubs predict (`OPTIX_ERROR_UNKNOWN` for the group option, no `input` value for the group positional, and an error-free result for the rejecting validator). Green stage — `test_cpp` 15/15 and full Debug and Release CTest 33/33 each; pinned `clang-format --dry-run --Werror` exit 0; `python tests/check_docs.py` ok; `python tests/doc_version.py --check` 2 changed, 0 stale.
 - **Records**: ADR-0013, TC-033 (`Done`), `src/optix_cpp.cpp`, `src/optix_internal.h`, `tests/test_cpp.cpp`, `include/optix/optix.hpp` (comments), both usage guides, `.ai/bug-log.md` (BUG-017 closed), status 1.44, this log 1.44, `SESSION-20261212-01.md`.
 - **Open issues**: none for this change; TC-034 (contract reconciliation) is the next card. `7427b24` and `1e71b10` remain unpushed from earlier sessions.
+- **Commit hash**: not committed.
+
+## 2026-12-12T04:10:00+08:00 - TC-034 reconciles requirement claims with documented behavior
+
+- **Objective**: INV-01 demands that the specification, the implementation and the tests describe the same behavior. FR-005, FR-010 and FR-020 promised behavior the implementation does not provide, and FR-025 pointed at an example instead of the delivered C++ wrapper, so the contract and the code disagreed.
+- **Basis**: ADR-0014 (Accepted) chose to narrow FR-005, FR-010 and FR-020 to the behavior actually implemented and to correct FR-025's evidence, without touching the runtime. The current behavior lives in guide section 30 ("Current limitations").
+- **Changes**: `docs/development/requirements.md` 0.4 -> 0.5 narrows FR-005/FR-010/FR-020 and repoints FR-025 to `tests/test_cpp.cpp`. `docs/development/traceability.md` 1.1 -> 1.2 marks FR-005 `Gap: automatic action`, FR-010 `Covered (manual formatter)`, FR-020 `Gap: dispatch`, corrects FR-025, and adds a "Gap notes" section naming the follow-ups. `docs/api/actions.md`, `docs/api/plugin.md`, `docs/api/format.md` and their zh-CN mirrors state the limitations and link to guide section 30; `docs/guide/usage-guide.md` and its zh-CN mirror do the same at the HELP/VERSION, usage-string and custom-type introductions. `tests/test_format.c` generalizes `capture_output()` into `capture_stdout()` and adds `test_help_action_prints_nothing_and_continues`, `test_version_action_prints_and_continues` and `test_custom_usage_is_ignored`. No `src/` or public header changed.
+- **Verification**: `test_format` 20/20; full Debug and Release CTest 33/33 each; `python tests/check_docs.py` ok; `python tests/doc_version.py --check` 4 changed, 0 stale.
+- **Records**: ADR-0014, TC-034 (`Done`), `.ai/task-cards/INDEX.md`, status 1.45, this log 1.45.
+- **Open issues**: the three gaps remain open by design — `Gap: automatic action` (FR-005), `Gap: dispatch` (FR-020) and the uncalled usage string (FR-010) are frozen by characterization tests until a later card implements them. `7427b24` and `1e71b10` remain unpushed from earlier sessions.
 - **Commit hash**: not committed.

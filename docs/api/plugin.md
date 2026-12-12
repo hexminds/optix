@@ -7,6 +7,8 @@ description: "Custom type handler registry for extending the type system."
 
 Custom type handler registry for extending the type system.
 
+> **Note**: `optix_register_type()` stores a handler for later use, but parsing does not invoke it in 0.1.0. See [Current limitations](../guide/usage-guide.md#_30-current-limitations).
+
 ## Functions
 
 ### `optix_register_type`

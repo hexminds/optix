@@ -75,3 +75,4 @@ Examples:
 - 输出会按 80 列宽度排版
 - Unicode 字符通过显示宽度计算实现正确对齐
 - `--help` 选项的帮助信息会自动生成
+- 通过 `optix_set_usage()` 设置的用法字符串尚未被格式化器使用；请参阅[当前限制](../guide/usage-guide.md#_30-current-limitations)

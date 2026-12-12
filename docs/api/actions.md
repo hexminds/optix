@@ -17,9 +17,11 @@ Option actions determine how parsed values are stored or what side effects occur
 | `OPTIX_STORE_FALSE` | Store `false` (flag) |
 | `OPTIX_APPEND` | Append value to a list |
 | `OPTIX_COUNT` | Increment a counter |
-| `OPTIX_HELP` | Print help and exit |
-| `OPTIX_VERSION` | Print version and exit |
+| `OPTIX_HELP` | Reserved; prints nothing and continues parsing |
+| `OPTIX_VERSION` | Prints the version and continues parsing |
 | `OPTIX_EXTEND` | Extend list with multiple values |
+
+> **Note**: `OPTIX_HELP` and `OPTIX_VERSION` do not exit. See [Current limitations](../guide/usage-guide.md#_30-current-limitations).
 
 ## Usage
 

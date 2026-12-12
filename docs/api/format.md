@@ -74,3 +74,4 @@ Examples:
 - Output is formatted to fit within 80 columns
 - Unicode characters are correctly aligned using display width calculation
 - Help is automatically generated for the `--help` option
+- A usage string set with `optix_set_usage()` is not yet used by the formatter; see [Current limitations](../guide/usage-guide.md#_30-current-limitations)

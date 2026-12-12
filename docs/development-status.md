@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.44
+version: 1.45
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-12
@@ -66,6 +66,7 @@ source_of_truth: true
 | 2026-12-07 | ADR-0012 / TC-029 / TC-032 / FR-027 | Vendored sources are the default: optix is copied to `third_party/optix` and consumed with `add_subdirectory(... EXCLUDE_FROM_ALL)`; `--optix-fetchcontent` opts into configure-time downloads. `check_optix_init` 13/13; the default project built offline with no `build/_deps`, CTest 1/1. |
 | 2026-12-07 | argparse guide | Dedicated EN/ZH argparse and getopt comparison page: three-way matrix, optional-value, abbreviation, and numeric-token differences, plus a decision guide. cofyc/argparse facts were re-checked against v1.0.0 and v1.1.0; sidebar and the 157-page build verified. |
 | 2026-12-12 | ADR-0013 / TC-033 | Completed the C++ wrapper: `Group::add_option()`, `Group::add_positional()` and `Option::validator()` now create options and run `std::function` validators through an internal per-parser registry bridged by the thread-local validator context; no C API, exported symbol or public class layout change. Four new `test_cpp` cases; `test_cpp` 15/15; Debug and Release CTest 33/33; BUG-017 closed. |
+| 2026-12-12 | ADR-0014 / TC-034 | Reconciled requirement claims with the implemented behavior: FR-005, FR-010 and FR-020 narrowed to the behavior documented in guide §30, FR-025 evidence corrected to `tests/test_cpp.cpp`, and the traceability matrix now records the HELP/VERSION action and custom-type dispatch gaps instead of `Covered`. The actions, plugin and format API pages and their zh-CN mirrors link to guide §30; three characterization cases freeze the current behavior in `tests/test_format.c`. No `src/` change. |
 
 ## Key facts (basis for planning)
 
