@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.45
+version: 1.46
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-12
@@ -734,3 +734,12 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Records**: ADR-0014, TC-034 (`Done`), `.ai/task-cards/INDEX.md`, status 1.45, this log 1.45.
 - **Open issues**: the three gaps remain open by design — `Gap: automatic action` (FR-005), `Gap: dispatch` (FR-020) and the uncalled usage string (FR-010) are frozen by characterization tests until a later card implements them. `7427b24` and `1e71b10` remain unpushed from earlier sessions.
 - **Commit hash**: not committed.
+
+## 2026-12-12T20:06:34+08:00 - Locale prefix standardized: zh-CN → zh-Hans, zh-TW → zh-Hant
+
+- **Objective**: standardize the bilingual site's locale identifiers on ISO 639 language codes — the Simplified Chinese prefix `zh-CN` becomes `zh-Hans` and the reserved Traditional Chinese prefix `zh-TW` becomes `zh-Hant` — without changing any page content or breaking the parity gate or the build.
+- **Changes**: `docs/zh-CN/` renamed to `docs/zh-Hans/` (78 pages) and `docs/.vitepress/locales/zh-CN.ts` to `zh-Hans.ts`, both via `git mv`. Updated `docs/.vitepress/config.ts` (locale import, `localePair()`, `hreflang`, `og:locale`), `docs/.vitepress/theme/custom.css` (`html[lang]` selectors), `tests/check_docs.py` (`LOCALE_DIR = "zh-Hans"`, legacy prefixes dropped), `.github/workflows/docs.yml`, `CONTRIBUTING.md`, `AGENTS.md` (0.1 -> 0.2), `docs/development/operations.md`, `CHANGELOG.md`, and the three translated pages with hardcoded `/zh-CN/` links. No `src/` or public header change.
+- **Verification**: `python tests/check_docs.py` ok (44 docs / 78 localized pages); `npm run docs:build` complete in 13.37 s with zero dead links; `python tests/doc_version.py --check` 0 stale; commit gate green without `--no-verify`.
+- **Records**: this log, the status snapshot, and `SESSION-20261212-02.md`.
+- **Open issues**: none. The older `zh-CN` mentions in this log, the snapshot, ADRs and `.ai/` records are retained as append-only history.
+- **Commit hash**: `75c0bf0`, pushed to `origin/master`.
