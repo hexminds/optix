@@ -56,6 +56,51 @@ static int check_mutex_conflicts(struct optix *parser,
  * number is a positional value. The declaration lookup is exhaustive and the
  * numeric test consumes the whole token, so the reading is decided by the token
  * itself rather than inferred from what the parser happens to expect. */
+/* ADR-0005 helper: is this '-' token a decimal number? strtod() honours
+ * LC_NUMERIC, so a host application that switches the locale could make '-1.5'
+ * stop parsing as a number here and get misread as an option cluster. Match
+ * only the decimal grammar strtod accepts in the "C" locale (digits with an
+ * optional fraction and exponent), using ASCII comparisons that stay
+ * locale-independent. Hex floats, 'inf' and 'nan' are not numeric positionals.
+ */
+static bool token_is_decimal_number(const char *token) {
+    const char *p = token;
+    if (*p == '-')
+        p++;
+
+    bool digits_before = false;
+    while (*p >= '0' && *p <= '9') {
+        digits_before = true;
+        p++;
+    }
+
+    if (*p == '.') {
+        p++;
+        bool digits_after = false;
+        while (*p >= '0' && *p <= '9') {
+            digits_after = true;
+            p++;
+        }
+        if (!digits_before && !digits_after)
+            return false;
+    } else if (!digits_before) {
+        return false;
+    }
+
+    if (*p == 'e' || *p == 'E') {
+        p++;
+        if (*p == '+' || *p == '-')
+            p++;
+        const char *exp = p;
+        while (*p >= '0' && *p <= '9')
+            p++;
+        if (p == exp)
+            return false;
+    }
+
+    return *p == '\0';
+}
+
 static bool token_is_option(struct optix *parser, const char *token) {
     if (!token || token[0] != '-' || token[1] == '\0')
         return false;
@@ -64,9 +109,7 @@ static bool token_is_option(struct optix *parser, const char *token) {
     if (optix_find_option_short(parser, token[1]) != NULL)
         return true;
     if ((token[1] >= '0' && token[1] <= '9') || token[1] == '.') {
-        char *end = NULL;
-        (void)strtod(token, &end);
-        if (end != NULL && end != token && *end == '\0')
+        if (token_is_decimal_number(token))
             return false;
     }
     return true;
