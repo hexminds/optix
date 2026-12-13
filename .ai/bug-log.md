@@ -243,6 +243,28 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 - **Verification**: `git ls-remote --tags origin` now lists `refs/tags/v0.1.0` and the peeled `refs/tags/v0.1.0^{}` at `1027c83`. A freshly generated project configured with the default FetchContent, cloned the tag, built 62/62, passed CTest 1/1, and printed `Hello, World!`.
 - **Lesson**: a scaffold default is a promise about the remote. Validate it against `git ls-remote` before shipping; a release tag is a publishing action, not an assumption.
 
+## BUG-020 — an unreadable response file is silently dropped (fixed)
+
+- **Date**: 2026-12-13T11:22:18+08:00
+- **Category**: parser / diagnostics
+- **Symptom**: `optix_parse` silently skips an unreadable `@file` response-file token; the caller gets no error and parsing continues as if the file's options had never been present.
+- **Trigger**: passing `@missing.txt` (or any response file that cannot be opened) on the command line.
+- **Root cause**: `optix_load_response_file` returned an `int` failure code, but the parse loop treated every non-zero result as "skip this token" (`i++; continue;`) and never surfaced a diagnostic.
+- **Fix**: `optix_load_response_file` now returns an `optix_error_code` (`OPTIX_OK` / `OPTIX_ERROR_INVALID_CONFIG` / `OPTIX_ERROR_OUT_OF_MEMORY`); the parse loop checks the code and returns an explicit `unable to open response file '<name>'` diagnostic for open failures and `OPTIX_ERROR_OUT_OF_MEMORY` for allocation failures. The declaration in `optix_internal.h` was updated to match.
+- **Verification**: `cmake --build build` (60/60) and `ctest --test-dir build` (33/33), including the `test_config` response-file cases.
+- **Lesson**: a non-zero return from an auxiliary loader must be propagated as a diagnostic, never folded into "skip this token". Silently dropping a token turns a mistyped filename into a missing-option bug that is very hard to notice.
+
+## BUG-021 — a defaulted group member triggers a false mutex conflict (fixed)
+
+- **Date**: 2026-12-13T11:22:18+08:00
+- **Category**: parser / mutually exclusive groups
+- **Symptom**: a mutually exclusive group reports a conflict even though the user supplied only one member on the command line, because another member carried a default value.
+- **Trigger**: a group member has a default (or is set via environment or config), and the user explicitly passes a different member of the same group.
+- **Root cause**: `optix_mutex_check` counted a member as "set" using `val->is_set`, which is also true for default/env/config values; the conflict detector therefore treated the defaulted member as if the user had passed it on the CLI.
+- **Fix**: the conflict test now uses `val->given`, which is set only by `mark_given` for tokens actually present on the command line. Default/env/config values no longer count toward the mutex conflict.
+- **Verification**: `cmake --build build` (60/60) and `ctest --test-dir build` (33/33), including the `test_groups` cases.
+- **Lesson**: `is_set` and `given` encode different facts — "a value exists" versus "the user supplied it on the CLI". Conflict and precedence rules that reason about what the user asked for must use `given`.
+
 ## Known limitations (not bugs)
 
 Behavior that is intentional by design and should not be re-investigated as a defect is registered here:
