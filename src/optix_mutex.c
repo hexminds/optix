@@ -76,15 +76,15 @@ int optix_mutex_check(struct optix_mutex *mutex, struct optix_result *result,
         if (!opt || !opt->dest)
             continue;
 
-        bool is_set = false;
+        bool given = false;
         if (result) {
             optix_value *val = optix_result_find(result, opt->dest);
-            if (val && val->is_set) {
-                is_set = true;
+            if (val && val->given) {
+                given = true;
             }
         }
 
-        if (is_set) {
+        if (given) {
             set_count++;
             if (set_count == 1) {
                 first_name = opt->long_name ? opt->long_name : "";

@@ -199,14 +199,15 @@ static int response_add_token(struct optix *parser, char ***argv, size_t *count,
     return 0;
 }
 
-int optix_load_response_file(struct optix *parser, const char *filename,
-                             int *out_argc, const char ***out_argv) {
+optix_error_code optix_load_response_file(struct optix *parser,
+                                          const char *filename, int *out_argc,
+                                          const char ***out_argv) {
     if (!parser || !filename || !out_argc || !out_argv)
-        return -1;
+        return OPTIX_ERROR_INVALID_CONFIG;
 
     FILE *fp = fopen(filename, "r");
     if (!fp)
-        return -1;
+        return OPTIX_ERROR_INVALID_CONFIG;
 
     const optix_allocator *a = parser->allocator;
     size_t capacity = 16;
@@ -220,7 +221,7 @@ int optix_load_response_file(struct optix *parser, const char *filename,
         optix_free_internal(token, a);
         optix_free_internal(argv, a);
         fclose(fp);
-        return -1;
+        return OPTIX_ERROR_OUT_OF_MEMORY;
     }
 
     bool in_token = false;
@@ -275,7 +276,7 @@ int optix_load_response_file(struct optix *parser, const char *filename,
 
     *out_argc = (int)count;
     *out_argv = (const char **)argv;
-    return 0;
+    return OPTIX_OK;
 
 fail:
     fclose(fp);
@@ -284,7 +285,7 @@ fail:
         optix_free_internal(argv[i], a);
     }
     optix_free_internal(argv, a);
-    return -1;
+    return OPTIX_ERROR_OUT_OF_MEMORY;
 }
 
 void optix_free_response_file(struct optix *parser, int argc,

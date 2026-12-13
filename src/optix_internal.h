@@ -194,8 +194,9 @@ int optix_action_perform(struct optix_option *opt, const char *value,
                          struct optix_result *result);
 
 int optix_load_env(struct optix *parser, struct optix_result *result);
-int optix_load_response_file(struct optix *parser, const char *filename,
-                             int *out_argc, const char ***out_argv);
+optix_error_code optix_load_response_file(struct optix *parser,
+                                          const char *filename, int *out_argc,
+                                          const char ***out_argv);
 void optix_free_response_file(struct optix *parser, int argc,
                               const char **argv);
 

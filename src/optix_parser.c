@@ -110,8 +110,22 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
             arg[0] == parser->fromfile_prefix_chars[0]) {
             int new_argc = 0;
             const char **new_argv = NULL;
-            if (optix_load_response_file(parser, arg + 1, &new_argc,
-                                         &new_argv) == 0) {
+            optix_error_code rc =
+                optix_load_response_file(parser, arg + 1, &new_argc, &new_argv);
+            if (rc != OPTIX_OK) {
+                if (rc == OPTIX_ERROR_OUT_OF_MEMORY) {
+                    optix_set_error(result, OPTIX_ERROR_OUT_OF_MEMORY, NULL,
+                                    result->allocator);
+                } else {
+                    char msg[512];
+                    snprintf(msg, sizeof(msg),
+                             "unable to open response file '%s'", arg + 1);
+                    optix_set_error(result, OPTIX_ERROR_INVALID_CONFIG, msg,
+                                    result->allocator);
+                }
+                return result;
+            }
+            {
                 int j = 0;
                 while (j < new_argc) {
                     const char *rarg = new_argv[j];
@@ -623,9 +637,7 @@ static int parse_positional(struct optix *parser, struct optix_result *result,
     case OPTIX_NARGS_QUESTION:
         if (*index < argc) {
             const char *a = argv[*index];
-            if (!positional_only && token_is_option(parser, a)) {
-                /* Next arg is an option, don't consume */
-            } else {
+            if (positional_only || !token_is_option(parser, a)) {
                 optix_action_perform(opt, argv[*index], result);
                 mark_given(result, opt);
                 (*index)++;
