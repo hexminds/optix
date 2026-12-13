@@ -1,5 +1,7 @@
 #include <cmocka.h>
+#include <locale.h>
 #include <optix/optix.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* A single required positional, the `basic` shape. */
@@ -100,6 +102,58 @@ static void test_negative_exponent_is_positional(void **state) {
     assert_string_equal("-1e3", optix_get_string(r, "file"));
     optix_result_free(r);
     optix_free(p);
+}
+
+/* INV-07: number reading must not depend on LC_NUMERIC. Under a comma-decimal
+ * locale (de_DE, fr_FR, ...) strtod stops at the '.', so a strtod-based probe
+ * would misread '-1.5' as an option cluster. The grammar now compares ASCII
+ * bytes only, so the token must still land in the positional slot. The case is
+ * skipped when no comma-decimal locale is installed on the host. */
+static void test_negative_decimal_locale_independent(void **state) {
+    (void)state;
+
+    const char *candidates[] = {
+        "de_DE.UTF-8",         "de_DE.utf8", "de_DE",
+        "fr_FR.UTF-8",         "fr_FR.utf8", "fr_FR",
+        "German_Germany.1252", "de-DE",      "fr-FR",
+        "French_France.1252",
+    };
+
+    char original[128];
+    const char *current = setlocale(LC_NUMERIC, NULL);
+    if (current == NULL)
+        current = "C";
+    strncpy(original, current, sizeof(original) - 1);
+    original[sizeof(original) - 1] = '\0';
+
+    const char *chosen = NULL;
+    for (size_t i = 0; i < sizeof(candidates) / sizeof(candidates[0]); i++) {
+        chosen = setlocale(LC_NUMERIC, candidates[i]);
+        if (chosen != NULL)
+            break;
+    }
+
+    if (chosen == NULL) {
+        setlocale(LC_NUMERIC, original);
+        skip();
+    }
+
+    /* Prove the locale took effect: a comma decimal point leaves the '.'
+     * unconsumed, which is exactly the condition that fooled the old probe. */
+    char *end = NULL;
+    (void)strtod("-1.5", &end);
+    assert_non_null(end);
+    assert_true(end[0] != '\0');
+
+    struct optix *p = make_single_parser();
+    const char *argv[] = {"prog", "-1.5"};
+    struct optix_result *r = optix_parse(p, 2, argv);
+    assert_int_equal(OPTIX_OK, optix_result_error_code(r));
+    assert_string_equal("-1.5", optix_get_string(r, "file"));
+    optix_result_free(r);
+    optix_free(p);
+
+    setlocale(LC_NUMERIC, original);
 }
 
 static void test_declared_digit_option_wins(void **state) {
@@ -231,6 +285,7 @@ int main(void) {
         cmocka_unit_test(test_negative_decimal_is_positional),
         cmocka_unit_test(test_negative_leading_dot_is_positional),
         cmocka_unit_test(test_negative_exponent_is_positional),
+        cmocka_unit_test(test_negative_decimal_locale_independent),
         cmocka_unit_test(test_declared_digit_option_wins),
         cmocka_unit_test(test_unknown_letter_still_rejected),
         cmocka_unit_test(test_mixed_token_still_rejected),
