@@ -1,10 +1,10 @@
 ---
 title: Admit a numeric exception for positional values
 adr_id: ADR-0005
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-13
 source_of_truth: true
 ---
 
@@ -32,7 +32,7 @@ ADR-0004's Alternatives rejected the Python `argparse` rule because the reading 
 
 ## Decision
 
-optix treats a token as a short-option cluster only when the character after `-` names a declared short option. A token that is not such a cluster, and whose whole spelling is a number (a `-` followed by a digit or `.`, fully consumed by `strtod`, at least one digit present), is a positional value. Every other `-`-prefixed token keeps its current diagnostic.
+optix treats a token as a short-option cluster only when the character after `-` names a declared short option. A token that is not such a cluster, and whose whole spelling is a number (a `-` followed by a digit or `.`, fully parsed as a decimal number by a locale-independent ASCII grammar — digits, an optional fraction, and an optional `e`/`E` exponent — with at least one digit present), is a positional value. The numeric test is decided by byte comparison alone, never by `strtod`, so a process locale cannot change the reading. Every other `-`-prefixed token keeps its current diagnostic.
 
 This amends ADR-0004's Consequences: the negative-number limitation holds only while the declaration table cannot prove the token is not an option.
 
@@ -62,3 +62,4 @@ This amends ADR-0004's Consequences: the negative-number limitation holds only w
 ## Status history
 
 - 2026-12-06T19:37:14+08:00: Proposed and accepted on the maintainer's explicit instruction, choosing a new record over amending ADR-0004, after the conflict with ADR-0004's Consequences was raised in the same session.
+- 2026-12-13T11:39:28+08:00: Decision wording amended (BUG-022 / INV-07) to remove the `strtod` reference: the whole-token numeric test is now a locale-independent ASCII grammar, because `strtod` honours `LC_NUMERIC` and let a process locale change the classification of `-1.5` and similar tokens. The observable rule (digit/`.` prefix, whole-token decimal parse, at least one digit) is unchanged.

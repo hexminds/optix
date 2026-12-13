@@ -265,6 +265,17 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 - **Verification**: `cmake --build build` (60/60) and `ctest --test-dir build` (33/33), including the `test_groups` cases.
 - **Lesson**: `is_set` and `given` encode different facts — "a value exists" versus "the user supplied it on the CLI". Conflict and precedence rules that reason about what the user asked for must use `given`.
 
+## BUG-022 — negative-number classification depends on the process locale (fixed)
+
+- **Date**: 2026-12-13T11:39:28+08:00
+- **Category**: parser / portability
+- **Symptom**: under a locale whose decimal separator is not `.`, a numeric token such as `-1.5` was no longer recognized as a positional value and instead failed with `OPTIX_ERROR_UNKNOWN`, even though the same token parsed correctly in the `C` locale. This breaks INV-07 (the library must behave identically across platforms and process locales).
+- **Trigger**: a host application calls `setlocale()` (for example `setlocale(LC_ALL, "")`) before parsing, then passes `-1.5`, `-.5` or `-1e3` on the command line.
+- **Root cause**: `token_is_option()` (`src/optix_parser.c`) used `strtod(token, &end)` to decide whether a `-`-prefixed token is a whole-token number. `strtod` honours `LC_NUMERIC`, so its notion of "the whole token was consumed" changes with the locale and the classification of the same token changes with it.
+- **Fix**: replaced the `strtod` probe with `token_is_decimal_number()`, an ASCII-only check that matches the decimal grammar `strtod` accepts in the `C` locale (optional leading `-` handled by the caller, one or more digits, an optional fraction, and an optional `e`/`E` exponent with optional sign). Hex floats, `inf` and `nan` are deliberately not numeric positionals, unchanged from before.
+- **Verification**: `cmake --build build` (35/35) and `ctest --test-dir build` (33/33); the existing `test_negative_positional` cases continue to cover the decimal grammar. No new case sets a non-`C` locale — the classification is locale-independent by construction (pure ASCII comparison, no locale-aware function), so the guarantee no longer depends on any locale state.
+- **Lesson**: never let a locale-aware runtime function decide a syntax question. Whether a token *is* a number is a grammar question that must be answered with locale-independent byte comparisons; `strtod` is for converting a value after the grammar has already been settled.
+
 ## Known limitations (not bugs)
 
 Behavior that is intentional by design and should not be re-investigated as a defect is registered here:

@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.51
+version: 1.52
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-13
@@ -70,11 +70,12 @@ source_of_truth: true
 | 2026-12-12 | Locale rename | `zh-CN` → `zh-Hans` (Simplified), `zh-TW` → `zh-Hant` (Traditional); `75c0bf0`. |
 | 2026-12-12 | Meson mirror (MSVC) | Verified the Meson mirror on the current MSVC host: `tests/meson.build` cmocka feature detection now mirrors CMake (`snprintf`/`vsnprintf` with a `stdio.h` prefix, an MSVC `_snprintf*` block, and `HAVE_BUILTIN_ALIGN_DOWN` via `cc.links`). `meson compile` 50/50 (default + tests + examples + benchmarks); `meson test` 32/32. |
 | 2026-12-13 | xmake + Conan mirrors (MSVC) | Verified the xmake and Conan mirrors on the current MSVC host. `xmake.lua` repaired (valid `set_kind("static")`, `set_basename("optix")`, `$(builddir)`, `cxx20`, `OPTIX_STATIC_DEFINE`); `xmake` builds `build-xmake/optix.lib` (829,392 bytes). `conan create .` (Conan 2.35.0, Visual Studio 18 2026) packages `optix.lib` plus 26 headers and the CMake/pkg-config files. |
+| 2026-12-13 | INV-01 / INV-07 / refactor | BUG-020 (unreadable response file now diagnosed, not dropped), BUG-021 (mutex conflicts now count only `given` tokens), BUG-022 (negative-number classification is locale-independent — no `strtod`). Extracted a shared `dispatch_token()` and replaced two truncatable fixed stack buffers with heap buffers sized from the actual content. Debug/Release CTest 33/33; `1e89606`, `317f53e`, `85971f9`, `da6118d`. |
 
 ## Key facts (basis for planning)
 
 - **Sources**: `src/*.c`, `include/optix/*.h`, `src/optix_cpp.cpp`. Public API is defined by installed headers under `include/optix/`.
-- **Tests**: `tests/*.c`, registered through `tests/CMakeLists.txt`; `ctest --test-dir build --output-on-failure` runs them. CTest counts 31 cmocka binaries plus the C++20 smoke test, 32 in total, each Debug and Release; all use vendored cmocka 2.0.2 (`tests/vendor/cmocka/`).
+- **Tests**: `tests/*.c`, registered through `tests/CMakeLists.txt`; `ctest --test-dir build --output-on-failure` runs them. CTest counts 32 cmocka binaries plus the C++20 smoke test, 33 in total, each Debug and Release; all use vendored cmocka 2.0.2 (`tests/vendor/cmocka/`).
 - **User docs**: VitePress under `docs/` (`index.md`, `guide/`, `api/`, `examples/`), excluded from the governed document set and from gate checks. `docs/development/` is governed and excluded from publication via `srcExclude`.
 - **Builds**: CMake primary (`CMakeLists.txt`), with Meson, xmake, and Conan metadata also present. CI matrix covers Linux GCC/Clang (with ASan/UBSan), macOS Clang, and Windows MSVC.
 - **Dependencies**: C standard library only; helper scripts use the Python 3 standard library only (INV-05).
@@ -85,7 +86,7 @@ source_of_truth: true
 
 1. Execute vcpkg with its real toolchain; `vcpkg.json` currently has only static validation. xmake and Conan are verified (2026-12-13). Do not change metadata without a reproducible failure.
 2. Decide the prose-width cap (`--optix-content-max` in `theme/custom.css`) if the current fluid column is too wide on large displays; rebuild and verify both locales.
-3. Continue the comparison-driven backlog: subcommand callbacks on failed subparses, response-file diagnostics, configurable option ordering, and built-in help/version semantics. Each needs a design decision before code.
+3. Continue the comparison-driven backlog: subcommand callbacks on failed subparses, configurable option ordering, and built-in help/version semantics. Each needs a design decision before code. (Response-file diagnostics are done: BUG-020, 2026-12-13.)
 4. Extend `optix init` beyond CMake by adding one renderer to the registry in `tools/optix`, with tests and bilingual documentation; the existing flags and exit codes must not change.
 5. For any product change, start with `AGENTS.md` §2, the context matrix in `process/ai-workflow.md` §3, and the engineering baseline in `development/README.md`.
 
@@ -103,5 +104,5 @@ source_of_truth: true
 | Allocation footprint | TC-007 reduced parse 11 -> 8 allocs / 1,287 -> 764 B and response-file 19 -> 16 / 1,517 -> 994 (`0a98d51`); TC-010 transfers subcommand values on matching allocators (`e3241c8`) | `.ai/task-cards/TC-007-reduce-parse-allocations.md`, `.ai/task-cards/TC-010-subcommand-result-ownership.md` |
 | Memory design | ADR-0003 `Accepted`; TC-009 arena adapter (`ff39174`); TC-010 field-wise allocator equality, ownership transfer and mixed-allocator fallback (`e3241c8`); Meson verification open; helper cleanup needs a card | `.ai/task-cards/TC-009-arena-allocator.md`, `.ai/task-cards/TC-010-subcommand-result-ownership.md`, `docs/adr/0003-memory-ownership-strategy.md` |
 | Commit authorization | All commits pushed to `origin/master`; TC-010 through TC-013 in `e3241c8`/`7aa68c1`; `.github/FUNDING.yml` deletion `226d5b9` | `.ai/sessions/SESSION-20261206-08.md`, `.ai/sessions/SESSION-20261206-09.md` |
-| Precision alignment | ADR-0004 rules binding; ADR-0005 amends numeric tokens. BUG-006/007 fixed; Q-1/Q-3 decided (ADR-0005/0006) and implemented (TC-014/016); environment and response-file diagnostics unaudited | `.ai/bug-log.md`, `docs/adr/0004-precision-before-convenience.md`, `docs/adr/0005-numeric-positional-exception.md` |
-| Bug ledger | BUG-001 through BUG-019 closed; BUG-017 (C++ Group and validator stubs) was fixed under ADR-0013 / TC-033 on 2026-12-12 | `.ai/bug-log.md` |
+| Precision alignment | ADR-0004 rules binding; ADR-0005 amends numeric tokens (locale-independent grammar since 2026-12-13). BUG-006/007/020/021/022 fixed; Q-1/Q-3 decided (ADR-0005/0006) and implemented (TC-014/016); response-file and mutex diagnostics audited and repaired (`1e89606`, `85971f9`) | `.ai/bug-log.md`, `docs/adr/0004-precision-before-convenience.md`, `docs/adr/0005-numeric-positional-exception.md` |
+| Bug ledger | BUG-001 through BUG-022 closed; BUG-017 (C++ Group and validator stubs) was fixed under ADR-0013 / TC-033 on 2026-12-12; BUG-020/021/022 fixed on 2026-12-13 | `.ai/bug-log.md` |

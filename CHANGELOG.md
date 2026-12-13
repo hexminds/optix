@@ -46,6 +46,9 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - Restored the Python standard-library `argparse` imports in the three local gate scripts after the bulk rename.
 - Corrected the documented GNU getopt results for `-t=x` and `-t==x`: they are `"=x"` and `"==x"`, not `"x"` and `"=x"`.
 - Aligned the CMake package config template with the installed `optix-targets.cmake` export name.
+- BUG-020: an unreadable `@file` response file now produces an `unable to open response file '<name>'` diagnostic instead of being silently dropped, so a mistyped filename is no longer reported as "the option was simply absent".
+- BUG-021: a defaulted (or environment/config-supplied) member of a mutually exclusive group no longer triggers a false conflict when the user passes a different member on the command line; only `given` command-line tokens count toward the conflict.
+- BUG-022: negative-number classification no longer depends on the process locale. A token such as `-1.5` is recognized as a positional value using a locale-independent ASCII grammar, so calling `setlocale()` before parsing cannot change how numeric tokens are read.
 
 ### Removed
 

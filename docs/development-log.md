@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.48
+version: 1.49
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-13
@@ -761,3 +761,12 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Records**: this log 1.48, status snapshot 1.51, `SESSION-20261213-01.md`, `.ai/sessions/INDEX.md`.
 - **Open issues**: vcpkg remains unexecuted on this host; the xmake change and the `.gitignore` entry are uncommitted.
 - **Commit hash**: not committed.
+
+## 2026-12-13T12:37:10+08:00 - INV-01 diagnostics, INV-07 locale independence, and dispatch deduplication
+
+- **Changes**: three production fixes plus one internal refactor, all in the parser core. (1) INV-01 / BUG-020: `optix_load_response_file` now returns an `optix_error_code` and the parse loop surfaces `unable to open response file '<name>'` instead of silently dropping an unreadable `@file` token. (2) INV-01 / BUG-021: `optix_mutex_check` now tests `val->given` instead of `val->is_set`, so a defaulted, environment- or config-supplied member no longer counts as a user-supplied sibling in a mutually exclusive group. (3) INV-07 / BUG-022: the numeric-token predicate no longer calls `strtod`, which honours `LC_NUMERIC` and let a process locale change how `-1.5` is classified; it now uses `token_is_decimal_number()`, an ASCII-only check of the decimal grammar (`strtod`'s `C`-locale grammar: digits, optional fraction, optional `e`/`E` exponent). Hex floats, `inf` and `nan` remain non-numeric. (4) Refactor: a new `dispatch_token()` helper unifies the `--`/long/short/positional dispatch shared by the main loop and the response-file inline loop, preserving the response-file buffer release on error; the fixed 1024-byte abbreviation/ambiguity warning buffer and the fixed 512-byte choices error buffer were replaced with heap buffers sized from the actual match/choice counts and name lengths so messages are never truncated.
+- **Scope**: `src/optix_parser.c`, `src/optix_action.c`, `src/optix_config.c`, `src/optix_mutex.c`, `src/optix_internal.h`. No public header, exported symbol, or ABI changed.
+- **Added tests**: none new. The response-file and group cases already live in `test_config` and `test_groups`; the numeric grammar cases live in `test_negative_positional`; the two stack-buffer changes are exercised by the existing abbreviation, ambiguity and choices cases. The locale independence is guaranteed by construction (no locale-aware function in the predicate), but no case sets a non-`C` locale.
+- **Commands and results**: `cmake --build build` and `ctest --test-dir build` 33/33 pass (Debug); the earlier full build counted 60/60 targets and Release CTest 33/33; `clang-format --dry-run --Werror` on the touched sources passed; `git diff --check` clean.
+- **Open issues**: no test sets `setlocale()` to a non-`C` locale to prove the locale independence empirically; a future hardening case could add one, but the classification is locale-independent by construction.
+- **Commit hashes**: `1e89606` (INV-01), `317f53e` (bug-log registration), `85971f9` (INV-07), `da6118d` (dedup + truncation).
