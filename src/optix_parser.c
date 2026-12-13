@@ -115,6 +115,52 @@ static bool token_is_option(struct optix *parser, const char *token) {
     return true;
 }
 
+/* Dispatch one argv token to the long-option, short-option or positional
+ * handler. A "--" token ends option scanning and consumes every remaining
+ * token as a positional. Returns 0 to keep scanning, 1 once a "--" terminator
+ * has been consumed, or -1 on error (the caller must release any response-file
+ * buffers and stop). */
+static int dispatch_token(struct optix *parser, struct optix_result *result,
+                          int argc, const char **argv, int *index,
+                          size_t *positional_index, bool *positional_seen) {
+    const char *arg = argv[*index];
+
+    if (optix_streq(arg, "--")) {
+        (*index)++;
+        while (*index < argc) {
+            if (parse_positional(parser, result, argc, argv, index,
+                                 positional_index, true) != 0) {
+                return -1;
+            }
+        }
+        return 1;
+    }
+
+    if (arg[0] == '-' && arg[1] == '-') {
+        if (parse_long_option(parser, result, argc, argv, index) != 0) {
+            return -1;
+        }
+        return 0;
+    }
+
+    if (token_is_option(parser, arg)) {
+        if (parse_short_option(parser, result, argc, argv, index) != 0) {
+            return -1;
+        }
+        return 0;
+    }
+
+    int before = *index;
+    if (parse_positional(parser, result, argc, argv, index, positional_index,
+                         false) != 0) {
+        return -1;
+    }
+    if (*index != before) {
+        *positional_seen = true;
+    }
+    return 0;
+}
+
 struct optix_result *optix_parse(struct optix *parser, int argc,
                                  const char **argv) {
     if (!parser)
@@ -136,17 +182,6 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
 
     while (i < argc) {
         const char *arg = argv[i];
-
-        if (optix_streq(arg, "--")) {
-            i++;
-            while (i < argc) {
-                if (parse_positional(parser, result, argc, argv, &i,
-                                     &positional_index, true) != 0) {
-                    return result;
-                }
-            }
-            break;
-        }
 
         if (parser->fromfile_prefix_chars &&
             strlen(parser->fromfile_prefix_chars) > 0 &&
@@ -171,48 +206,15 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
             {
                 int j = 0;
                 while (j < new_argc) {
-                    const char *rarg = new_argv[j];
-
-                    if (optix_streq(rarg, "--")) {
-                        j++;
-                        while (j < new_argc) {
-                            if (parse_positional(
-                                    parser, result, new_argc, new_argv, &j,
-                                    &positional_index, true) != 0) {
-                                optix_free_response_file(parser, new_argc,
-                                                         new_argv);
-                                return result;
-                            }
-                        }
-                        break;
+                    int dispatch_rc =
+                        dispatch_token(parser, result, new_argc, new_argv, &j,
+                                       &positional_index, &positional_seen);
+                    if (dispatch_rc < 0) {
+                        optix_free_response_file(parser, new_argc, new_argv);
+                        return result;
                     }
-
-                    if (rarg[0] == '-' && rarg[1] == '-') {
-                        if (parse_long_option(parser, result, new_argc,
-                                              new_argv, &j) != 0) {
-                            optix_free_response_file(parser, new_argc,
-                                                     new_argv);
-                            return result;
-                        }
-                    } else if (token_is_option(parser, rarg)) {
-                        if (parse_short_option(parser, result, new_argc,
-                                               new_argv, &j) != 0) {
-                            optix_free_response_file(parser, new_argc,
-                                                     new_argv);
-                            return result;
-                        }
-                    } else {
-                        int before = j;
-                        if (parse_positional(parser, result, new_argc, new_argv,
-                                             &j, &positional_index,
-                                             false) != 0) {
-                            optix_free_response_file(parser, new_argc,
-                                                     new_argv);
-                            return result;
-                        }
-                        if (j != before) {
-                            positional_seen = true;
-                        }
+                    if (dispatch_rc > 0) {
+                        break;
                     }
                 }
                 optix_free_response_file(parser, new_argc, new_argv);
@@ -310,27 +312,13 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
             }
         }
 
-        if (arg[0] == '-' && arg[1] == '-') {
-            if (parse_long_option(parser, result, argc, argv, &i) != 0) {
-                return result;
-            }
-            continue;
-        }
-
-        if (token_is_option(parser, arg)) {
-            if (parse_short_option(parser, result, argc, argv, &i) != 0) {
-                return result;
-            }
-            continue;
-        }
-
-        int before = i;
-        if (parse_positional(parser, result, argc, argv, &i, &positional_index,
-                             false) != 0) {
+        int rc = dispatch_token(parser, result, argc, argv, &i,
+                                &positional_index, &positional_seen);
+        if (rc < 0) {
             return result;
         }
-        if (i != before) {
-            positional_seen = true;
+        if (rc > 0) {
+            break;
         }
     }
 
@@ -403,35 +391,41 @@ static int parse_long_option(struct optix *parser, struct optix_result *result,
     }
 
     if (match_count > 0) {
-        /* ADR-0002: warn but never apply a value for an abbreviated name. */
-        char msg[1024];
-        size_t pos = 0;
+        /* ADR-0002: warn but never apply a value for an abbreviated name.
+         * Size the buffer from the actual match count and name lengths
+         * instead of a fixed stack buffer so the message is never truncated. */
         const char *prog =
             (parser->prog && *parser->prog) ? parser->prog : "optix";
         optix_error_code code;
         int printed_len = name_len > (size_t)INT_MAX ? INT_MAX : (int)name_len;
 
+        size_t cap = (size_t)printed_len + 64;
         if (match_count == 1) {
-            snprintf(msg, sizeof(msg),
-                     "option '--%.*s' is abbreviated; use '--%s'", printed_len,
-                     option_str, matches[0]->long_name);
+            cap += strlen(matches[0]->long_name);
+        } else {
+            for (size_t k = 0; k < match_count && k < 64; k++)
+                cap += strlen(matches[k]->long_name) + 8;
+        }
+
+        char *msg = optix_malloc(cap, parser->allocator);
+        if (!msg) {
+            optix_set_error(result, OPTIX_ERROR_OUT_OF_MEMORY, NULL,
+                            parser->allocator);
+            return -1;
+        }
+
+        if (match_count == 1) {
+            snprintf(msg, cap, "option '--%.*s' is abbreviated; use '--%s'",
+                     printed_len, option_str, matches[0]->long_name);
             code = OPTIX_ERROR_ABBREVIATED_OPTION;
         } else {
-            int written = snprintf(
-                msg, sizeof(msg),
+            size_t pos = (size_t)snprintf(
+                msg, cap,
                 "option '--%.*s' is ambiguous; possibilities: ", printed_len,
                 option_str);
-            if (written > 0 && (size_t)written < sizeof(msg)) {
-                pos = (size_t)written;
-            }
-            for (size_t k = 0;
-                 k < match_count && k < 64 && pos < sizeof(msg) - 1; k++) {
-                written = snprintf(msg + pos, sizeof(msg) - pos, "%s'--%s'",
-                                   k ? ", " : "", matches[k]->long_name);
-                if (written < 0 || (size_t)written >= sizeof(msg) - pos) {
-                    break;
-                }
-                pos += (size_t)written;
+            for (size_t k = 0; k < match_count && k < 64; k++) {
+                pos += (size_t)snprintf(msg + pos, cap - pos, "%s'--%s'",
+                                        k ? ", " : "", matches[k]->long_name);
             }
             code = OPTIX_ERROR_AMBIGUOUS_OPTION;
         }
@@ -440,6 +434,7 @@ static int parse_long_option(struct optix *parser, struct optix_result *result,
         if (result->error_code == OPTIX_OK) {
             optix_set_error(result, code, msg, parser->allocator);
         }
+        optix_free_internal(msg, parser->allocator);
 
         /* Consume the value the full option would have consumed, so it is
          * not reinterpreted as a positional argument. */

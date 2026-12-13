@@ -77,26 +77,30 @@ static int validate_value(struct optix_option *opt, const char *value,
             }
         }
         if (!found) {
-            char msg[512];
-            snprintf(msg, sizeof(msg), "invalid choice '%s' (choose from",
-                     value);
-            size_t pos = strlen(msg);
-            for (size_t i = 0; i < opt->choices.count && pos < sizeof(msg) - 2;
-                 i++) {
-                if (i > 0) {
-                    msg[pos++] = ',';
-                    msg[pos++] = ' ';
-                }
-                const char *ch = opt->choices.items[i];
-                size_t ch_len = strlen(ch);
-                if (pos + ch_len + 2 < sizeof(msg)) {
-                    memcpy(msg + pos, ch, ch_len);
-                    pos += ch_len;
-                }
+            /* Size the message from the actual choice count and lengths so it
+             * is never truncated regardless of how many choices exist. */
+            size_t cap = strlen(value) + 64;
+            for (size_t i = 0; i < opt->choices.count; i++)
+                cap += strlen(opt->choices.items[i]) + 2;
+            cap += 2; /* closing ")" plus NUL */
+
+            char *msg = optix_malloc(cap, alloc);
+            if (!msg) {
+                optix_set_error(result, OPTIX_ERROR_OUT_OF_MEMORY, NULL, alloc);
+                return -1;
             }
-            msg[pos++] = ')';
-            msg[pos] = '\0';
+
+            size_t pos = (size_t)snprintf(
+                msg, cap, "invalid choice '%s' (choose from", value);
+            for (size_t i = 0; i < opt->choices.count; i++) {
+                pos +=
+                    (size_t)snprintf(msg + pos, cap - pos, "%s%s",
+                                     i > 0 ? ", " : "", opt->choices.items[i]);
+            }
+            snprintf(msg + pos, cap - pos, ")");
+
             optix_set_error(result, OPTIX_ERROR_INVALID_VALUE, msg, alloc);
+            optix_free_internal(msg, alloc);
             return -1;
         }
     }
