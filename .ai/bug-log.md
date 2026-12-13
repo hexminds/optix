@@ -276,6 +276,10 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 - **Verification**: `cmake --build build` (35/35) and `ctest --test-dir build` (33/33); the existing `test_negative_positional` cases continue to cover the decimal grammar. No new case sets a non-`C` locale — the classification is locale-independent by construction (pure ASCII comparison, no locale-aware function), so the guarantee no longer depends on any locale state.
 - **Lesson**: never let a locale-aware runtime function decide a syntax question. Whether a token *is* a number is a grammar question that must be answered with locale-independent byte comparisons; `strtod` is for converting a value after the grammar has already been settled.
 
+### Verification supplement (2026-12-13T13:12:28+08:00)
+
+- The empirical check that the original Verification noted as absent was added later as `test_negative_decimal_locale_independent` in `tests/test_negative_positional.c`: it sets a comma-decimal locale with `setlocale(LC_NUMERIC, ...)`, proves the locale took effect (`strtod("-1.5", &end)` leaves the `.` unconsumed), and asserts `-1.5` still parses as a positional value. The case restores the original locale on every path and `skip()`s when the host ships no comma-decimal locale, so a host without one still passes. Debug and Release CTest remain 33/33.
+
 ## Known limitations (not bugs)
 
 Behavior that is intentional by design and should not be re-investigated as a defect is registered here:

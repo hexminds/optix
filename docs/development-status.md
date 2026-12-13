@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.52
+version: 1.53
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-13
@@ -71,6 +71,7 @@ source_of_truth: true
 | 2026-12-12 | Meson mirror (MSVC) | Verified the Meson mirror on the current MSVC host: `tests/meson.build` cmocka feature detection now mirrors CMake (`snprintf`/`vsnprintf` with a `stdio.h` prefix, an MSVC `_snprintf*` block, and `HAVE_BUILTIN_ALIGN_DOWN` via `cc.links`). `meson compile` 50/50 (default + tests + examples + benchmarks); `meson test` 32/32. |
 | 2026-12-13 | xmake + Conan mirrors (MSVC) | Verified the xmake and Conan mirrors on the current MSVC host. `xmake.lua` repaired (valid `set_kind("static")`, `set_basename("optix")`, `$(builddir)`, `cxx20`, `OPTIX_STATIC_DEFINE`); `xmake` builds `build-xmake/optix.lib` (829,392 bytes). `conan create .` (Conan 2.35.0, Visual Studio 18 2026) packages `optix.lib` plus 26 headers and the CMake/pkg-config files. |
 | 2026-12-13 | INV-01 / INV-07 / refactor | BUG-020 (unreadable response file now diagnosed, not dropped), BUG-021 (mutex conflicts now count only `given` tokens), BUG-022 (negative-number classification is locale-independent — no `strtod`). Extracted a shared `dispatch_token()` and replaced two truncatable fixed stack buffers with heap buffers sized from the actual content. Debug/Release CTest 33/33; `1e89606`, `317f53e`, `85971f9`, `da6118d`. |
+| 2026-12-13 | INV-07 locale test | Added `test_negative_decimal_locale_independent` to `tests/test_negative_positional.c`: sets a comma-decimal locale, proves it took effect, and asserts `-1.5` still parses as a positional. Skips when no comma-decimal locale is installed. `test_negative_positional` 14/14; Debug/Release CTest 33/33; `578183c`. |
 
 ## Key facts (basis for planning)
 
@@ -104,5 +105,5 @@ source_of_truth: true
 | Allocation footprint | TC-007 reduced parse 11 -> 8 allocs / 1,287 -> 764 B and response-file 19 -> 16 / 1,517 -> 994 (`0a98d51`); TC-010 transfers subcommand values on matching allocators (`e3241c8`) | `.ai/task-cards/TC-007-reduce-parse-allocations.md`, `.ai/task-cards/TC-010-subcommand-result-ownership.md` |
 | Memory design | ADR-0003 `Accepted`; TC-009 arena adapter (`ff39174`); TC-010 field-wise allocator equality, ownership transfer and mixed-allocator fallback (`e3241c8`); Meson verification open; helper cleanup needs a card | `.ai/task-cards/TC-009-arena-allocator.md`, `.ai/task-cards/TC-010-subcommand-result-ownership.md`, `docs/adr/0003-memory-ownership-strategy.md` |
 | Commit authorization | All commits pushed to `origin/master`; TC-010 through TC-013 in `e3241c8`/`7aa68c1`; `.github/FUNDING.yml` deletion `226d5b9` | `.ai/sessions/SESSION-20261206-08.md`, `.ai/sessions/SESSION-20261206-09.md` |
-| Precision alignment | ADR-0004 rules binding; ADR-0005 amends numeric tokens (locale-independent grammar since 2026-12-13). BUG-006/007/020/021/022 fixed; Q-1/Q-3 decided (ADR-0005/0006) and implemented (TC-014/016); response-file and mutex diagnostics audited and repaired (`1e89606`, `85971f9`) | `.ai/bug-log.md`, `docs/adr/0004-precision-before-convenience.md`, `docs/adr/0005-numeric-positional-exception.md` |
+| Precision alignment | ADR-0004 rules binding; ADR-0005 amends numeric tokens (locale-independent grammar since 2026-12-13, empirically tested by `test_negative_decimal_locale_independent`, `578183c`). BUG-006/007/020/021/022 fixed; Q-1/Q-3 decided (ADR-0005/0006) and implemented (TC-014/016); response-file and mutex diagnostics audited and repaired (`1e89606`, `85971f9`) | `.ai/bug-log.md`, `docs/adr/0004-precision-before-convenience.md`, `docs/adr/0005-numeric-positional-exception.md` |
 | Bug ledger | BUG-001 through BUG-022 closed; BUG-017 (C++ Group and validator stubs) was fixed under ADR-0013 / TC-033 on 2026-12-12; BUG-020/021/022 fixed on 2026-12-13 | `.ai/bug-log.md` |

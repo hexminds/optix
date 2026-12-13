@@ -43,3 +43,4 @@
 | 2026-12-12 | [SESSION-20261212-03](SESSION-20261212-03.md) | Verify the Meson mirror build under MSVC (TC-005) | Complete | `SESSION-20261212-03.md` |
 | 2026-12-13 | [SESSION-20261213-01](SESSION-20261213-01.md) | Verify the xmake and Conan mirrors build under MSVC | Complete | `SESSION-20261213-01.md` |
 | 2026-12-13 | [SESSION-20261213-02](SESSION-20261213-02.md) | INV-01 diagnostics, INV-07 locale independence, and dispatch deduplication | Complete | `SESSION-20261213-02.md` |
+| 2026-12-13 | [SESSION-20261213-03](SESSION-20261213-03.md) | Add the INV-07 locale-independence hardening test | Complete | `SESSION-20261213-03.md` |

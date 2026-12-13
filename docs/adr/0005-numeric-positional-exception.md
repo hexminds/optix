@@ -1,7 +1,7 @@
 ---
 title: Admit a numeric exception for positional values
 adr_id: ADR-0005
-version: 0.2
+version: 0.3
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-13
@@ -57,9 +57,11 @@ This amends ADR-0004's Consequences: the negative-number limitation holds only w
 
 - TC-014 implements the rule in one predicate reused by the top-level dispatch, the response-file dispatch, and the two positional predicates.
 - `tests/test_negative_positional.c` covers: `-5`, `-0.5`, `-.5`, `-1e3` stored as positional values; a declared `'5'` option taking precedence; `-q` and `-5x` and `-inf` still rejected with `OPTIX_ERROR_UNKNOWN`; no free slot yielding `OPTIX_ERROR_UNEXPECTED_ARGUMENT`; greedy `*` collection; the `?` skip predicate; and the `-- -5` and `-o -5` regressions.
+- `tests/test_negative_positional.c` also carries `test_negative_decimal_locale_independent`, which sets a comma-decimal locale (`de_DE`, `fr_FR`, `German_Germany.1252`, ...) with `setlocale(LC_NUMERIC, ...)`, proves the locale took effect (`strtod("-1.5", &end)` under it leaves the `.` unconsumed), and asserts that `-1.5` still lands in the positional slot through the ASCII-only grammar; the case restores the original locale and `skip()`s when no comma-decimal locale is installed.
 - `tests/check_docs.py`, `tests/doc_version.py --check`, the context-budget gate, and full Debug and Release CTest must stay green; the ADR index must list this record.
 
 ## Status history
 
 - 2026-12-06T19:37:14+08:00: Proposed and accepted on the maintainer's explicit instruction, choosing a new record over amending ADR-0004, after the conflict with ADR-0004's Consequences was raised in the same session.
 - 2026-12-13T11:39:28+08:00: Decision wording amended (BUG-022 / INV-07) to remove the `strtod` reference: the whole-token numeric test is now a locale-independent ASCII grammar, because `strtod` honours `LC_NUMERIC` and let a process locale change the classification of `-1.5` and similar tokens. The observable rule (digit/`.` prefix, whole-token decimal parse, at least one digit) is unchanged.
+- 2026-12-13T13:12:28+08:00: Verification amended (version 0.3) to record the empirical locale check that version 0.2 left open: `test_negative_decimal_locale_independent` in `tests/test_negative_positional.c` sets a comma-decimal locale, proves it took effect, and asserts the ASCII grammar still classifies `-1.5` as a positional. The "byte comparison alone" guarantee now has a runnable test rather than only a construction argument.

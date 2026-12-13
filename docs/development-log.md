@@ -1,7 +1,7 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.49
+version: 1.50
 status: Accepted
 owner: maintainers
 last_reviewed: 2026-12-13
@@ -770,3 +770,12 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: `cmake --build build` and `ctest --test-dir build` 33/33 pass (Debug); the earlier full build counted 60/60 targets and Release CTest 33/33; `clang-format --dry-run --Werror` on the touched sources passed; `git diff --check` clean.
 - **Open issues**: no test sets `setlocale()` to a non-`C` locale to prove the locale independence empirically; a future hardening case could add one, but the classification is locale-independent by construction.
 - **Commit hashes**: `1e89606` (INV-01), `317f53e` (bug-log registration), `85971f9` (INV-07), `da6118d` (dedup + truncation).
+
+## 2026-12-13T13:12:28+08:00 - INV-07 locale-independence hardening test
+
+- **Changes**: closed the empirical gap that the previous entry left open. `tests/test_negative_positional.c` gains `test_negative_decimal_locale_independent`, which sets a comma-decimal locale (`de_DE`, `fr_FR`, `German_Germany.1252`, and several other spellings) with `setlocale(LC_NUMERIC, ...)`, proves the locale took effect (`strtod("-1.5", &end)` under it leaves the `.` unconsumed), and asserts that `-1.5` still parses as a positional value through the ASCII-only grammar. The case restores the original locale on every path and calls `skip()` when no comma-decimal locale is installed, so a host without one still passes. No library source changed.
+- **Scope**: `tests/test_negative_positional.c` only.
+- **Added tests**: `test_negative_decimal_locale_independent` (one case; the `test_negative_positional` binary now runs 14 cases).
+- **Commands and results**: `cmake --build build` succeeded; `test_negative_positional.exe` 14/14; full Debug and Release CTest 33/33; `clang-format --dry-run --Werror` (pinned 22.1.3) on the test passed; `git diff --check` clean.
+- **Open issues**: none introduced. The locale probe skips rather than fails on hosts that ship no comma-decimal locale, which is the intended portable behavior.
+- **Commit hash**: `578183c` (test); the record-sync commit follows this entry.
