@@ -20,29 +20,17 @@
 #ifndef OPTIX_H
 #define OPTIX_H
 
-#include "optix_arena.h"
 #include "optix_argument.h"
-#include "optix_batch.h"
-#include "optix_color.h"
 #include "optix_command.h"
-#include "optix_complete.h"
-#include "optix_config.h"
 #include "optix_error.h"
 #include "optix_format.h"
 #include "optix_group.h"
 #include "optix_i18n.h"
-#include "optix_json.h"
-#include "optix_lazy.h"
-#include "optix_manpage.h"
 #include "optix_memory.h"
 #include "optix_mutex.h"
 #include "optix_namespace.h"
-#include "optix_plugin.h"
-#include "optix_thread.h"
 #include "optix_types.h"
 #include "optix_unicode.h"
-#include "optix_validator.h"
-#include "optix_validator_extra.h"
 #include "optix_version.h"
 
 #endif /* OPTIX_H */

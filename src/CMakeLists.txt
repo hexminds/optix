@@ -1,6 +1,5 @@
 set(OPTIX_SOURCES
   optix_memory.c
-  optix_arena.c
   optix_error.c
   optix_version.c
   optix_unicode.c
@@ -10,22 +9,11 @@ set(OPTIX_SOURCES
   optix_command.c
   optix_action.c
   optix_validator.c
-  optix_validator_extra.c
-  optix_color.c
-  optix_lazy.c
   optix_namespace.c
   optix_format.c
-  optix_config.c
-  optix_complete.c
   optix_parser.c
   optix_internal.c
-  optix_batch.c
-  optix_thread.c
-  optix_plugin.c
   optix_i18n.c
-  optix_manpage.c
-  optix_json.c
-  optix_cpp.cpp
 )
 
 function(optix_add_library target type)
@@ -42,7 +30,6 @@ function(optix_add_library target type)
 
   target_compile_features(${target}
     PUBLIC c_std_99
-    PRIVATE cxx_std_20
   )
 
   optix_enable_warnings(${target})
@@ -52,9 +39,6 @@ function(optix_add_library target type)
       C_STANDARD 99
       C_STANDARD_REQUIRED YES
       C_EXTENSIONS NO
-      CXX_STANDARD 20
-      CXX_STANDARD_REQUIRED YES
-      CXX_EXTENSIONS NO
       POSITION_INDEPENDENT_CODE ON
   )
 endfunction()
@@ -95,7 +79,6 @@ if(OPTIX_BUILD_SHARED)
       VERSION "${PROJECT_VERSION}"
       SOVERSION "${PROJECT_VERSION_MAJOR}"
       C_VISIBILITY_PRESET hidden
-      CXX_VISIBILITY_PRESET hidden
       RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin"
       LIBRARY_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/lib"
       ARCHIVE_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/lib"

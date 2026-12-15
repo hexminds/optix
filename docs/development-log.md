@@ -1,10 +1,10 @@
 ---
 title: Development Chronicle
 doc_id: LOG
-version: 1.50
+version: 1.51
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-13
+last_reviewed: 2026-12-15
 source_of_truth: true
 ---
 
@@ -779,3 +779,11 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: `cmake --build build` succeeded; `test_negative_positional.exe` 14/14; full Debug and Release CTest 33/33; `clang-format --dry-run --Werror` (pinned 22.1.3) on the test passed; `git diff --check` clean.
 - **Open issues**: none introduced. The locale probe skips rather than fails on hosts that ship no comma-decimal locale, which is the intended portable behavior.
 - **Commit hash**: `578183c` (test); the record-sync commit follows this entry.
+
+## 2026-12-15T08:05:00+08:00 - ADR-0015 / TC-035: Prune Optix to core C11 CLI parsing, i18n, and optix init
+
+- **Changes**: On branch `dev`, pruned Optix to focus on core C99/C11 CLI parsing, `optix_i18n`, and the `optix init` scaffolding tool (`tools/optix_cli.py`) for Tatum and Matum. Removed 12 `.c`/`.cpp` modules (`arena`, `batch`, `color`, `complete`, `config`, `cpp`, `json`, `lazy`, `manpage`, `plugin`, `thread`, `validator_extra`), 13 public headers (including `optix_validator.h`), 13 test files, 5 example files, and secondary build/package mirrors (`meson.build`, `meson_options.txt`, `*/meson.build`, `xmake.lua`, `xmake-package.lua`, `conanfile.py`, `vcpkg.json`, `optix.pc.in`). Retained `optix_validator.c` internally for built-in type validation, moved `@file` response-file loading into `src/optix_parser.c`, and updated `tools/optix_cli.py` `CPP_MAIN` + `tests/check_optix_init.py` to use `<optix/optix.h>`.
+- **Scope**: `CMakeLists.txt`, `src/`, `include/optix/`, `tests/`, `examples/`, `tools/optix_cli.py`, `docs/adr/0015-core-scope-pruning.md`, `.ai/task-cards/TC-035-core-scope-pruning.md`, `docs/development/`.
+- **Commands and results**: Debug (`build-dev-debug`) and Release (`build-dev-release`) CMake + Ninja + MSVC builds with `OPTIX_WERROR=ON` succeeded cleanly; CTest 20/20 passed in both Debug and Release; `python tests/check_optix_init.py` 13/13 passed.
+- **Open issues**: User-facing VitePress docs (`docs/api/`, `docs/guide/`) and CI workflows (`.github/workflows/`) may still reference removed modules/mirrors and can be synced in a follow-up docs batch if needed.
+- **Commit hash**: uncommitted on `dev`.

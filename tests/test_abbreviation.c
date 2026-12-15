@@ -142,23 +142,6 @@ static void test_abbreviation_diagnostic_survives_help_action(void **state) {
     optix_free(p);
 }
 
-static void test_completion_matches_full_names_only(void **state) {
-    (void)state;
-    struct optix *p = new_abbreviation_parser();
-    const char *out[8];
-    size_t n = optix_complete_matches(p, "--nam", out, 8);
-
-    assert_int_equal(1, n);
-    assert_string_equal("--name", out[0]);
-
-    size_t all = optix_complete_matches(p, NULL, out, 8);
-    assert_int_equal(2, all);
-    assert_string_equal("--name", out[0]);
-    assert_string_equal("--port", out[1]);
-
-    optix_free(p);
-}
-
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_unique_abbreviation_warns_and_blocks),
@@ -168,7 +151,6 @@ int main(void) {
         cmocka_unit_test(test_no_value_applied_for_abbreviation),
         cmocka_unit_test(test_abbreviation_diagnostic_survives_version_action),
         cmocka_unit_test(test_abbreviation_diagnostic_survives_help_action),
-        cmocka_unit_test(test_completion_matches_full_names_only),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

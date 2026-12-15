@@ -44,3 +44,4 @@
 | 2026-12-13 | [SESSION-20261213-01](SESSION-20261213-01.md) | Verify the xmake and Conan mirrors build under MSVC | Complete | `SESSION-20261213-01.md` |
 | 2026-12-13 | [SESSION-20261213-02](SESSION-20261213-02.md) | INV-01 diagnostics, INV-07 locale independence, and dispatch deduplication | Complete | `SESSION-20261213-02.md` |
 | 2026-12-13 | [SESSION-20261213-03](SESSION-20261213-03.md) | Add the INV-07 locale-independence hardening test | Complete | `SESSION-20261213-03.md` |
+| 2026-12-15 | [SESSION-20261215-01](SESSION-20261215-01.md) | Prune Optix on `dev` to core C11 CLI parsing, i18n, and `optix init` (ADR-0015 / TC-035) | Complete | `SESSION-20261215-01.md` |

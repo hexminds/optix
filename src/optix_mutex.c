@@ -4,7 +4,7 @@
 
 struct optix_mutex *optix_add_mutex(struct optix *parser,
                                     struct optix_group *group) {
-    if (!parser || parser->frozen)
+    if (!parser)
         return NULL;
 
     const optix_allocator *a = parser->allocator;
@@ -41,8 +41,6 @@ struct optix_mutex *optix_add_mutex(struct optix *parser,
 void optix_mutex_add_option(struct optix_mutex *mutex,
                             struct optix_option *option) {
     if (!mutex || !option)
-        return;
-    if (mutex->owner && mutex->owner->frozen)
         return;
 
     const optix_allocator *a = mutex->owner ? mutex->owner->allocator : NULL;

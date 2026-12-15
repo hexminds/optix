@@ -224,46 +224,6 @@ static void test_utf8_strlen_multibyte(void **state) {
     assert_int_equal((size_t)1, optix_utf8_strlen("\xE4\xB8\xAD"));
 }
 
-static void test_complete_bash(void **state) {
-    (void)state;
-    struct optix *p = optix_new("prog", "Test");
-    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                     "Verbose", NULL);
-    const char *argv[] = {"prog"};
-    optix_complete_bash(p, 1, argv);
-    optix_free(p);
-}
-
-static void test_complete_zsh(void **state) {
-    (void)state;
-    struct optix *p = optix_new("prog", "Test");
-    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                     "Verbose", NULL);
-    const char *argv[] = {"prog"};
-    optix_complete_zsh(p, 1, argv);
-    optix_free(p);
-}
-
-static void test_complete_fish(void **state) {
-    (void)state;
-    struct optix *p = optix_new("prog", "Test");
-    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                     "Verbose", NULL);
-    const char *argv[] = {"prog"};
-    optix_complete_fish(p, 1, argv);
-    optix_free(p);
-}
-
-static void test_complete_powershell(void **state) {
-    (void)state;
-    struct optix *p = optix_new("prog", "Test");
-    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                     "Verbose", NULL);
-    const char *argv[] = {"prog"};
-    optix_complete_powershell(p, 1, argv);
-    optix_free(p);
-}
-
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_version_string),
@@ -292,10 +252,6 @@ int main(void) {
         cmocka_unit_test(test_result_error_on_success),
         cmocka_unit_test(test_utf8_strlen_ascii),
         cmocka_unit_test(test_utf8_strlen_multibyte),
-        cmocka_unit_test(test_complete_bash),
-        cmocka_unit_test(test_complete_zsh),
-        cmocka_unit_test(test_complete_fish),
-        cmocka_unit_test(test_complete_powershell),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

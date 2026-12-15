@@ -5,7 +5,7 @@ project(
   VERSION 0.1.0
   DESCRIPTION "A full-featured argument parsing library for C"
   HOMEPAGE_URL "https://github.com/hexminds/optix"
-  LANGUAGES C CXX
+  LANGUAGES C
 )
 
 include(GNUInstallDirs)
@@ -98,7 +98,6 @@ if(OPTIX_INSTALL)
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
     FILES_MATCHING
       PATTERN "*.h"
-      PATTERN "*.hpp"
   )
 
   configure_package_config_file(
@@ -124,16 +123,5 @@ if(OPTIX_INSTALL)
     EXPORT optix-targets
     NAMESPACE optix::
     DESTINATION "${OPTIX_INSTALL_CMAKEDIR}"
-  )
-
-  configure_file(
-    "${PROJECT_SOURCE_DIR}/optix.pc.in"
-    "${PROJECT_BINARY_DIR}/optix.pc"
-    @ONLY
-  )
-
-  install(
-    FILES "${PROJECT_BINARY_DIR}/optix.pc"
-    DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig"
   )
 endif()

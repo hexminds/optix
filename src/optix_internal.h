@@ -10,6 +10,11 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+typedef bool (*optix_validate_fn)(const char *value, char *error_buf,
+                                  size_t error_buf_size);
+
+optix_validate_fn optix_get_type_validator(optix_type type);
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -29,26 +34,14 @@ struct optix_option {
     char *help;
     char *dest;
     char *default_value;
-    char *config_value;
     char *const_value;
     char *metavar;
     bool required;
     optix_string_array choices;
     optix_callback_fn callback;
     void *callback_data;
-    optix_validate_fn validator;
-    char *env_var;
     struct optix *owner;
     struct optix_group *group;
-
-    int range_min_int;
-    int range_max_int;
-    float range_min_float;
-    float range_max_float;
-    char *pattern;
-
-    optix_lazy_default_fn lazy_default_fn;
-    void *lazy_default_data;
 };
 
 struct optix {
@@ -58,7 +51,6 @@ struct optix {
     char *usage;
     char *prefix_chars;
     char *fromfile_prefix_chars;
-    char *env_prefix;
 
     struct optix_option *options;
     size_t option_count;
@@ -82,15 +74,6 @@ struct optix {
 
     optix_allocator allocator_storage;
     const optix_allocator *allocator;
-
-    bool frozen;
-
-    /* Opaque C++-wrapper state owned by the parser. The C core never reads or
-     * writes this pointer; it exists so the C++ wrapper can attach per-parser
-     * data (e.g. validator std::function objects) without changing the public
-     * C API/ABI. Initialized to NULL by optix_calloc() and never freed by the
-     * C core. */
-    void *cpp_state;
 };
 
 typedef struct optix_value {
@@ -151,7 +134,8 @@ optix_option_allocator(const struct optix_option *option) {
 }
 
 static inline bool optix_option_is_mutable(const struct optix_option *option) {
-    return !option || !option->owner || !option->owner->frozen;
+    (void)option;
+    return true;
 }
 
 bool optix_starts_with(const char *str, const char *prefix);
@@ -193,7 +177,6 @@ struct optix_option *optix_find_option_long(struct optix *parser,
 int optix_action_perform(struct optix_option *opt, const char *value,
                          struct optix_result *result);
 
-int optix_load_env(struct optix *parser, struct optix_result *result);
 optix_error_code optix_load_response_file(struct optix *parser,
                                           const char *filename, int *out_argc,
                                           const char ***out_argv);
@@ -206,8 +189,10 @@ struct optix_command *optix_find_command(struct optix *parser,
 int optix_mutex_check(struct optix_mutex *mutex, struct optix_result *result,
                       const char **conflict_name);
 
-void optix_set_validator_context(struct optix_option *opt);
-struct optix_option *optix_get_validator_context(void);
+typedef bool (*optix_validate_fn)(const char *value, char *error_buf,
+                                  size_t error_buf_size);
+
+optix_validate_fn optix_get_type_validator(optix_type type);
 
 #ifdef __cplusplus
 }

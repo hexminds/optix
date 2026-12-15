@@ -1,20 +1,20 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.53
+version: 1.54
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-13
+last_reviewed: 2026-12-15
 source_of_truth: true
 ---
 
 # Development Status
 
-> **Snapshot date: 2026-12-13.** This is the current-state snapshot; it is rewritten as a whole after each batch. The full history is in [`development-log.md`](development-log.md) (append-only, **do not read whole**; use `grep -n '^## '`). The document map is [`README.md`](README.md).
+> **Snapshot date: 2026-12-15.** This is the current-state snapshot; it is rewritten as a whole after each batch. The full history is in [`development-log.md`](development-log.md) (append-only, **do not read whole**; use `grep -n '^## '`). The document map is [`README.md`](README.md).
 >
 > **Session startup (P0)**: run `python tools/check_context_budget.py --boot` first (exit code 1 above 20,000 tokens; report the number to the user before continuing) -> this file in full -> newest handoff in `.ai/sessions/` -> locate relevant sections via `README.md` and read only 1–3 segments. Never read `development-log.md` whole.
 
-## Current stage: published on master, precision contract closed for options, the terminator, greedy positionals, and subcommand placement
+## Current stage: `dev` branch pruned to core C11 CLI parsing, i18n, and `optix init` (ADR-0015 / TC-035)
 
 - **Completed**: the AI collaboration model (2026-12-04), the optix rename, the engineering baseline, the VitePress site, the staged-install consumer chain and the bilingual usage guide; local AI memory was promoted into the governed tree and `master` initialized on 2026-12-05.
 - **Completed**: TC-002/ADR-0002 abbreviation policy (`40fc07e`); TC-003/TC-004 diagnostic preservation and the context-size gate (`f2eb6ef`, `cfa7f9a`); the pre-commit size gate was repaired rather than bypassed.
@@ -72,13 +72,14 @@ source_of_truth: true
 | 2026-12-13 | xmake + Conan mirrors (MSVC) | Verified the xmake and Conan mirrors on the current MSVC host. `xmake.lua` repaired (valid `set_kind("static")`, `set_basename("optix")`, `$(builddir)`, `cxx20`, `OPTIX_STATIC_DEFINE`); `xmake` builds `build-xmake/optix.lib` (829,392 bytes). `conan create .` (Conan 2.35.0, Visual Studio 18 2026) packages `optix.lib` plus 26 headers and the CMake/pkg-config files. |
 | 2026-12-13 | INV-01 / INV-07 / refactor | BUG-020 (unreadable response file now diagnosed, not dropped), BUG-021 (mutex conflicts now count only `given` tokens), BUG-022 (negative-number classification is locale-independent — no `strtod`). Extracted a shared `dispatch_token()` and replaced two truncatable fixed stack buffers with heap buffers sized from the actual content. Debug/Release CTest 33/33; `1e89606`, `317f53e`, `85971f9`, `da6118d`. |
 | 2026-12-13 | INV-07 locale test | Added `test_negative_decimal_locale_independent` to `tests/test_negative_positional.c`: sets a comma-decimal locale, proves it took effect, and asserts `-1.5` still parses as a positional. Skips when no comma-decimal locale is installed. `test_negative_positional` 14/14; Debug/Release CTest 33/33; `578183c`. |
+| 2026-12-15 | ADR-0015 / TC-035 | Pruned Optix on `dev` to core C99/C11 CLI parsing, `optix_i18n`, and `optix init`: removed 12 `.c`/`.cpp` modules, 13 public headers, 13 tests, 5 examples, and Meson/xmake/Conan/vcpkg/pkg-config mirrors; moved `@file` response-file loader into `optix_parser.c` and updated `optix init` C++ template to `<optix/optix.h>`. Debug/Release CTest 20/20 (`OPTIX_WERROR=ON`), `check_optix_init.py` 13/13. |
 
 ## Key facts (basis for planning)
 
-- **Sources**: `src/*.c`, `include/optix/*.h`, `src/optix_cpp.cpp`. Public API is defined by installed headers under `include/optix/`.
-- **Tests**: `tests/*.c`, registered through `tests/CMakeLists.txt`; `ctest --test-dir build --output-on-failure` runs them. CTest counts 32 cmocka binaries plus the C++20 smoke test, 33 in total, each Debug and Release; all use vendored cmocka 2.0.2 (`tests/vendor/cmocka/`).
+- **Sources**: `src/*.c` (15 C files), `include/optix/*.h` (14 headers). Public API is defined by installed headers under `include/optix/`.
+- **Tests**: `tests/*.c`, registered through `tests/CMakeLists.txt`; `ctest --test-dir build-dev-debug --output-on-failure` runs them. CTest counts 20 cmocka binaries, each Debug and Release; all use vendored cmocka 2.0.2 (`tests/vendor/cmocka/`).
 - **User docs**: VitePress under `docs/` (`index.md`, `guide/`, `api/`, `examples/`), excluded from the governed document set and from gate checks. `docs/development/` is governed and excluded from publication via `srcExclude`.
-- **Builds**: CMake primary (`CMakeLists.txt`), with Meson, xmake, and Conan metadata also present. CI matrix covers Linux GCC/Clang (with ASan/UBSan), macOS Clang, and Windows MSVC.
+- **Builds**: CMake (`CMakeLists.txt`). CI matrix covers Linux GCC/Clang (with ASan/UBSan), macOS Clang, and Windows MSVC.
 - **Dependencies**: C standard library only; helper scripts use the Python 3 standard library only (INV-05).
 - **Developer tooling**: `tools/optix_cli.py` implements the Python 3 standard-library scaffolder for layered C/C++ CMake projects. It runs through `tools/optix` or `tools/optix.cmd` without a `python` prefix, and `pyproject.toml` declares an installable `optix` console script. It is not installed with the library; `tests/check_optix_init.py` covers its command surface, and generated C, C++, and package-mode projects were built and CTest-run.
 - **AI collaboration records**: `AGENTS.md` is the single entry point; `.ai/` holds handoffs, cards and the bug ledger; `docs/development-status.md` and `docs/development-log.md` hold state and history. `.workbuddy/` is a tool-local runtime with no project state, and `.local/environment.md` holds per-machine toolchain facts only.

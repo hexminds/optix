@@ -1,10 +1,10 @@
 ---
 title: Architecture
 doc_id: ARCHITECTURE
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-15
 source_of_truth: true
 ---
 
@@ -29,10 +29,9 @@ optix owns parser configuration and parse results; the caller owns `argv` and th
 | Layer | Files in `src/` | Responsibility |
 | --- | --- | --- |
 | Foundation | `optix_memory.c`, `optix_error.c`, `optix_version.c`, `optix_unicode.c`, `optix_internal.c`, `optix_internal.h` | Allocator indirection, error codes and strings, version data, UTF-8 width, shared helpers and internal structs |
-| Model | `optix_argument.c`, `optix_group.c`, `optix_mutex.c`, `optix_command.c`, `optix_action.c`, `optix_validator.c`, `optix_validator_extra.c`, `optix_lazy.c`, `optix_batch.c` | Registration and configuration of options, positionals, groups, mutex groups, subcommands, actions, validators, lazy defaults, batches |
-| Parse engine | `optix_parser.c`, `optix_namespace.c`, `optix_format.c`, `optix_config.c`, `optix_complete.c`, `optix_thread.c` | Token walk, type conversion, constraint checking, result construction, typed accessors, help output, env/config input, completion, freeze/threadsafe entry point |
-| Extensions | `optix_i18n.c`, `optix_manpage.c`, `optix_json.c`, `optix_plugin.c`, `optix_color.c` | Translation, man page and JSON export, custom types, colored output |
-| C++ wrapper | `optix_cpp.cpp` | RAII and method-chaining surface over the C API |
+| Model | `optix_argument.c`, `optix_group.c`, `optix_mutex.c`, `optix_command.c`, `optix_action.c`, `optix_validator.c` | Registration and configuration of options, positionals, groups, mutex groups, subcommands, actions, built-in type validation |
+| Parse engine | `optix_parser.c`, `optix_namespace.c`, `optix_format.c` | Token walk, response-file (`@file`) expansion, type conversion, constraint checking, result construction, typed accessors, help output |
+| Extensions | `optix_i18n.c` | Translation of built-in help and diagnostic strings |
 
 `optix_parse` is implemented in `optix_parser.c`. `optix_thread.c` declares it and implements `optix_freeze`, `optix_is_frozen`, and `optix_parse_threadsafe`; the threadsafe entry point refuses unfrozen parsers.
 
@@ -61,7 +60,7 @@ The same flow is used by `optix_parse_threadsafe`, which is only available after
 
 ## Public API surface
 
-`include/optix/optix.h` is the convenience header and includes the public modules: types, version, memory, error, argument, group, mutex, command, namespace, format, validator, validator-extra, color, lazy, complete, config, unicode, batch, thread, plugin, i18n, manpage, and json. `include/optix/optix.hpp` is the C++20 wrapper.
+`include/optix/optix.h` is the convenience header and includes the public modules: types, version, memory, error, argument, group, mutex, command, namespace, format, unicode, and i18n.
 
 Representative counts from the headers: 17 functions in `optix_argument.h`, 12 in `optix_namespace.h`, 7 in `optix_validator_extra.h`, and 9 error codes in `optix_types.h`. Full signatures are in the headers, not in this page.
 

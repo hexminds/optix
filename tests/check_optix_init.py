@@ -126,8 +126,8 @@ def case_cpp_project(failures: list[str], tmp: Path) -> None:
     expect("add_executable(hello src/main.cpp)" in cmake,
            "C++ CMakeLists is missing the executable", failures)
     main_cpp = read(target / "src/main.cpp")
-    expect("#include <optix/optix.hpp>" in main_cpp,
-           "C++ main does not use the wrapper", failures)
+    expect("#include <optix/optix.h>" in main_cpp,
+           "C++ main does not include optix.h", failures)
     expect("#include <hello/app.hpp>" in main_cpp,
            "C++ main does not include the app header", failures)
 

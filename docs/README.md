@@ -1,10 +1,10 @@
 ---
 title: Governance Document Index
 doc_id: INDEX
-version: 1.7
+version: 1.8
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-15
 source_of_truth: true
 ---
 
@@ -51,6 +51,7 @@ This index covers the **governed documents**: the collaboration contract, proces
 | [`adr/0012-project-scaffolding-tool.md`](adr/0012-project-scaffolding-tool.md) | Add a project scaffolding tool | Accepted | Yes (decision) |
 | [`adr/0013-complete-cpp-wrapper.md`](adr/0013-complete-cpp-wrapper.md) | Complete the C++ wrapper Group and validator surface | Accepted | Yes (decision) |
 | [`adr/0014-contract-reconciliation.md`](adr/0014-contract-reconciliation.md) | Reconcile requirement claims with documented behavior | Accepted | Yes (decision) |
+| [`adr/0015-core-scope-pruning.md`](adr/0015-core-scope-pruning.md) | Prune Optix to core C11 CLI parsing, i18n, and project scaffolding | Accepted | Yes (decision) |
 | [`development/README.md`](development/README.md) | Engineering documentation index | Accepted | No (index) |
 | [`development/scope.md`](development/scope.md) | Mission, scope, non-goals, INV-01–08 | Accepted | Yes (scope) |
 | [`development/glossary.md`](development/glossary.md) | Canonical domain terminology | Accepted | Yes (terminology) |

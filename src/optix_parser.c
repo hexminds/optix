@@ -161,6 +161,131 @@ static int dispatch_token(struct optix *parser, struct optix_result *result,
     return 0;
 }
 
+static int response_add_token(struct optix *parser, char ***argv, size_t *count,
+                              size_t *capacity, const char *token,
+                              size_t length) {
+    const optix_allocator *a = parser->allocator;
+
+    if (*count >= *capacity) {
+        size_t new_capacity = *capacity == 0 ? 16 : *capacity * 2;
+        char **new_argv =
+            (char **)optix_realloc(*argv, *capacity * sizeof(char *),
+                                   new_capacity * sizeof(char *), a);
+        if (!new_argv)
+            return -1;
+        *argv = new_argv;
+        *capacity = new_capacity;
+    }
+
+    char *copy = optix_strndup(token, length, a);
+    if (!copy)
+        return -1;
+
+    (*argv)[(*count)++] = copy;
+    return 0;
+}
+
+optix_error_code optix_load_response_file(struct optix *parser,
+                                          const char *filename, int *out_argc,
+                                          const char ***out_argv) {
+    if (!parser || !filename || !out_argc || !out_argv)
+        return OPTIX_ERROR_INVALID_CONFIG;
+
+    FILE *fp = fopen(filename, "r");
+    if (!fp)
+        return OPTIX_ERROR_INVALID_CONFIG;
+
+    const optix_allocator *a = parser->allocator;
+    size_t capacity = 16;
+    size_t count = 0;
+    char **argv = (char **)optix_calloc(capacity, sizeof(char *), a);
+    size_t token_capacity = 64;
+    size_t token_length = 0;
+    char *token = (char *)optix_malloc(token_capacity, a);
+
+    if (!argv || !token) {
+        optix_free_internal(token, a);
+        optix_free_internal(argv, a);
+        fclose(fp);
+        return OPTIX_ERROR_OUT_OF_MEMORY;
+    }
+
+    bool in_token = false;
+    bool in_comment = false;
+    int c;
+
+    while ((c = fgetc(fp)) != EOF) {
+        if (in_comment) {
+            if (c == '\n')
+                in_comment = false;
+            continue;
+        }
+
+        if (isspace((unsigned char)c)) {
+            if (in_token) {
+                if (response_add_token(parser, &argv, &count, &capacity, token,
+                                       token_length) != 0) {
+                    goto fail;
+                }
+                token_length = 0;
+                in_token = false;
+            }
+            continue;
+        }
+
+        if (c == '#' && !in_token) {
+            in_comment = true;
+            continue;
+        }
+
+        if (token_length + 1 >= token_capacity) {
+            size_t new_capacity = token_capacity * 2;
+            char *new_token =
+                (char *)optix_realloc(token, token_capacity, new_capacity, a);
+            if (!new_token)
+                goto fail;
+            token = new_token;
+            token_capacity = new_capacity;
+        }
+
+        token[token_length++] = (char)c;
+        in_token = true;
+    }
+
+    if (in_token && response_add_token(parser, &argv, &count, &capacity, token,
+                                       token_length) != 0) {
+        goto fail;
+    }
+
+    optix_free_internal(token, a);
+    fclose(fp);
+
+    *out_argc = (int)count;
+    *out_argv = (const char **)argv;
+    return OPTIX_OK;
+
+fail:
+    fclose(fp);
+    optix_free_internal(token, a);
+    for (size_t i = 0; i < count; i++) {
+        optix_free_internal(argv[i], a);
+    }
+    optix_free_internal(argv, a);
+    return OPTIX_ERROR_OUT_OF_MEMORY;
+}
+
+void optix_free_response_file(struct optix *parser, int argc,
+                              const char **argv) {
+    if (!argv)
+        return;
+
+    const optix_allocator *a = parser ? parser->allocator : NULL;
+    for (int i = 0; i < argc; i++) {
+        optix_free_internal((void *)argv[i], a);
+    }
+    optix_free_internal((void *)argv, a);
+}
+
 struct optix_result *optix_parse(struct optix *parser, int argc,
                                  const char **argv) {
     if (!parser)
@@ -169,12 +294,6 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
     struct optix_result *result = optix_result_new(parser);
     if (!result)
         return NULL;
-
-    if (optix_load_env(parser, result) != 0) {
-        optix_set_error(result, OPTIX_ERROR_OUT_OF_MEMORY, NULL,
-                        parser->allocator);
-        return result;
-    }
 
     int i = 1;
     size_t positional_index = 0;
@@ -716,16 +835,10 @@ static int apply_default_value(struct optix *parser, struct optix_option *opt,
     return 0;
 }
 
-/* Resolve the value an unset destination receives. Sources rank from highest
- * to lowest: environment, config file, lazy default, declared default. */
 static const char *unset_value(struct optix_option *opt,
                                const optix_value *val) {
     if (val && val->string_value)
         return val->string_value;
-    if (opt->config_value)
-        return opt->config_value;
-    if (opt->lazy_default_fn)
-        return opt->lazy_default_fn(opt->lazy_default_data);
     return opt->default_value;
 }
 

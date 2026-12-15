@@ -4,7 +4,7 @@
 
 struct optix_group *optix_add_group(struct optix *parser, const char *title,
                                     const char *description) {
-    if (!parser || parser->frozen)
+    if (!parser)
         return NULL;
 
     const optix_allocator *a = parser->allocator;
@@ -45,8 +45,6 @@ struct optix_group *optix_add_group(struct optix *parser, const char *title,
 void optix_group_add_option(struct optix_group *group,
                             struct optix_option *option) {
     if (!group || !option)
-        return;
-    if (group->owner && group->owner->frozen)
         return;
 
     const optix_allocator *a = group->owner ? group->owner->allocator : NULL;

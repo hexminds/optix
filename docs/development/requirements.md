@@ -1,10 +1,10 @@
 ---
 title: Requirements
 doc_id: REQUIREMENTS
-version: 0.5
+version: 0.6
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-15
 source_of_truth: true
 ---
 
@@ -28,19 +28,19 @@ This is the authoritative list of what optix is required to do. Each item has an
 | FR-010 | Produce help, usage, and version output from parser configuration through the manual formatter functions; a usage string set with `optix_set_usage()` is not yet honored (see [`usage-guide.md`](../guide/usage-guide.md) §30). | `optix_print_help`, `optix_print_usage`, `optix_print_version`; `tests/test_format.c` |
 | FR-011 | Report failures through `optix_error_code` and `optix_result_error`, including did-you-mean suggestions. | `optix_error.h`; `tests/test_errors.c`, `tests/test_suggestions.c` |
 | FR-012 | Allow a caller-supplied default allocator for all library allocations. | `optix_set_default_allocator`; `tests/test_memory.c` |
-| FR-013 | Emit colored output when enabled, and report whether color is enabled. | `optix_color_*`; `tests/test_color.c` |
-| FR-014 | Freeze a parser and parse concurrently through the threadsafe entry point. | `optix_freeze`, `optix_parse_threadsafe`; `tests/test_thread.c` |
-| FR-015 | Compute option defaults lazily at parse time. | `optix_option_set_lazy_default`; `tests/test_lazy.c` |
-| FR-016 | Register several options from a descriptor batch. | `optix_add_options_batch`; `tests/test_batch.c` |
-| FR-017 | Export JSON schema and parsed JSON values to a stream or a file. | `optix_export_json_*`; `tests/test_json.c` |
-| FR-018 | Generate a man page from parser configuration to a stream or a file. | `optix_generate_manpage*`; `tests/test_manpage.c` |
+| FR-013 | *(Removed per ADR-0015 / TC-035)* | — |
+| FR-014 | *(Removed per ADR-0015 / TC-035)* | — |
+| FR-015 | *(Removed per ADR-0015 / TC-035)* | — |
+| FR-016 | *(Removed per ADR-0015 / TC-035)* | — |
+| FR-017 | *(Removed per ADR-0015 / TC-035)* | — |
+| FR-018 | *(Removed per ADR-0015 / TC-035)* | — |
 | FR-019 | Select a locale and translate built-in help strings. | `optix_set_locale`, `optix_i18n_*`; `tests/test_i18n.c` |
-| FR-020 | Register and unregister custom value types; registered handlers are stored but not dispatched during parsing (see [`usage-guide.md`](../guide/usage-guide.md) §30). | `optix_register_type`, `optix_unregister_type`; `tests/test_plugin.c` |
-| FR-021 | Attach custom validators and use the provided range/pattern/non-empty validators. | `optix_option_set_validator`, `optix_validate_*`; `tests/test_validators_extra.c` |
-| FR-022 | Read default values from prefixed environment variables and flat KEY=VALUE config files. | `optix_set_env_prefix`, `optix_option_set_env`, `optix_load_config`; `tests/test_config.c` |
-| FR-023 | Generate completion scripts for Bash, Zsh, Fish, and PowerShell. | `optix_complete_*`; `docs/guide/shell-completion.md` |
-| FR-024 | Measure UTF-8 string width for help alignment. | `optix_utf8_strlen`; `docs/guide/unicode.md` |
-| FR-025 | Provide a C++20 RAII wrapper over the C API. | `include/optix/optix.hpp`, `src/optix_cpp.cpp`; `tests/test_cpp.cpp` |
+| FR-020 | *(Removed per ADR-0015 / TC-035)* | — |
+| FR-021 | *(Removed per ADR-0015 / TC-035)* | — |
+| FR-022 | *(Removed per ADR-0015 / TC-035)* | — |
+| FR-023 | *(Removed per ADR-0015 / TC-035)* | — |
+| FR-024 | Measure UTF-8 string width for help alignment. | `optix_utf8_strlen`; `tests/test_unicode.c` |
+| FR-025 | *(Removed per ADR-0015 / TC-035)* | — |
 | FR-026 | Report the library version at compile time and run time. | `optix_version.h`; `tests/test_main.c` |
 | FR-027 | Provide `optix init`, an interactive-or-flag-driven scaffolding tool that generates a layered C or C++ CMake project using optix, vendoring the sources under `third_party/optix` by default, optionally fetching a pinned release with `--optix-fetchcontent`, or consuming an installed package. The command runs from the repository without a `python` prefix and can be installed as an `optix` console script from the `optix-cli` distribution. | `tools/optix_cli.py`; `tools/optix`; `tools/optix.cmd`; `pyproject.toml`; `tests/check_optix_init.py`; `docs/guide/project-scaffolding.md` |
 

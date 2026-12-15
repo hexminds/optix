@@ -778,48 +778,74 @@ int app_format_greeting(char *buffer, std::size_t size, const char *name) {
 
 CPP_MAIN = """#include <@NAME@/app.hpp>
 
-#include <optix/optix.hpp>
+#include <optix/optix.h>
 
 #include <cstdlib>
 #include <iostream>
 #include <string>
 
 int main(int argc, const char **argv) {
-    optix_c::Parser parser("@NAME@", "A @NAME@ command-line application");
-
-    parser.add_option('h', "help", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                      "Show this help message", "help")
-        .action(OPTIX_STORE_TRUE);
-    parser.add_option('V', "version", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                      "Show the optix version", "version")
-        .action(OPTIX_STORE_TRUE);
-    parser.add_option('v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                      "Include the greeting index", "verbose")
-        .action(OPTIX_STORE_TRUE);
-    parser.add_option('n', "count", OPTIX_NARGS_1, OPTIX_TYPE_INT,
-                      "Number of greetings", "count")
-        .default_value("1");
-    parser.add_positional(OPTIX_NARGS_QUESTION, OPTIX_TYPE_STRING,
-                          "Name to greet", "name");
-
-    auto result = parser.parse(argc, argv);
-    if (result.has_error()) {
-        std::cerr << "error: " << result.error() << '\\n';
+    struct optix *parser =
+        optix_new("@NAME@", "A @NAME@ command-line application");
+    if (!parser) {
+        std::cerr << "error: failed to allocate parser\\n";
         return EXIT_FAILURE;
     }
 
-    if (optix_was_given(result.handle(), "help")) {
-        parser.print_help();
+    struct optix_option *opt_help = optix_add_option(
+        parser, 'h', "help", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
+        "Show this help message", "help");
+    optix_option_set_action(opt_help, OPTIX_STORE_TRUE);
+
+    struct optix_option *opt_version = optix_add_option(
+        parser, 'V', "version", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
+        "Show the optix version", "version");
+    optix_option_set_action(opt_version, OPTIX_STORE_TRUE);
+
+    struct optix_option *opt_verbose = optix_add_option(
+        parser, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
+        "Include the greeting index", "verbose");
+    optix_option_set_action(opt_verbose, OPTIX_STORE_TRUE);
+
+    struct optix_option *opt_count = optix_add_option(
+        parser, 'n', "count", OPTIX_NARGS_1, OPTIX_TYPE_INT,
+        "Number of greetings", "count");
+    optix_option_set_default(opt_count, "1");
+
+    optix_add_positional(parser, OPTIX_NARGS_QUESTION, OPTIX_TYPE_STRING,
+                         "Name to greet", "name");
+
+    struct optix_result *result = optix_parse(parser, argc, argv);
+    if (!result) {
+        optix_free(parser);
+        return EXIT_FAILURE;
+    }
+    if (optix_result_error_code(result) != OPTIX_OK) {
+        std::cerr << "error: " << optix_result_error(result) << '\\n';
+        optix_result_free(result);
+        optix_free(parser);
+        return EXIT_FAILURE;
+    }
+
+    if (optix_was_given(result, "help")) {
+        optix_print_help(parser);
+        optix_result_free(result);
+        optix_free(parser);
         return EXIT_SUCCESS;
     }
-    if (optix_was_given(result.handle(), "version")) {
-        parser.print_version();
+    if (optix_was_given(result, "version")) {
+        optix_print_version(parser);
+        optix_result_free(result);
+        optix_free(parser);
         return EXIT_SUCCESS;
     }
 
-    std::string name = result.get_string("name").value_or("World");
-    int times = result.get_int("count").value_or(1);
-    bool show_index = result.get_bool("verbose").value_or(false);
+    const char *raw_name = optix_get_string(result, "name");
+    std::string name = raw_name ? raw_name : "World";
+    int times = optix_get_int(result, "count");
+    bool show_index = optix_get_bool(result, "verbose");
+    optix_result_free(result);
+    optix_free(parser);
     char line[256];
 
     if (times < 1)

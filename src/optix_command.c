@@ -8,7 +8,7 @@ void optix_free(struct optix *parser);
 struct optix_command *optix_add_command(struct optix *parser, const char *name,
                                         const char *help,
                                         optix_callback_fn callback) {
-    if (!parser || !name || parser->frozen)
+    if (!parser || !name)
         return NULL;
 
     const optix_allocator *a = parser->allocator;

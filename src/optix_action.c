@@ -105,19 +105,6 @@ static int validate_value(struct optix_option *opt, const char *value,
         }
     }
 
-    if (opt->validator) {
-        char error_buf[256] = {0};
-        optix_set_validator_context(opt);
-        if (!opt->validator(value, error_buf, sizeof(error_buf))) {
-            optix_set_validator_context(NULL);
-            optix_set_error(result, OPTIX_ERROR_INVALID_VALUE,
-                            error_buf[0] ? error_buf : "validation failed",
-                            alloc);
-            return -1;
-        }
-        optix_set_validator_context(NULL);
-    }
-
     return 0;
 }
 

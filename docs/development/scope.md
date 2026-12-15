@@ -1,10 +1,10 @@
 ---
 title: Scope, Principles and Invariants
 doc_id: SCOPE
-version: 0.3
+version: 0.4
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-15
 source_of_truth: true
 ---
 
@@ -12,7 +12,7 @@ source_of_truth: true
 
 ## Mission
 
-optix is a small, dependency-free C library for turning `argv` into typed values, with an optional C++20 wrapper. It must be embeddable in applications that cannot afford a runtime dependency, and usable identically from C99 onward and from C++20 on Windows, Linux, and macOS.
+optix is a small, dependency-free C library for turning `argv` into typed values. It must be embeddable in applications that cannot afford a runtime dependency, and usable identically from C99 onward on Windows, Linux, and macOS.
 
 ## In scope
 
@@ -21,18 +21,17 @@ optix is a small, dependency-free C library for turning `argv` into typed values
 - Actions (store, store-const, store-true/false, append, count, help, version, extend) and nargs (0, 1, 2, 3, `?`, `*`, `+`).
 - Groups, mutually exclusive groups, nested subcommands, and required-option checks.
 - Parse results with typed accessors, structured error codes and messages, and did-you-mean suggestions.
-- Help/usage/version formatting, optional ANSI/Win32 color, UTF-8 width handling.
-- Custom allocators, custom validators, custom types, lazy defaults, batch registration.
-- Environment-variable and KEY=VALUE config-file input, shell completion generation, JSON export, man page generation, i18n.
-- Freeze-based thread-safe parsing.
-- Packaging through CMake, pkg-config, Conan, vcpkg, xmake, and Meson metadata.
+- Help/usage/version formatting and UTF-8 width handling.
+- Custom allocators and response-file (`@file`) expansion.
+- Internationalization (`optix_i18n`).
+- Packaging through CMake (`CMakeLists.txt` package config).
 - A separate developer tool, `tools/optix`, whose `init` subcommand scaffolds a
   layered C or C++ project using optix. The tool is Python standard-library
   only, is not installed with the library, and does not change the public API.
 
 ## Out of scope
 
-- A general-purpose configuration system with schema validation or multiple nested formats. optix reads flat KEY=VALUE files only.
+- C++20 wrapper, environment/config-file loading, shell completion, JSON export, manpage generation, custom validators/plugins, batch registration, lazy defaults, arena adapter, color output, and freeze/threadsafe parsing (removed per ADR-0015).
 - Owning the application's lifetime, exit path, or logging. Actions such as help/version print and return; the caller decides what to do next.
 - Terminal UI, argument prompting, or interactive input **inside the library**.
   Interactive prompting exists only in the separate scaffolding tool described
