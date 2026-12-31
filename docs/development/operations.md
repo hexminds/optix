@@ -1,10 +1,10 @@
 ---
 title: Operations
 doc_id: OPERATIONS
-version: 0.4
+version: 0.5
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-04
+last_reviewed: 2027-01-01
 source_of_truth: true
 ---
 
@@ -19,7 +19,7 @@ Build, test, install, CI, and release facts for optix. Commands assume a POSIX s
 | C compiler | C99 or later (GCC 4.8+, Clang 3.0+, MSVC 2015+) | `README.md` §Prerequisites |
 | C++ compiler | C++20, only for `src/optix_cpp.cpp` and C++ consumers | `CMakeLists.txt` |
 | CMake | 3.20+ | `CMakeLists.txt` |
-| Python 3 | Standard library only, for local gates | `tests/check_docs.py` and friends |
+| Python 3 | Standard library only, for local gates | `tools/check_docs.py` and friends |
 | Node/VitePress | Only for the documentation site | `docs/package.json` |
 
 ## Build
@@ -43,15 +43,18 @@ ctest --test-dir build -C Debug --output-on-failure
 
 `tests/CMakeLists.txt` registers 24 C test binaries (including `test_main.c`) plus the C++20 `test_cpp` target (25 CTest entries). Every default test uses the vendored cmocka 2.0.2 framework under `tests/vendor/cmocka/` (Apache-2.0, static `optix-cmocka` target, no network fetch); `CMakeLists.txt` detects the required platform headers and functions with standard CMake checks. `test_quick.c` provides a fast subset through `CMakeLists_test_quick.cmake` and is independent of cmocka.
 
-Local documentation gates:
+Local documentation and governance gates (or run `python tools/verify.py --docs-only`):
 
 ```bash
-python tests/check_docs.py --selftest && python tests/check_docs.py
-python tests/doc_version.py --selftest && python tests/doc_version.py --check
+python tools/check_docs.py --selftest && python tools/check_docs.py
+python tools/doc_version.py --selftest && python tools/doc_version.py --check
+python tools/check_copyright.py --selftest && python tools/check_copyright.py
+python tools/check_commit_msg.py --selftest
+python tools/gen_ai_index.py --check
 python tools/check_context_budget.py --selftest && python tools/check_context_budget.py --boot
 ```
 
-The `.githooks/pre-commit` hook runs all seven checks. It is opt-in per clone: `git config core.hooksPath .githooks`.
+The `.githooks/pre-commit` hook runs all eleven checks, and `.githooks/commit-msg` runs `tools/check_commit_msg.py`. Both are opt-in per clone: `git config core.hooksPath .githooks`.
 
 `check_docs.py` validates frontmatter, unique document ids, ADR numbering, relative links, index coverage, referenced identifiers, and the English-only rule: it scans every text file in the repository and fails on CJK characters outside the Unicode-example allowlist (`docs/guide/unicode.md`, `docs/api/unicode.md`) and the localized user site (`docs/zh-*`, `docs/.vitepress/locales/zh-*`). It also enforces locale parity: every published English page under `docs/` must have a `docs/zh-Hans/` counterpart at the same relative path, and every Chinese page must have an English original.
 

@@ -29,5 +29,5 @@ English is the source of truth for the user site. This directory mirrors it one-
 All three criteria are met. The VitePress build ran on 2026-12-07 and produced 157 HTML pages with zero dead links; `<html lang>` and the `hreflang` alternates (`en`, `zh-Hans`, `x-default`) were verified in the built output. The locale switcher links were checked in the built markup rather than by clicking through the rendered site.
 
 1. Every row above reads Complete.
-2. `python tests/check_docs.py` includes the English-to-Chinese parity check and passes.
+2. `python tools/check_docs.py` includes the English-to-Chinese parity check and passes.
 3. The VitePress build succeeds and the language switcher resolves every page to its counterpart.

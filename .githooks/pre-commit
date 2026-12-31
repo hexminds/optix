@@ -50,10 +50,14 @@ run_check() {
     fi
 }
 
-run_check "check_docs --selftest" tests/check_docs.py --selftest
-run_check "check_docs" tests/check_docs.py
-run_check "doc_version --selftest" tests/doc_version.py --selftest
-run_check "doc_version --check" tests/doc_version.py --check
+run_check "check_docs --selftest" tools/check_docs.py --selftest
+run_check "check_docs" tools/check_docs.py
+run_check "doc_version --selftest" tools/doc_version.py --selftest
+run_check "doc_version --check" tools/doc_version.py --check
+run_check "check_copyright --selftest" tools/check_copyright.py --selftest
+run_check "check_copyright" tools/check_copyright.py
+run_check "check_commit_msg --selftest" tools/check_commit_msg.py --selftest
+run_check "gen_ai_index --check" tools/gen_ai_index.py --check
 run_check "context_budget --selftest" tools/check_context_budget.py --selftest
 run_check "context_budget" tools/check_context_budget.py
 run_check "context_budget --boot" tools/check_context_budget.py --boot

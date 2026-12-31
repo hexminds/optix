@@ -1,16 +1,16 @@
 ---
 title: Document Versioning and Commit Lock
 doc_id: PROC-DOCVER
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-04
+last_reviewed: 2027-01-01
 source_of_truth: true
 ---
 
 # Document Versioning and Commit Lock
 
-> The frontmatter convention is in [`docs/README.md`](../README.md). This file explains the **semantics** of versions, the bump rules, and the commit lock enforced by `tests/doc_version.py`.
+> The frontmatter convention is in [`docs/README.md`](../README.md). This file explains the **semantics** of versions, the bump rules, and the commit lock enforced by `tools/doc_version.py`.
 
 ## 1. Version semantics
 
@@ -45,12 +45,12 @@ The cost is that versions grow faster than content. That is acceptable: a reader
 | VitePress user docs under `docs/guide/`, `docs/api/`, `docs/examples/`, `docs/index.md` | Not part of the governed document set; they use VitePress frontmatter |
 | Generated artifacts (`docs/.vitepress/dist/`, build output) | Not committed |
 
-## 5. Commit lock (`tests/doc_version.py`)
+## 5. Commit lock (`tools/doc_version.py`)
 
 ```sh
-python tests/doc_version.py --check                      # commit lock
-python tests/doc_version.py --bump docs/process/tdd-policy.md  # bump +0.1 and refresh date
-python tests/doc_version.py --selftest                   # verify the lock works
+python tools/doc_version.py --check                      # commit lock
+python tools/doc_version.py --bump docs/process/tdd-policy.md  # bump +0.1 and refresh date
+python tools/doc_version.py --selftest                   # verify the lock works
 ```
 
 Implementation compares the working tree with `HEAD`:
@@ -64,9 +64,12 @@ Implementation compares the working tree with `HEAD`:
 
 `.githooks/pre-commit` runs in order:
 
-1. `tests/check_docs.py` (structure and ID reference integrity)
-2. `tests/doc_version.py --check` (commit lock)
-3. `tools/check_context_budget.py` and `--boot` (context size)
+1. `tools/check_docs.py` (structure and ID reference integrity)
+2. `tools/doc_version.py --check` (commit lock)
+3. `tools/check_copyright.py` (Apache-2.0 `LICENSE`, `NOTICE`, and two-line SPDX headers)
+4. `tools/check_commit_msg.py --selftest` (commit-message gate)
+5. `tools/gen_ai_index.py --check` (`.ai/` index and status board sync)
+6. `tools/check_context_budget.py` and `--boot` (context size)
 
 Any failure rejects the commit. The hook is local (`git config core.hooksPath .githooks`); clones must configure it once. Commits made without the hook must still run the commands in [`definition-of-done.md`](definition-of-done.md) §3 manually.
 

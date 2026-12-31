@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 Hexminds Technology Co., Ltd.
 #include "optix_internal.h"
 
 #include <stddef.h>

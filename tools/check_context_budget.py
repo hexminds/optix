@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Hexminds Technology Co., Ltd.
 """Size gates for session-startup context.
 
 Only the Python 3 standard library is used (INV-05). Caps keep the startup

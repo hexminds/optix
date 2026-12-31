@@ -4,6 +4,9 @@ BasedOnStyle: LLVM
 IndentWidth: 4
 TabWidth: 4
 UseTab: Never
+ColumnLimit: 120
 AlignAfterOpenBracket: Align
+BreakBeforeBinaryOperators: All
+AlignOperands: Align
 AccessModifierOffset: -4
 ...

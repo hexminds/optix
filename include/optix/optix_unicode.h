@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 Hexminds Technology Co., Ltd.
 /**
  * @file optix_unicode.h
  * @brief Unicode/UTF-8 support utilities.

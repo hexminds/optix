@@ -1,5 +1,6 @@
 # Build directories
 build/
+build-*/
 out/
 cmake-build-*/
 
@@ -78,3 +79,7 @@ __pycache__/
 
 # Superseded config backups
 .clang-format.old
+
+# Cross-repo inbox (local, not tracked)
+.ai/inbox/*
+!.ai/inbox/.gitkeep

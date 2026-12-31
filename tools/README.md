@@ -103,4 +103,4 @@ non-empty directory unless `--force` is given.
 
 ## License
 
-MIT. See [LICENSE](https://github.com/hexminds/optix/blob/master/LICENSE).
+Apache-2.0. See [LICENSE](https://github.com/hexminds/optix/blob/master/LICENSE).

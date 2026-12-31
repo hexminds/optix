@@ -1,10 +1,10 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.54
+version: 1.55
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-15
+last_reviewed: 2027-01-01
 source_of_truth: true
 ---
 
@@ -73,6 +73,7 @@ source_of_truth: true
 | 2026-12-13 | INV-01 / INV-07 / refactor | BUG-020 (unreadable response file now diagnosed, not dropped), BUG-021 (mutex conflicts now count only `given` tokens), BUG-022 (negative-number classification is locale-independent — no `strtod`). Extracted a shared `dispatch_token()` and replaced two truncatable fixed stack buffers with heap buffers sized from the actual content. Debug/Release CTest 33/33; `1e89606`, `317f53e`, `85971f9`, `da6118d`. |
 | 2026-12-13 | INV-07 locale test | Added `test_negative_decimal_locale_independent` to `tests/test_negative_positional.c`: sets a comma-decimal locale, proves it took effect, and asserts `-1.5` still parses as a positional. Skips when no comma-decimal locale is installed. `test_negative_positional` 14/14; Debug/Release CTest 33/33; `578183c`. |
 | 2026-12-15 | ADR-0015 / TC-035 | Pruned Optix on `dev` to core C99/C11 CLI parsing, `optix_i18n`, and `optix init`: removed 12 `.c`/`.cpp` modules, 13 public headers, 13 tests, 5 examples, and Meson/xmake/Conan/vcpkg/pkg-config mirrors; moved `@file` response-file loader into `optix_parser.c` and updated `optix init` C++ template to `<optix/optix.h>`. Debug/Release CTest 20/20 (`OPTIX_WERROR=ON`), `check_optix_init.py` 13/13. |
+| 2027-01-01 | TC-036 / TC-037 | Fast-forwarded `master` to `dev` (`8f0d538`); ignored `.ai/inbox/*`; cleaned scratch files; replaced `LICENSE` with verbatim Apache-2.0, added ASF `NOTICE`, `tools/check_copyright.py`, and SPDX headers on 72 owned files; moved doc scripts to `tools/` and added `check_commit_msg.py`, `.githooks/commit-msg`, `gen_ai_index.py`, `verify.py`, `.ai/STATUS.md`, `.ai/handoff-practices.md`, and `.ai/inbox/.gitkeep`. |
 
 ## Key facts (basis for planning)
 

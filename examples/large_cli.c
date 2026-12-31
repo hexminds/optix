@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 Hexminds Technology Co., Ltd.
 /*
  * examples/large_cli.c - Realistic large CLI
  *

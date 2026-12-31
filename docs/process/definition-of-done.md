@@ -1,10 +1,10 @@
 ---
 title: Definition of Done (DoD)
 doc_id: PROC-DOD
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-04
+last_reviewed: 2027-01-01
 source_of_truth: true
 ---
 
@@ -33,11 +33,15 @@ source_of_truth: true
 ## 3. Batch-level checklist (before commit)
 
 ```sh
-# 1. Docs and gate self-tests
-python tests/check_docs.py --selftest
-python tests/check_docs.py
-python tests/doc_version.py --selftest
-python tests/doc_version.py --check
+# 1. Docs and gate self-tests (or run: python tools/verify.py --docs-only)
+python tools/check_docs.py --selftest
+python tools/check_docs.py
+python tools/doc_version.py --selftest
+python tools/doc_version.py --check
+python tools/check_copyright.py --selftest
+python tools/check_copyright.py
+python tools/check_commit_msg.py --selftest
+python tools/gen_ai_index.py --check
 python tools/check_context_budget.py --selftest
 python tools/check_context_budget.py
 python tools/check_context_budget.py --boot

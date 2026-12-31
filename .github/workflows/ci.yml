@@ -78,8 +78,7 @@ jobs:
       - name: Check documentation consistency
         if: runner.os == 'Linux' && matrix.name == 'Linux GCC'
         run: |
-          python3 tests/check_docs.py
-          python3 tests/check_optix_init.py
+          python3 tools/verify.py
 
       - name: Install dependencies (Linux)
         if: runner.os == 'Linux'

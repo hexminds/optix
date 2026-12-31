@@ -1,0 +1,28 @@
+#!/bin/sh
+# Unified commit-msg hook (Hexminds native tri-repo governance baseline).
+# Validates `<type>(<scope>): <ANCHOR> <subject>` via `tools/check_commit_msg.py`.
+
+set -e
+
+unset PYTHONPATH https_proxy http_proxy HTTP_PROXY HTTPS_PROXY
+
+ROOT=$(git rev-parse --show-toplevel)
+MSG_FILE="$1"
+
+PY=""
+for candidate in python python3 py; do
+    if ! command -v "$candidate" >/dev/null 2>&1; then
+        continue
+    fi
+    if "$candidate" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)' >/dev/null 2>&1; then
+        PY="$candidate"
+        break
+    fi
+done
+
+if [ -z "$PY" ]; then
+    echo "[commit-msg] Python 3.10+ not found; refusing to commit." >&2
+    exit 1
+fi
+
+"$PY" "$ROOT/tools/check_commit_msg.py" "$MSG_FILE"

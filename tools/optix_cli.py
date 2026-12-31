@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Hexminds Technology Co., Ltd.
 """optix developer tools.
 
 The first command is ``optix init``, which creates a layered C or C++ project

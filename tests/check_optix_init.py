@@ -1,4 +1,6 @@
 #!/usr/bin/env python
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Hexminds Technology Co., Ltd.
 """End-to-end checks for the `optix init` scaffolding tool.
 
 Usage:

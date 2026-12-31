@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 Hexminds Technology Co., Ltd.
 /* Dedicated coverage for FR-024: UTF-8 string handling. */
 
 #include <cmocka.h>

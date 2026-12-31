@@ -1,11 +1,13 @@
 #!/usr/bin/env python
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Hexminds Technology Co., Ltd.
 """Validate the governance document framework (frontmatter / IDs / ADRs / links / index).
 
 Usage:
 
-    python tests/check_docs.py
-    python tests/check_docs.py --root <repo-root>    # used by self-tests
-    python tests/check_docs.py --selftest            # inject one error of each class
+    python tools/check_docs.py
+    python tools/check_docs.py --root <repo-root>    # used by self-tests
+    python tools/check_docs.py --selftest            # inject one error of each class
 
 Checks:
 

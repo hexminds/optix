@@ -1,12 +1,14 @@
 #!/usr/bin/env python
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Hexminds Technology Co., Ltd.
 """Document version commit lock: reject a body change whose version was not bumped.
 
 Usage:
 
-    python tests/doc_version.py --check
-    python tests/doc_version.py --bump docs/process/tdd-policy.md
-    python tests/doc_version.py --selftest
-    python tests/doc_version.py --root <repo-root>
+    python tools/doc_version.py --check
+    python tools/doc_version.py --bump docs/process/tdd-policy.md
+    python tools/doc_version.py --selftest
+    python tools/doc_version.py --root <repo-root>
 
 Rules (see docs/process/document-versioning.md):
 
