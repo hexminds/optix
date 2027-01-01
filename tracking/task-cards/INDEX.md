@@ -36,8 +36,8 @@
 | [TC-030](TC-030-optix-cli-distribution-name.md) | Name the installable distribution optix-cli | L2 | Done | 2026-12-07 |
 | [TC-031](TC-031-publishing-metadata.md) | Prepare optix-cli publishing metadata and local artifacts | L2 | Done | 2026-12-07 |
 | [TC-032](TC-032-default-vendor.md) | Default optix init to vendored sources | L2 | Done | 2026-12-07 |
-| [TC-033](TC-033-cpp-wrapper-group-validator.md) | Implement the C++ Group option creation and validator callbacks | L2 | Confirmed | 2026-12-07 |
-| [TC-034](TC-034-inv01-contract-reconciliation.md) | Reconcile requirement claims with documented behavior for help, usage, custom types and the C++ evidence | L2 | Unknown | 2026-12-07 |
+| [TC-033](TC-033-cpp-wrapper-group-validator.md) | Implement the C++ Group option creation and validator callbacks | L2 | Done | 2026-12-07 |
+| [TC-034](TC-034-inv01-contract-reconciliation.md) | Reconcile requirement claims with documented behavior for help, usage, custom types and the C++ evidence | L2 | Done | 2026-12-07 |
 | [TC-035](TC-035-core-scope-pruning.md) | Prune Optix to core C11 CLI parsing, i18n, and optix init | L2 | Done | 2026-12-15 |
 | [TC-036](TC-036-gitignore-ai-inbox.md) | Ignore local cross-repo handoff directory .ai/inbox/* | L0 | Done | 2027-01-01 |
 | [TC-037](TC-037-apache2-and-tri-repo-baseline.md) | Adopt Apache-2.0 license, SPDX headers, and tri-repo Python governance baseline | L2 | Done | 2027-01-01 |
@@ -47,6 +47,6 @@
 | [TC-041](TC-041-ci-actions-macos.md) | Upgrade setup-node to v7 and audit macOS runner architecture assumptions | L1 | Done | 2027-01-01 |
 | [TC-042](TC-042-macos-arm64-scope.md) | Align platform scope documents with ADR-0016 macOS arm64 decision | L2 | Done | 2027-01-01 |
 | [TC-043](TC-043-tech-selection-sync.md) | Synchronize Accepted ADRs with the technology selection document via a gate | L2 | Done | 2027-01-01 |
-| [TC-044](TC-044-macos-arm64-native-check.md) | TC-044 — Explicit native arm64 architecture check for the macOS CI job | L1 | Confirmed | 2027-01-01T22:29:54+08:00 |
-| [TC-045](TC-045-repair-master-ci.md) | TC-045 — Repair master CI failures blocking ADR-0016 native arm64 verification | L1 | Complete | 2027-01-01T22:47:51+08:00 |
-| [TC-046](TC-046-vitepress-docs-sync.md) | TC-046 — Sync VitePress user docs with ADR-0015 | L2 | Confirmed | 2027-01-01T23:05:00+08:00 |
+| [TC-044](TC-044-macos-arm64-native-check.md) | TC-044 — Explicit native arm64 architecture check for the macOS CI job | L1 | Done | 2027-01-01T22:29:54+08:00 |
+| [TC-045](TC-045-repair-master-ci.md) | TC-045 — Repair master CI failures blocking ADR-0016 native arm64 verification | L1 | Done | 2027-01-01T22:47:51+08:00 |
+| [TC-046](TC-046-vitepress-docs-sync.md) | TC-046 — Sync VitePress user docs with ADR-0015 | L2 | Done | 2027-01-01T23:05:00+08:00 |

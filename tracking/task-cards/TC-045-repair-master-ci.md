@@ -1,7 +1,7 @@
 ---
 doc_id: TC-045
 version: 0.1
-status: Complete
+status: Done
 level: L1
 created: 2027-01-01T22:47:51+08:00
 related_inv: [INV-01]

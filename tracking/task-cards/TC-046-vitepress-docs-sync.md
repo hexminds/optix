@@ -1,7 +1,7 @@
 ---
 doc_id: TC-046
 version: 0.2
-status: Confirmed
+status: Done
 level: L2
 created: 2027-01-01T23:05:00+08:00
 related_inv: [INV-01]
@@ -43,4 +43,4 @@ adr_status: ADR required — Covered by ADR-0015 (module removal); this card onl
 
 ## Completion
 
-- **Completed**: 2027-01-01. Local `npx vitepress build` green; `check_docs.py` ok; `verify.py` 12/12. Remote `Deploy Docs` observation recorded in the development-log supplement after push.
+- **Completed**: 2027-01-01. Local `npx vitepress build` green; `check_docs.py` ok; `verify.py` 12/12. After the push of `bda6b80`, remote CI run `53157139528` (CI) and run `53157139501` (Deploy Docs) both completed green.

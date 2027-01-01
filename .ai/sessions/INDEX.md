@@ -49,3 +49,4 @@
 | 2026-12-15 | [SESSION-20261215-01](SESSION-20261215-01.md) | Prune Optix on dev branch (ADR-0015 / TC-035) | `SESSION-20261215-01.md` |
 | 2027-01-01 | [SESSION-20270101-01](SESSION-20270101-01.md) | Adopt Apache-2.0, SPDX headers, and tri-repo Python baseline (TC-036 / TC-037) | `SESSION-20270101-01.md` |
 | 2027-01-01 | [SESSION-20270101-02](SESSION-20270101-02.md) | Process seven matum handoff memos (TC-038–043 / ADR-0016) | `SESSION-20270101-02.md` |
+| 2027-01-01 | [SESSION-20270101-03](SESSION-20270101-03.md) | TC-046 remote observation and record closeout | `SESSION-20270101-03.md` |

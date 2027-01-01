@@ -4,26 +4,22 @@
 
 ## Overview
 
-- **Task cards**: 46 (Complete 1, Confirmed 3, Done 41, Unknown 1)
-- **Sessions**: 45 (latest: [SESSION-20270101-02](sessions/SESSION-20270101-02.md))
+- **Task cards**: 46 (Done 46)
+- **Sessions**: 46 (latest: [SESSION-20270101-03](sessions/SESSION-20270101-03.md))
 - **ADRs**: 16
 - **Open bugs**: 0
 
 ## Active Task Cards
 
-| Card | Status | Level | Title |
-| --- | --- | --- | --- |
-| [TC-033](../tracking/task-cards/TC-033-cpp-wrapper-group-validator.md) | Confirmed | L2 | Implement the C++ Group option creation and validator callbacks |
-| [TC-044](../tracking/task-cards/TC-044-macos-arm64-native-check.md) | Confirmed | L1 | TC-044 — Explicit native arm64 architecture check for the macOS CI job |
-| [TC-046](../tracking/task-cards/TC-046-vitepress-docs-sync.md) | Confirmed | L2 | TC-046 — Sync VitePress user docs with ADR-0015 |
+None.
 
 ## Recent 5 Task Cards
 
 | Card | Status | Level | Created | Title |
 | --- | --- | --- | --- | --- |
-| [TC-046](../tracking/task-cards/TC-046-vitepress-docs-sync.md) | Confirmed | L2 | 2027-01-01T23:05:00+08:00 | TC-046 — Sync VitePress user docs with ADR-0015 |
-| [TC-045](../tracking/task-cards/TC-045-repair-master-ci.md) | Complete | L1 | 2027-01-01T22:47:51+08:00 | TC-045 — Repair master CI failures blocking ADR-0016 native arm64 verification |
-| [TC-044](../tracking/task-cards/TC-044-macos-arm64-native-check.md) | Confirmed | L1 | 2027-01-01T22:29:54+08:00 | TC-044 — Explicit native arm64 architecture check for the macOS CI job |
+| [TC-046](../tracking/task-cards/TC-046-vitepress-docs-sync.md) | Done | L2 | 2027-01-01T23:05:00+08:00 | TC-046 — Sync VitePress user docs with ADR-0015 |
+| [TC-045](../tracking/task-cards/TC-045-repair-master-ci.md) | Done | L1 | 2027-01-01T22:47:51+08:00 | TC-045 — Repair master CI failures blocking ADR-0016 native arm64 verification |
+| [TC-044](../tracking/task-cards/TC-044-macos-arm64-native-check.md) | Done | L1 | 2027-01-01T22:29:54+08:00 | TC-044 — Explicit native arm64 architecture check for the macOS CI job |
 | [TC-043](../tracking/task-cards/TC-043-tech-selection-sync.md) | Done | L2 | 2027-01-01 | Synchronize Accepted ADRs with the technology selection document via a gate |
 | [TC-042](../tracking/task-cards/TC-042-macos-arm64-scope.md) | Done | L2 | 2027-01-01 | Align platform scope documents with ADR-0016 macOS arm64 decision |
 
@@ -31,8 +27,8 @@
 
 | Date | Session | Topic |
 | --- | --- | --- |
+| 2027-01-01 | [SESSION-20270101-03](sessions/SESSION-20270101-03.md) | TC-046 remote observation and record closeout |
 | 2027-01-01 | [SESSION-20270101-02](sessions/SESSION-20270101-02.md) | Process seven matum handoff memos (TC-038–043 / ADR-0016) |
 | 2027-01-01 | [SESSION-20270101-01](sessions/SESSION-20270101-01.md) | Adopt Apache-2.0, SPDX headers, and tri-repo Python baseline (TC-036 / TC-037) |
 | 2026-12-15 | [SESSION-20261215-01](sessions/SESSION-20261215-01.md) | Prune Optix on dev branch (ADR-0015 / TC-035) |
 | 2026-12-13 | [SESSION-20261213-03](sessions/SESSION-20261213-03.md) | INV-07 locale-independence hardening test |
-| 2026-12-13 | [SESSION-20261213-02](sessions/SESSION-20261213-02.md) | INV-01 diagnostics, INV-07 locale independence, and dispatch deduplication |

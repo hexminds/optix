@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.61
+version: 1.62
 status: Accepted
 owner: maintainers
 last_reviewed: 2027-01-01
@@ -14,7 +14,7 @@ source_of_truth: true
 >
 > **Session startup (P0)**: run `python tools/check_context_budget.py --boot` first (exit code 1 above 20,000 tokens; report the number to the user before continuing) -> this file in full -> newest handoff in `.ai/sessions/` -> locate relevant sections via `README.md` and read only 1–3 segments. Never read `tracking/development-log.md` whole.
 
-## Current stage: `master` at core C11 CLI parsing, i18n, `optix init`, and aligned cross-repo governance (ADR-0015 / ADR-0016 / TC-038–043)
+## Current stage: `master` at core C11 CLI parsing, i18n, `optix init`, and aligned cross-repo governance (ADR-0015 / ADR-0016 / TC-038–046)
 
 - **Completed**: the AI collaboration model (2026-12-04), the optix rename, the engineering baseline, the VitePress site, the staged-install consumer chain and the bilingual usage guide; local AI memory was promoted into the governed tree and `master` initialized on 2026-12-05.
 - **Completed**: TC-002/ADR-0002 abbreviation policy (`40fc07e`); TC-003/TC-004 diagnostic preservation and the context-size gate (`f2eb6ef`, `cfa7f9a`); the pre-commit size gate was repaired rather than bypassed.
@@ -75,6 +75,10 @@ source_of_truth: true
 | 2026-12-15 | ADR-0015 / TC-035 | Pruned Optix on `dev` to core C99/C11 CLI parsing, `optix_i18n`, and `optix init`: removed 12 `.c`/`.cpp` modules, 13 public headers, 13 tests, 5 examples, and Meson/xmake/Conan/vcpkg/pkg-config mirrors; moved `@file` response-file loader into `optix_parser.c` and updated `optix init` C++ template to `<optix/optix.h>`. Debug/Release CTest 20/20 (`OPTIX_WERROR=ON`), `check_optix_init.py` 13/13. |
 | 2027-01-01 | TC-036 / TC-037 | Fast-forwarded `master` to `dev` (`8f0d538`); ignored `.ai/inbox/*`; replaced `LICENSE` with Apache-2.0, added `NOTICE`, `tools/check_copyright.py`, SPDX headers on 72 owned files, and the tri-repo Python gate baseline. |
 | 2027-01-01 | TC-038–043 / ADR-0016 | Processed seven `matum` handoff memos: moved task cards, bug ledger and development log to `tracking/`; added `README.zh-Hans.md`, removed third-party sponsor badges, aligned SPDX headers (Copyright-first + blank lines, 76 files) and `setup-node@v7`; added `ADR-0016` (macOS arm64 in scope, native verification pending); added the four-element tech-selection gate and `check_docs.py` selftest cases; fixed BUG-023; synced `README.md` and `docs/development/operations.md` with ADR-0015 (CMake only, 10 examples, 20 CTest entries). `verify.py` 12/12 green; committed as `27e14df` (not pushed). |
+| 2027-01-01 | TC-044 / ADR-0016 | macOS CI job renamed to `macOS Clang (arm64 native)` with an explicit `uname -m == arm64` assertion; `8289b2f`. |
+| 2027-01-01 | TC-045 / BUG-024 / BUG-025 | Removed the duplicate `optix_validate_fn` typedef and reformatted 61 owned files with pinned `clang-format 22.1.3`; CI run `53154512307` all-green (11/11 jobs), promoting ADR-0016 native `arm64` to verified (`3240082`, `0243303`). |
+| 2027-01-01 | TC-046 | Deleted 52 removed-module VitePress pages (EN+zh pairs), pruned stale usage-guide sections and sidebars, and fixed residual references; pushed as `bda6b80`; CI run `53157139528` and Deploy Docs run `53157139501` both green. |
+| 2027-01-01 | Record closeout | Normalized completed card statuses (TC-033, TC-034, TC-044, TC-045, TC-046 to `Done`), recorded the TC-046 remote observations, and refreshed the status snapshot and handoff. |
 
 ## Key facts (basis for planning)
 
@@ -94,11 +98,10 @@ source_of_truth: true
 
 | Item | Current state | Destination |
 | --- | --- | --- |
-| VitePress user docs sync | Closed (TC-046): 52 removed-module pages deleted in EN+zh pairs, stale usage-guide sections and prose repaired, sidebars cleaned; local `vitepress build` green | `tracking/task-cards/TC-046-vitepress-docs-sync.md` |
+| VitePress user docs sync | Closed (TC-046): 52 removed-module pages deleted in EN+zh pairs, stale usage-guide sections and prose repaired, sidebars cleaned; local `vitepress build` green; pushed as `bda6b80` with CI run `53157139528` and Deploy Docs run `53157139501` green | `tracking/task-cards/TC-046-vitepress-docs-sync.md` |
 | macOS arm64 verification | Closed: `ADR-0016` v0.3 promotes native `arm64` to "verified" — the `macOS Clang (arm64 native)` job (with the `uname -m == arm64` assertion) was observed green in CI run `53154512307` (commit `3240082`), 11/11 jobs green; `x86_64` compatibility target | `docs/adr/0016-macos-arm64-supported-target.md`, `tracking/task-cards/TC-044-macos-arm64-native-check.md`, `tracking/task-cards/TC-045-repair-master-ci.md` |
 | Master CI repair (TC-045) | Closed: BUG-024 (duplicate `optix_validate_fn` typedef) and BUG-025 (53-file clang-format drift) fixed; remote CI run `53154512307` all-green (Formatting, Linux GCC/Release, Install and Consumer all recovered) | `tracking/bug-log.md`, `tracking/task-cards/TC-045-repair-master-ci.md` |
-| VitePress user docs drift | `docs/guide/`, `docs/api/`, and `docs/examples/` still describe ADR-0015 removed modules and mirrors; `README.md` and `docs/development/operations.md` were synced on 2027-01-01 | `docs/guide/`, `docs/api/`, `docs/examples/` |
-| Commit state | TC-038–043 batch committed as `27e14df` on `master` (not pushed); earlier commits are authoritative in `git log` | `AGENTS.md` §9 |
+| Commit state | `master` tracks `origin/master` through `bda6b80`; the record-closeout batch is uncommitted pending explicit commit authorization | `AGENTS.md` §9 |
 | Prose width | Fluid; `--optix-content-max` in `theme/custom.css` can cap it | Decision needed from the user |
-| Bug ledger | BUG-001 through BUG-023 closed; BUG-023 fixed `.ai/inbox/` CJK false failures in `check_docs.py` | `tracking/bug-log.md` |
+| Bug ledger | BUG-001 through BUG-025 closed; BUG-024/BUG-025 fixed the CI-breaking duplicate typedef and formatting drift | `tracking/bug-log.md` |
 | Historical completed work | Baseline docs, CTest baseline (20/20 post-prune), mirror experiments, abbreviation contract (TC-002/003), allocator work (TC-007/009/010), INV-01/07 fixes (BUG-020/021/022) are recorded in the append-only chronicle | `tracking/development-log.md`, `tracking/task-cards/` |

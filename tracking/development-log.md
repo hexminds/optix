@@ -836,3 +836,11 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: `npx vitepress build` complete (6.7s fail first pass on dead links, green after fixes); `python tools/check_docs.py` ok (45 docs, 188 links, 53 localized pages); `python tools/verify.py` 12/12 passed.
 - **Open issues**: remote `Deploy Docs` run to be observed after push.
 - **Commit hash**: uncommitted on `master` (record-sync commit follows).
+
+### Supplement (2027-01-01T23:45:00+08:00) - TC-046 remote observation and record closeout
+
+- **Changes**: observed the pushed `bda6b80` runs: CI `53157139528` success and Deploy Docs `53157139501` success (2027-01-01T15:14:18Z), closing the TC-046 remote-observation item. Normalized completed task-card statuses to the template vocabulary `Done` (TC-033, TC-044, TC-045, TC-046; TC-034 gained the missing status field) and removed the stale duplicate VitePress open-item row from `docs/development-status.md`.
+- **Scope**: task cards, `docs/development-status.md` (v1.62), this log, session handoff `SESSION-20270101-03.md`, generated `.ai/` indexes. No code, test, or user-doc change.
+- **Commands and results**: `gh run list` and `gh run view` for `53157139528`/`53157139501` show conclusion success; `python tools/verify.py` 12/12 passed; `python tools/doc_version.py --check` passed.
+- **Open issues**: the record-closeout batch is uncommitted pending explicit commit authorization; TC-046 is closed.
+- **Commit hash**: uncommitted on `master` (commit decision pending user choice).

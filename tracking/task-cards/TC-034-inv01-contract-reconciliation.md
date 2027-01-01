@@ -2,6 +2,7 @@
 card_id: TC-034
 title: Reconcile requirement claims with documented behavior for help, usage, custom types and the C++ evidence
 level: L2
+status: Done
 owner: maintainers
 created: 2026-12-07
 related_adr: [ADR-0014]

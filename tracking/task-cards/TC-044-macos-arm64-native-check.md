@@ -1,7 +1,7 @@
 ---
 doc_id: TC-044
 version: 0.1
-status: Confirmed
+status: Done
 level: L1
 created: 2027-01-01T22:29:54+08:00
 related_inv: [INV-07]

@@ -2,7 +2,7 @@
 card_id: TC-033
 title: Implement the C++ Group option creation and validator callbacks
 level: L2
-status: Confirmed
+status: Done
 owner: maintainers
 created: 2026-12-07
 related_adr: [ADR-0013]
