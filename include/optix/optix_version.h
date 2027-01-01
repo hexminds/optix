@@ -55,8 +55,7 @@
 #define OPTIX_VERSION_MINOR 1
 #define OPTIX_VERSION_PATCH 0
 #define OPTIX_VERSION_STRING "0.1.0"
-#define OPTIX_VERSION_NUM(major, minor, patch)                                 \
-    ((major) * 10000 + (minor) * 100 + (patch))
+#define OPTIX_VERSION_NUM(major, minor, patch) ((major) * 10000 + (minor) * 100 + (patch))
 
 #ifdef __cplusplus
 extern "C" {

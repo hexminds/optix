@@ -10,8 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static bool validate_int(const char *value, char *error_buf,
-                         size_t error_buf_size) {
+static bool validate_int(const char *value, char *error_buf, size_t error_buf_size) {
     if (!value) {
         if (error_buf && error_buf_size > 0)
             snprintf(error_buf, error_buf_size, "value cannot be NULL");
@@ -33,8 +32,7 @@ static bool validate_int(const char *value, char *error_buf,
     return true;
 }
 
-static bool validate_uint(const char *value, char *error_buf,
-                          size_t error_buf_size) {
+static bool validate_uint(const char *value, char *error_buf, size_t error_buf_size) {
     if (!value) {
         if (error_buf && error_buf_size > 0)
             snprintf(error_buf, error_buf_size, "value cannot be NULL");
@@ -50,15 +48,13 @@ static bool validate_uint(const char *value, char *error_buf,
     }
     if (val > UINT_MAX) {
         if (error_buf && error_buf_size > 0)
-            snprintf(error_buf, error_buf_size,
-                     "unsigned integer out of range");
+            snprintf(error_buf, error_buf_size, "unsigned integer out of range");
         return false;
     }
     return true;
 }
 
-static bool validate_float(const char *value, char *error_buf,
-                           size_t error_buf_size) {
+static bool validate_float(const char *value, char *error_buf, size_t error_buf_size) {
     if (!value) {
         if (error_buf && error_buf_size > 0)
             snprintf(error_buf, error_buf_size, "value cannot be NULL");
@@ -75,8 +71,7 @@ static bool validate_float(const char *value, char *error_buf,
     return true;
 }
 
-static bool validate_double(const char *value, char *error_buf,
-                            size_t error_buf_size) {
+static bool validate_double(const char *value, char *error_buf, size_t error_buf_size) {
     if (!value) {
         if (error_buf && error_buf_size > 0)
             snprintf(error_buf, error_buf_size, "value cannot be NULL");
@@ -93,22 +88,19 @@ static bool validate_double(const char *value, char *error_buf,
     return true;
 }
 
-static bool validate_bool(const char *value, char *error_buf,
-                          size_t error_buf_size) {
+static bool validate_bool(const char *value, char *error_buf, size_t error_buf_size) {
     if (!value) {
         if (error_buf && error_buf_size > 0)
             snprintf(error_buf, error_buf_size, "value cannot be NULL");
         return false;
     }
-    if (optix_streq(value, "true") || optix_streq(value, "1") ||
-        optix_streq(value, "yes") || optix_streq(value, "on") ||
-        optix_streq(value, "false") || optix_streq(value, "0") ||
-        optix_streq(value, "no") || optix_streq(value, "off")) {
+    if (optix_streq(value, "true") || optix_streq(value, "1") || optix_streq(value, "yes") || optix_streq(value, "on")
+        || optix_streq(value, "false") || optix_streq(value, "0") || optix_streq(value, "no")
+        || optix_streq(value, "off")) {
         return true;
     }
     if (error_buf && error_buf_size > 0)
-        snprintf(error_buf, error_buf_size,
-                 "not a valid boolean (use true/false, yes/no, 1/0)");
+        snprintf(error_buf, error_buf_size, "not a valid boolean (use true/false, yes/no, 1/0)");
     return false;
 }
 

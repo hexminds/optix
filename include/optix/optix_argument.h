@@ -92,8 +92,7 @@ OPTIX_API void optix_set_prog(struct optix *parser, const char *prog);
  * @thread_safety Not thread-safe. The parser must not be accessed by
  *                other threads during this call.
  */
-OPTIX_API void optix_set_description(struct optix *parser,
-                                     const char *description);
+OPTIX_API void optix_set_description(struct optix *parser, const char *description);
 
 /**
  * @brief Set the epilog shown in help output after the argument list.
@@ -150,8 +149,7 @@ OPTIX_API void optix_set_prefix_chars(struct optix *parser, const char *chars);
  * @thread_safety Not thread-safe. The parser must not be accessed by
  *                other threads during this call.
  */
-OPTIX_API void optix_set_fromfile_prefix_chars(struct optix *parser,
-                                               const char *chars);
+OPTIX_API void optix_set_fromfile_prefix_chars(struct optix *parser, const char *chars);
 
 /** @} */ /* end of parser_config group */
 
@@ -185,10 +183,8 @@ OPTIX_API void optix_set_fromfile_prefix_chars(struct optix *parser,
  * @thread_safety Not thread-safe. The parser must not be accessed by
  *                other threads during this call.
  */
-OPTIX_API struct optix_option *
-optix_add_option(struct optix *parser, char short_name, const char *long_name,
-                 optix_nargs nargs, optix_type type, const char *help,
-                 const char *dest);
+OPTIX_API struct optix_option *optix_add_option(struct optix *parser, char short_name, const char *long_name,
+                                                optix_nargs nargs, optix_type type, const char *help, const char *dest);
 
 /**
  * @brief Add a positional argument to the parser.
@@ -210,9 +206,8 @@ optix_add_option(struct optix *parser, char short_name, const char *long_name,
  * @thread_safety Not thread-safe. The parser must not be accessed by
  *                other threads during this call.
  */
-OPTIX_API struct optix_option *
-optix_add_positional(struct optix *parser, optix_nargs nargs, optix_type type,
-                     const char *help, const char *dest);
+OPTIX_API struct optix_option *optix_add_positional(struct optix *parser, optix_nargs nargs, optix_type type,
+                                                    const char *help, const char *dest);
 
 /** @} */ /* end of option_add group */
 
@@ -234,8 +229,7 @@ optix_add_positional(struct optix *parser, optix_nargs nargs, optix_type type,
  * @thread_safety Not thread-safe. The parser must not be accessed by
  *                other threads during this call.
  */
-OPTIX_API void optix_option_set_default(struct optix_option *option,
-                                        const char *default_value);
+OPTIX_API void optix_option_set_default(struct optix_option *option, const char *default_value);
 
 /**
  * @brief Set the constant value for store-const actions.
@@ -251,8 +245,7 @@ OPTIX_API void optix_option_set_default(struct optix_option *option,
  * @thread_safety Not thread-safe. The parser must not be accessed by
  *                other threads during this call.
  */
-OPTIX_API void optix_option_set_const(struct optix_option *option,
-                                      const char *const_value);
+OPTIX_API void optix_option_set_const(struct optix_option *option, const char *const_value);
 
 /**
  * @brief Set the allowed choices for an option.
@@ -267,8 +260,7 @@ OPTIX_API void optix_option_set_const(struct optix_option *option,
  * @thread_safety Not thread-safe. The parser must not be accessed by
  *                other threads during this call.
  */
-OPTIX_API void optix_option_set_choices(struct optix_option *option,
-                                        const char **choices, size_t count);
+OPTIX_API void optix_option_set_choices(struct optix_option *option, const char **choices, size_t count);
 
 /**
  * @brief Set whether an option is required.
@@ -282,8 +274,7 @@ OPTIX_API void optix_option_set_choices(struct optix_option *option,
  * @thread_safety Not thread-safe. The parser must not be accessed by
  *                other threads during this call.
  */
-OPTIX_API void optix_option_set_required(struct optix_option *option,
-                                         bool required);
+OPTIX_API void optix_option_set_required(struct optix_option *option, bool required);
 
 /**
  * @brief Set the metavar for an option in help output.
@@ -299,8 +290,7 @@ OPTIX_API void optix_option_set_required(struct optix_option *option,
  * @thread_safety Not thread-safe. The parser must not be accessed by
  *                other threads during this call.
  */
-OPTIX_API void optix_option_set_metavar(struct optix_option *option,
-                                        const char *metavar);
+OPTIX_API void optix_option_set_metavar(struct optix_option *option, const char *metavar);
 
 /**
  * @brief Set the action for an option.
@@ -313,8 +303,7 @@ OPTIX_API void optix_option_set_metavar(struct optix_option *option,
  * @thread_safety Not thread-safe. The parser must not be accessed by
  *                other threads during this call.
  */
-OPTIX_API void optix_option_set_action(struct optix_option *option,
-                                       optix_action action);
+OPTIX_API void optix_option_set_action(struct optix_option *option, optix_action action);
 
 /**
  * @brief Set a callback function for an option.
@@ -329,9 +318,7 @@ OPTIX_API void optix_option_set_action(struct optix_option *option,
  * @thread_safety Not thread-safe. The parser must not be accessed by
  *                other threads during this call.
  */
-OPTIX_API void optix_option_set_callback(struct optix_option *option,
-                                         optix_callback_fn callback,
-                                         void *data);
+OPTIX_API void optix_option_set_callback(struct optix_option *option, optix_callback_fn callback, void *data);
 
 /** @} */ /* end of option_config group */
 

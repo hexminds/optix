@@ -9,15 +9,12 @@
 
 #include <string.h>
 
-#define assert_contains(haystack, needle)                                      \
-    assert_non_null(strstr((haystack), (needle)))
+#define assert_contains(haystack, needle) assert_non_null(strstr((haystack), (needle)))
 
 static struct optix *new_abbreviation_parser(void) {
     struct optix *parser = optix_new("prog", NULL);
-    optix_add_option(parser, 'n', "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                     "Name", "name");
-    optix_add_option(parser, 'p', "port", OPTIX_NARGS_1, OPTIX_TYPE_INT, "Port",
-                     "port");
+    optix_add_option(parser, 'n', "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Name", "name");
+    optix_add_option(parser, 'p', "port", OPTIX_NARGS_1, OPTIX_TYPE_INT, "Port", "port");
     return parser;
 }
 
@@ -27,8 +24,7 @@ static void test_unique_abbreviation_warns_and_blocks(void **state) {
     const char *argv[] = {"prog", "--nam", "foo"};
     struct optix_result *r = optix_parse(p, 3, argv);
 
-    assert_int_equal(OPTIX_ERROR_ABBREVIATED_OPTION,
-                     optix_result_error_code(r));
+    assert_int_equal(OPTIX_ERROR_ABBREVIATED_OPTION, optix_result_error_code(r));
     const char *msg = optix_result_error(r);
     assert_non_null(msg);
     assert_contains(msg, "--nam");
@@ -41,12 +37,9 @@ static void test_unique_abbreviation_warns_and_blocks(void **state) {
 static void test_ambiguous_abbreviation_lists_candidates(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 0, "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose",
-                     "verbose");
-    optix_add_option(p, 0, "version", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Version",
-                     "version");
-    optix_add_option(p, 0, "verbosity", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                     "Verbosity", "verbosity");
+    optix_add_option(p, 0, "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose", "verbose");
+    optix_add_option(p, 0, "version", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Version", "version");
+    optix_add_option(p, 0, "verbosity", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbosity", "verbosity");
 
     const char *argv[] = {"prog", "--ver"};
     struct optix_result *r = optix_parse(p, 2, argv);
@@ -82,8 +75,7 @@ static void test_parsing_continues_after_abbreviation(void **state) {
     const char *argv[] = {"prog", "--nam", "foo", "--port", "8080"};
     struct optix_result *r = optix_parse(p, 5, argv);
 
-    assert_int_equal(OPTIX_ERROR_ABBREVIATED_OPTION,
-                     optix_result_error_code(r));
+    assert_int_equal(OPTIX_ERROR_ABBREVIATED_OPTION, optix_result_error_code(r));
     assert_int_equal(8080, optix_get_int(r, "port"));
 
     optix_result_free(r);
@@ -96,8 +88,7 @@ static void test_no_value_applied_for_abbreviation(void **state) {
     const char *argv[] = {"prog", "--nam=foo"};
     struct optix_result *r = optix_parse(p, 2, argv);
 
-    assert_int_equal(OPTIX_ERROR_ABBREVIATED_OPTION,
-                     optix_result_error_code(r));
+    assert_int_equal(OPTIX_ERROR_ABBREVIATED_OPTION, optix_result_error_code(r));
     assert_null(optix_get_string(r, "name"));
 
     optix_result_free(r);
@@ -108,15 +99,13 @@ static void test_no_value_applied_for_abbreviation(void **state) {
 static void test_abbreviation_diagnostic_survives_version_action(void **state) {
     (void)state;
     struct optix *p = new_abbreviation_parser();
-    struct optix_option *v = optix_add_option(
-        p, 0, "version", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Version", "version");
+    struct optix_option *v = optix_add_option(p, 0, "version", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Version", "version");
     optix_option_set_action(v, OPTIX_VERSION);
 
     const char *argv[] = {"prog", "--nam", "foo", "--version"};
     struct optix_result *r = optix_parse(p, 4, argv);
 
-    assert_int_equal(OPTIX_ERROR_ABBREVIATED_OPTION,
-                     optix_result_error_code(r));
+    assert_int_equal(OPTIX_ERROR_ABBREVIATED_OPTION, optix_result_error_code(r));
     const char *msg = optix_result_error(r);
     assert_non_null(msg);
     assert_contains(msg, "--nam");
@@ -128,15 +117,13 @@ static void test_abbreviation_diagnostic_survives_version_action(void **state) {
 static void test_abbreviation_diagnostic_survives_help_action(void **state) {
     (void)state;
     struct optix *p = new_abbreviation_parser();
-    struct optix_option *h = optix_add_option(p, 0, "help", OPTIX_NARGS_0,
-                                              OPTIX_TYPE_NONE, "Help", "help");
+    struct optix_option *h = optix_add_option(p, 0, "help", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Help", "help");
     optix_option_set_action(h, OPTIX_HELP);
 
     const char *argv[] = {"prog", "--nam", "foo", "--help"};
     struct optix_result *r = optix_parse(p, 4, argv);
 
-    assert_int_equal(OPTIX_ERROR_ABBREVIATED_OPTION,
-                     optix_result_error_code(r));
+    assert_int_equal(OPTIX_ERROR_ABBREVIATED_OPTION, optix_result_error_code(r));
     const char *msg = optix_result_error(r);
     assert_non_null(msg);
     assert_contains(msg, "--nam");

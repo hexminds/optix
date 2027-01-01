@@ -5,20 +5,17 @@
 
 #include <string.h>
 
-struct optix_mutex *optix_add_mutex(struct optix *parser,
-                                    struct optix_group *group) {
+struct optix_mutex *optix_add_mutex(struct optix *parser, struct optix_group *group) {
     if (!parser)
         return NULL;
 
     const optix_allocator *a = parser->allocator;
 
     if (parser->mutex_count >= parser->mutex_capacity) {
-        size_t new_cap =
-            parser->mutex_capacity == 0 ? 4 : parser->mutex_capacity * 2;
-        struct optix_mutex *new_mutexes = (struct optix_mutex *)optix_realloc(
-            parser->mutexes,
-            parser->mutex_capacity * sizeof(struct optix_mutex),
-            new_cap * sizeof(struct optix_mutex), a);
+        size_t new_cap = parser->mutex_capacity == 0 ? 4 : parser->mutex_capacity * 2;
+        struct optix_mutex *new_mutexes
+            = (struct optix_mutex *)optix_realloc(parser->mutexes, parser->mutex_capacity * sizeof(struct optix_mutex),
+                                                  new_cap * sizeof(struct optix_mutex), a);
         if (!new_mutexes)
             return NULL;
         parser->mutexes = new_mutexes;
@@ -31,8 +28,7 @@ struct optix_mutex *optix_add_mutex(struct optix *parser,
 
     mutex->display_group = group;
     mutex->option_capacity = 4;
-    mutex->options = (struct optix_option **)optix_calloc(
-        mutex->option_capacity, sizeof(struct optix_option *), a);
+    mutex->options = (struct optix_option **)optix_calloc(mutex->option_capacity, sizeof(struct optix_option *), a);
 
     if (!mutex->options)
         return NULL;
@@ -41,8 +37,7 @@ struct optix_mutex *optix_add_mutex(struct optix *parser,
     return mutex;
 }
 
-void optix_mutex_add_option(struct optix_mutex *mutex,
-                            struct optix_option *option) {
+void optix_mutex_add_option(struct optix_mutex *mutex, struct optix_option *option) {
     if (!mutex || !option)
         return;
 
@@ -51,8 +46,7 @@ void optix_mutex_add_option(struct optix_mutex *mutex,
     if (mutex->option_count >= mutex->option_capacity) {
         size_t new_cap = mutex->option_capacity * 2;
         struct optix_option **new_opts = (struct optix_option **)optix_realloc(
-            mutex->options,
-            mutex->option_capacity * sizeof(struct optix_option *),
+            mutex->options, mutex->option_capacity * sizeof(struct optix_option *),
             new_cap * sizeof(struct optix_option *), a);
         if (!new_opts)
             return;
@@ -64,8 +58,7 @@ void optix_mutex_add_option(struct optix_mutex *mutex,
     mutex->option_count++;
 }
 
-int optix_mutex_check(struct optix_mutex *mutex, struct optix_result *result,
-                      const char **conflict_name) {
+int optix_mutex_check(struct optix_mutex *mutex, struct optix_result *result, const char **conflict_name) {
     if (!mutex)
         return 0;
 

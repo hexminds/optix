@@ -44,9 +44,7 @@ extern "C" {
  * @thread_safety Not thread-safe. The parser must not be accessed by
  *                other threads during this call.
  */
-OPTIX_API struct optix_command *optix_add_command(struct optix *parser,
-                                                  const char *name,
-                                                  const char *help,
+OPTIX_API struct optix_command *optix_add_command(struct optix *parser, const char *name, const char *help,
                                                   optix_callback_fn callback);
 
 /**

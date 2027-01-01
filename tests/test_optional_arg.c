@@ -13,14 +13,10 @@
  */
 static struct optix *make_parser(void) {
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 't', "tag", OPTIX_NARGS_QUESTION, OPTIX_TYPE_STRING,
-                     "Tag", "tag");
-    optix_add_option(p, 'I', "include", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                     "Include path", "include");
-    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                     "Verbose", "verbose");
-    optix_add_positional(p, OPTIX_NARGS_STAR, OPTIX_TYPE_STRING, "Files",
-                         "files");
+    optix_add_option(p, 't', "tag", OPTIX_NARGS_QUESTION, OPTIX_TYPE_STRING, "Tag", "tag");
+    optix_add_option(p, 'I', "include", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Include path", "include");
+    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose", "verbose");
+    optix_add_positional(p, OPTIX_NARGS_STAR, OPTIX_TYPE_STRING, "Files", "files");
     return p;
 }
 
@@ -101,8 +97,7 @@ static void test_question_short_must_be_first(void **state) {
     struct optix *p = make_parser();
     const char *argv[] = {"prog", "-vt"};
     struct optix_result *r = optix_parse(p, 2, argv);
-    assert_int_equal(OPTIX_ERROR_OPTION_NOT_STANDALONE,
-                     optix_result_error_code(r));
+    assert_int_equal(OPTIX_ERROR_OPTION_NOT_STANDALONE, optix_result_error_code(r));
     assert_non_null(strstr(optix_result_error(r), "first option letter"));
     optix_result_free(r);
     optix_free(p);
@@ -113,8 +108,7 @@ static void test_question_short_mixed_with_value_rejected(void **state) {
     struct optix *p = make_parser();
     const char *argv[] = {"prog", "-vta"};
     struct optix_result *r = optix_parse(p, 2, argv);
-    assert_int_equal(OPTIX_ERROR_OPTION_NOT_STANDALONE,
-                     optix_result_error_code(r));
+    assert_int_equal(OPTIX_ERROR_OPTION_NOT_STANDALONE, optix_result_error_code(r));
     optix_result_free(r);
     optix_free(p);
 }
@@ -206,8 +200,7 @@ static void test_required_short_separate_token_not_stripped(void **state) {
 static void test_given_false_for_absent_option_with_default(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    struct optix_option *opt = optix_add_option(
-        p, 'd', "depth", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Depth", "depth");
+    struct optix_option *opt = optix_add_option(p, 'd', "depth", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Depth", "depth");
     optix_option_set_default(opt, "9");
     const char *argv[] = {"prog"};
     struct optix_result *r = optix_parse(p, 1, argv);

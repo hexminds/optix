@@ -39,9 +39,7 @@ extern "C" {
  * @thread_safety Not thread-safe. The parser must not be accessed by
  *                other threads during this call.
  */
-OPTIX_API struct optix_group *optix_add_group(struct optix *parser,
-                                              const char *title,
-                                              const char *description);
+OPTIX_API struct optix_group *optix_add_group(struct optix *parser, const char *title, const char *description);
 
 /**
  * @brief Add an option to a group.
@@ -57,8 +55,7 @@ OPTIX_API struct optix_group *optix_add_group(struct optix *parser,
  * @thread_safety Not thread-safe. The parser must not be accessed by
  *                other threads during this call.
  */
-OPTIX_API void optix_group_add_option(struct optix_group *group,
-                                      struct optix_option *option);
+OPTIX_API void optix_group_add_option(struct optix_group *group, struct optix_option *option);
 
 #ifdef __cplusplus
 }

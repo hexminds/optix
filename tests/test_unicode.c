@@ -50,10 +50,8 @@ static void test_invalid_sequences(void **state) {
 
 int main(void) {
     const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_empty_and_ascii),
-        cmocka_unit_test(test_two_byte_sequences),
-        cmocka_unit_test(test_three_byte_sequences),
-        cmocka_unit_test(test_four_byte_sequences),
+        cmocka_unit_test(test_empty_and_ascii),      cmocka_unit_test(test_two_byte_sequences),
+        cmocka_unit_test(test_three_byte_sequences), cmocka_unit_test(test_four_byte_sequences),
         cmocka_unit_test(test_invalid_sequences),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);

@@ -15,9 +15,7 @@ static void init_option(struct optix_option *opt) {
     opt->action = OPTIX_STORE;
 }
 
-struct optix *optix_new_with_allocator(const char *prog,
-                                       const char *description,
-                                       const optix_allocator *alloc) {
+struct optix *optix_new_with_allocator(const char *prog, const char *description, const optix_allocator *alloc) {
     const optix_allocator *a = optix_resolve_allocator(alloc);
     struct optix *parser = (struct optix *)optix_calloc(1, sizeof(*parser), a);
     if (!parser)
@@ -106,13 +104,12 @@ void optix_free(struct optix *parser) {
     optix_free_internal(parser, a);
 }
 
-static int ensure_capacity(void **array, size_t *count, size_t *capacity,
-                           size_t item_size, const optix_allocator *alloc) {
+static int ensure_capacity(void **array, size_t *count, size_t *capacity, size_t item_size,
+                           const optix_allocator *alloc) {
     if (*count < *capacity)
         return 0;
     size_t new_cap = *capacity == 0 ? 8 : *capacity * 2;
-    void *new_arr = optix_realloc(*array, *capacity * item_size,
-                                  new_cap * item_size, alloc);
+    void *new_arr = optix_realloc(*array, *capacity * item_size, new_cap * item_size, alloc);
     if (!new_arr)
         return -1;
     *array = new_arr;
@@ -120,8 +117,7 @@ static int ensure_capacity(void **array, size_t *count, size_t *capacity,
     return 0;
 }
 
-static char *auto_dest_name(const char *long_name, char short_name,
-                            const optix_allocator *alloc) {
+static char *auto_dest_name(const char *long_name, char short_name, const optix_allocator *alloc) {
     if (long_name) {
         return optix_strdup(long_name, alloc);
     }
@@ -132,10 +128,8 @@ static char *auto_dest_name(const char *long_name, char short_name,
     return NULL;
 }
 
-static struct optix_option *
-add_option_common(struct optix *parser, char short_name, const char *long_name,
-                  optix_nargs nargs, optix_type type, const char *help,
-                  const char *dest) {
+static struct optix_option *add_option_common(struct optix *parser, char short_name, const char *long_name,
+                                              optix_nargs nargs, optix_type type, const char *help, const char *dest) {
     if (!parser)
         return NULL;
     if (!long_name && !short_name)
@@ -143,9 +137,9 @@ add_option_common(struct optix *parser, char short_name, const char *long_name,
 
     const optix_allocator *a = parser->allocator;
 
-    if (ensure_capacity((void **)&parser->options, &parser->option_count,
-                        &parser->option_capacity, sizeof(struct optix_option),
-                        a) != 0) {
+    if (ensure_capacity((void **)&parser->options, &parser->option_count, &parser->option_capacity,
+                        sizeof(struct optix_option), a)
+        != 0) {
         return NULL;
     }
 
@@ -168,25 +162,21 @@ add_option_common(struct optix *parser, char short_name, const char *long_name,
     return opt;
 }
 
-struct optix_option *optix_add_option(struct optix *parser, char short_name,
-                                      const char *long_name, optix_nargs nargs,
-                                      optix_type type, const char *help,
-                                      const char *dest) {
-    return add_option_common(parser, short_name, long_name, nargs, type, help,
-                             dest);
+struct optix_option *optix_add_option(struct optix *parser, char short_name, const char *long_name, optix_nargs nargs,
+                                      optix_type type, const char *help, const char *dest) {
+    return add_option_common(parser, short_name, long_name, nargs, type, help, dest);
 }
 
-struct optix_option *optix_add_positional(struct optix *parser,
-                                          optix_nargs nargs, optix_type type,
-                                          const char *help, const char *dest) {
+struct optix_option *optix_add_positional(struct optix *parser, optix_nargs nargs, optix_type type, const char *help,
+                                          const char *dest) {
     if (!parser)
         return NULL;
 
     const optix_allocator *a = parser->allocator;
 
-    if (ensure_capacity((void **)&parser->positionals,
-                        &parser->positional_count, &parser->positional_capacity,
-                        sizeof(struct optix_option), a) != 0) {
+    if (ensure_capacity((void **)&parser->positionals, &parser->positional_count, &parser->positional_capacity,
+                        sizeof(struct optix_option), a)
+        != 0) {
         return NULL;
     }
 
@@ -198,8 +188,7 @@ struct optix_option *optix_add_positional(struct optix *parser,
     opt->type = type;
     opt->help = optix_strdup(help, a);
     opt->dest = optix_strdup(dest, a);
-    opt->required =
-        (nargs != OPTIX_NARGS_QUESTION && nargs != OPTIX_NARGS_STAR);
+    opt->required = (nargs != OPTIX_NARGS_QUESTION && nargs != OPTIX_NARGS_STAR);
 
     if (nargs == OPTIX_NARGS_STAR || nargs == OPTIX_NARGS_PLUS) {
         opt->action = OPTIX_APPEND;
@@ -257,8 +246,7 @@ void optix_set_fromfile_prefix_chars(struct optix *parser, const char *chars) {
     parser->fromfile_prefix_chars = optix_strdup(chars, a);
 }
 
-void optix_option_set_default(struct optix_option *option,
-                              const char *default_value) {
+void optix_option_set_default(struct optix_option *option, const char *default_value) {
     if (!optix_option_is_mutable(option))
         return;
     const optix_allocator *a = optix_option_allocator(option);
@@ -266,8 +254,7 @@ void optix_option_set_default(struct optix_option *option,
     option->default_value = optix_strdup(default_value, a);
 }
 
-void optix_option_set_const(struct optix_option *option,
-                            const char *const_value) {
+void optix_option_set_const(struct optix_option *option, const char *const_value) {
     if (!optix_option_is_mutable(option))
         return;
     const optix_allocator *a = optix_option_allocator(option);
@@ -275,8 +262,7 @@ void optix_option_set_const(struct optix_option *option,
     option->const_value = optix_strdup(const_value, a);
 }
 
-void optix_option_set_choices(struct optix_option *option, const char **choices,
-                              size_t count) {
+void optix_option_set_choices(struct optix_option *option, const char **choices, size_t count) {
     if (!optix_option_is_mutable(option))
         return;
     const optix_allocator *alloc = optix_option_allocator(option);
@@ -310,8 +296,7 @@ void optix_option_set_required(struct optix_option *option, bool required) {
     option->required = required;
 }
 
-void optix_option_set_metavar(struct optix_option *option,
-                              const char *metavar) {
+void optix_option_set_metavar(struct optix_option *option, const char *metavar) {
     if (!optix_option_is_mutable(option))
         return;
     const optix_allocator *a = optix_option_allocator(option);
@@ -325,16 +310,14 @@ void optix_option_set_action(struct optix_option *option, optix_action action) {
     option->action = action;
 }
 
-void optix_option_set_callback(struct optix_option *option,
-                               optix_callback_fn callback, void *data) {
+void optix_option_set_callback(struct optix_option *option, optix_callback_fn callback, void *data) {
     if (!optix_option_is_mutable(option))
         return;
     option->callback = callback;
     option->callback_data = data;
 }
 
-struct optix_option *optix_find_option_short(struct optix *parser,
-                                             char short_name) {
+struct optix_option *optix_find_option_short(struct optix *parser, char short_name) {
     if (!parser)
         return NULL;
     for (size_t i = 0; i < parser->option_count; i++) {
@@ -345,13 +328,11 @@ struct optix_option *optix_find_option_short(struct optix *parser,
     return NULL;
 }
 
-struct optix_option *optix_find_option_long(struct optix *parser,
-                                            const char *long_name) {
+struct optix_option *optix_find_option_long(struct optix *parser, const char *long_name) {
     if (!parser || !long_name)
         return NULL;
     for (size_t i = 0; i < parser->option_count; i++) {
-        if (parser->options[i].long_name &&
-            optix_streq(parser->options[i].long_name, long_name)) {
+        if (parser->options[i].long_name && optix_streq(parser->options[i].long_name, long_name)) {
             return &parser->options[i];
         }
     }

@@ -74,8 +74,7 @@ typedef struct {
     optix_allocator child_alloc;
 } scenario;
 
-static void scenario_init(scenario *s, bool mixed,
-                          optix_allocator *saved_default) {
+static void scenario_init(scenario *s, bool mixed, optix_allocator *saved_default) {
     tracker_init(&s->parent_tracker);
     tracker_init(&s->child_tracker);
 
@@ -104,11 +103,9 @@ static void scenario_init(scenario *s, bool mixed,
         cmd->parser = s->child;
     }
 
-    struct optix_option *name = optix_add_option(
-        s->child, 0, "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Name", "name");
+    struct optix_option *name = optix_add_option(s->child, 0, "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Name", "name");
     assert_non_null(name);
-    struct optix_option *tag = optix_add_option(
-        s->child, 0, "tag", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Tag", "tag");
+    struct optix_option *tag = optix_add_option(s->child, 0, "tag", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Tag", "tag");
     assert_non_null(tag);
     optix_option_set_action(tag, OPTIX_APPEND);
 
@@ -128,8 +125,7 @@ static void test_subcommand_matching_allocator_transfers_values(void **state) {
     scenario_init(&matching, false, &original);
     scenario_init(&baseline, true, &original);
 
-    static const char *argv[] = {"tool",  "run", "--name", "alpha",
-                                 "--tag", "a",   "--tag",  "b"};
+    static const char *argv[] = {"tool", "run", "--name", "alpha", "--tag", "a", "--tag", "b"};
     const int argc = (int)(sizeof(argv) / sizeof(argv[0]));
 
     struct optix_result *rm = optix_parse(matching.parent, argc, argv);
@@ -139,14 +135,12 @@ static void test_subcommand_matching_allocator_transfers_values(void **state) {
     assert_int_equal(2, optix_get_count(rm, "tag"));
     assert_string_equal("a", optix_get_string_at(rm, "tag", 0));
     assert_string_equal("b", optix_get_string_at(rm, "tag", 1));
-    const int matching_allocs =
-        matching.parent_tracker.allocs + matching.child_tracker.allocs;
+    const int matching_allocs = matching.parent_tracker.allocs + matching.child_tracker.allocs;
 
     struct optix_result *rb = optix_parse(baseline.parent, argc, argv);
     assert_non_null(rb);
     assert_int_equal(OPTIX_OK, optix_result_error_code(rb));
-    const int baseline_allocs =
-        baseline.parent_tracker.allocs + baseline.child_tracker.allocs;
+    const int baseline_allocs = baseline.parent_tracker.allocs + baseline.child_tracker.allocs;
 
     /* Three transferred values avoid at least a key and a string/array. */
     assert_true(baseline_allocs >= matching_allocs + 2);
@@ -164,8 +158,7 @@ static void test_subcommand_mixed_allocators_keep_deep_copy(void **state) {
     scenario s;
     scenario_init(&s, true, &original);
 
-    static const char *argv[] = {"tool",  "run", "--name", "alpha",
-                                 "--tag", "a",   "--tag",  "b"};
+    static const char *argv[] = {"tool", "run", "--name", "alpha", "--tag", "a", "--tag", "b"};
     const int argc = (int)(sizeof(argv) / sizeof(argv[0]));
 
     struct optix_result *r = optix_parse(s.parent, argc, argv);
@@ -195,23 +188,20 @@ static void test_subcommand_transfer_preserves_diagnostic(void **state) {
     scenario s;
     scenario_init(&s, false, &original);
 
-    struct optix_option *parent_name = optix_add_option(
-        s.parent, 0, "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Name", "name");
+    struct optix_option *parent_name
+        = optix_add_option(s.parent, 0, "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Name", "name");
     assert_non_null(parent_name);
-    struct optix_option *verbose =
-        optix_add_option(s.child, 0, "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                         "Verbose", "verbose");
+    struct optix_option *verbose
+        = optix_add_option(s.child, 0, "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose", "verbose");
     assert_non_null(verbose);
 
-    static const char *argv[] = {"tool",   "--name", "parent", "run",
-                                 "--name", "child",  "--verb"};
+    static const char *argv[] = {"tool", "--name", "parent", "run", "--name", "child", "--verb"};
     const int argc = (int)(sizeof(argv) / sizeof(argv[0]));
 
     struct optix_result *r = optix_parse(s.parent, argc, argv);
     assert_non_null(r);
     assert_string_equal("child", optix_get_string(r, "name"));
-    assert_int_equal(OPTIX_ERROR_ABBREVIATED_OPTION,
-                     optix_result_error_code(r));
+    assert_int_equal(OPTIX_ERROR_ABBREVIATED_OPTION, optix_result_error_code(r));
 
     optix_result_free(r);
     scenario_cleanup(&s);

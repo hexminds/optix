@@ -19,16 +19,13 @@
 
 int main(int argc, const char **argv) {
     /* Create a parser with program name and description */
-    struct optix *parser =
-        optix_new("basic", "A minimal argument parser example");
+    struct optix *parser = optix_new("basic", "A minimal argument parser example");
 
     /* Add a short option: -o / --output */
-    optix_add_option(parser, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                     "Output file path", "output");
+    optix_add_option(parser, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output file path", "output");
 
     /* Add a positional argument */
-    optix_add_positional(parser, OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Input file",
-                         "input");
+    optix_add_positional(parser, OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Input file", "input");
 
     /* Parse command-line arguments */
     struct optix_result *result = optix_parse(parser, argc, argv);

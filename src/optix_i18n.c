@@ -36,18 +36,16 @@ const char *optix_i18n_get(const char *key) {
         return "";
 
     for (int i = 0; i < optix_MAX_TRANSLATIONS; i++) {
-        if (translations[i].in_use &&
-            strcmp(translations[i].locale, current_locale) == 0 &&
-            strcmp(translations[i].key, key) == 0) {
+        if (translations[i].in_use && strcmp(translations[i].locale, current_locale) == 0
+            && strcmp(translations[i].key, key) == 0) {
             return translations[i].translation;
         }
     }
 
     if (strcmp(current_locale, "en") != 0) {
         for (int i = 0; i < optix_MAX_TRANSLATIONS; i++) {
-            if (translations[i].in_use &&
-                strcmp(translations[i].locale, "en") == 0 &&
-                strcmp(translations[i].key, key) == 0) {
+            if (translations[i].in_use && strcmp(translations[i].locale, "en") == 0
+                && strcmp(translations[i].key, key) == 0) {
                 return translations[i].translation;
             }
         }
@@ -56,19 +54,15 @@ const char *optix_i18n_get(const char *key) {
     return key;
 }
 
-int optix_i18n_set(const char *locale, const char *key,
-                   const char *translation) {
+int optix_i18n_set(const char *locale, const char *key, const char *translation) {
     if (!locale || !key || !translation)
         return -1;
 
     for (int i = 0; i < optix_MAX_TRANSLATIONS; i++) {
-        if (translations[i].in_use &&
-            strcmp(translations[i].locale, locale) == 0 &&
-            strcmp(translations[i].key, key) == 0) {
-            optix_free_internal(translations[i].translation,
-                                &translations[i].allocator);
-            translations[i].translation =
-                optix_strdup(translation, &translations[i].allocator);
+        if (translations[i].in_use && strcmp(translations[i].locale, locale) == 0
+            && strcmp(translations[i].key, key) == 0) {
+            optix_free_internal(translations[i].translation, &translations[i].allocator);
+            translations[i].translation = optix_strdup(translation, &translations[i].allocator);
             if (!translations[i].translation)
                 return -1;
             return 0;
@@ -78,24 +72,17 @@ int optix_i18n_set(const char *locale, const char *key,
     for (int i = 0; i < optix_MAX_TRANSLATIONS; i++) {
         if (!translations[i].in_use) {
             translations[i].allocator = *optix_resolve_allocator(NULL);
-            translations[i].locale =
-                optix_strdup(locale, &translations[i].allocator);
+            translations[i].locale = optix_strdup(locale, &translations[i].allocator);
             translations[i].key = optix_strdup(key, &translations[i].allocator);
-            translations[i].translation =
-                optix_strdup(translation, &translations[i].allocator);
-            if (!translations[i].locale || !translations[i].key ||
-                !translations[i].translation) {
-                optix_free_internal(translations[i].locale,
-                                    &translations[i].allocator);
-                optix_free_internal(translations[i].key,
-                                    &translations[i].allocator);
-                optix_free_internal(translations[i].translation,
-                                    &translations[i].allocator);
+            translations[i].translation = optix_strdup(translation, &translations[i].allocator);
+            if (!translations[i].locale || !translations[i].key || !translations[i].translation) {
+                optix_free_internal(translations[i].locale, &translations[i].allocator);
+                optix_free_internal(translations[i].key, &translations[i].allocator);
+                optix_free_internal(translations[i].translation, &translations[i].allocator);
                 translations[i].locale = NULL;
                 translations[i].key = NULL;
                 translations[i].translation = NULL;
-                memset(&translations[i].allocator, 0,
-                       sizeof(translations[i].allocator));
+                memset(&translations[i].allocator, 0, sizeof(translations[i].allocator));
                 return -1;
             }
             translations[i].in_use = true;

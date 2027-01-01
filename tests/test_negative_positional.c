@@ -17,37 +17,31 @@ static struct optix *make_single_parser(void) {
 /* A greedy positional list plus one declared short option. */
 static struct optix *make_greedy_parser(void) {
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 't', "tag", OPTIX_NARGS_QUESTION, OPTIX_TYPE_STRING,
-                     "Tag", "tag");
-    optix_add_positional(p, OPTIX_NARGS_STAR, OPTIX_TYPE_STRING, "Files",
-                         "files");
+    optix_add_option(p, 't', "tag", OPTIX_NARGS_QUESTION, OPTIX_TYPE_STRING, "Tag", "tag");
+    optix_add_positional(p, OPTIX_NARGS_STAR, OPTIX_TYPE_STRING, "Files", "files");
     return p;
 }
 
 /* No positional slot at all, so a numeric token has nowhere to go. */
 static struct optix *make_option_only_parser(void) {
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                     "Output", "output");
+    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
     return p;
 }
 
 /* The digit is a declared option, so the option reading must win. */
 static struct optix *make_digit_option_parser(void) {
     struct optix *p = optix_new("prog", NULL);
-    struct optix_option *five = optix_add_option(
-        p, '5', "five", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Five", "five");
+    struct optix_option *five = optix_add_option(p, '5', "five", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Five", "five");
     optix_option_set_action(five, OPTIX_STORE_TRUE);
-    optix_add_positional(p, OPTIX_NARGS_QUESTION, OPTIX_TYPE_STRING, "File",
-                         "file");
+    optix_add_positional(p, OPTIX_NARGS_QUESTION, OPTIX_TYPE_STRING, "File", "file");
     return p;
 }
 
 /* A required option plus a positional, the option-value ordering case. */
 static struct optix *make_output_parser(void) {
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                     "Output", "output");
+    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
     optix_add_positional(p, OPTIX_NARGS_1, OPTIX_TYPE_STRING, "File", "file");
     return p;
 }
@@ -55,11 +49,9 @@ static struct optix *make_output_parser(void) {
 /* An optional positional, which must consume numerics but skip real options. */
 static struct optix *make_optional_positional_parser(void) {
     struct optix *p = optix_new("prog", NULL);
-    struct optix_option *tag = optix_add_option(p, 't', "tag", OPTIX_NARGS_0,
-                                                OPTIX_TYPE_NONE, "Tag", "tag");
+    struct optix_option *tag = optix_add_option(p, 't', "tag", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Tag", "tag");
     optix_option_set_action(tag, OPTIX_STORE_TRUE);
-    optix_add_positional(p, OPTIX_NARGS_QUESTION, OPTIX_TYPE_STRING, "Amount",
-                         "amount");
+    optix_add_positional(p, OPTIX_NARGS_QUESTION, OPTIX_TYPE_STRING, "Amount", "amount");
     return p;
 }
 
@@ -116,10 +108,8 @@ static void test_negative_decimal_locale_independent(void **state) {
     (void)state;
 
     const char *candidates[] = {
-        "de_DE.UTF-8",         "de_DE.utf8", "de_DE",
-        "fr_FR.UTF-8",         "fr_FR.utf8", "fr_FR",
-        "German_Germany.1252", "de-DE",      "fr-FR",
-        "French_France.1252",
+        "de_DE.UTF-8", "de_DE.utf8",          "de_DE", "fr_FR.UTF-8", "fr_FR.utf8",
+        "fr_FR",       "German_Germany.1252", "de-DE", "fr-FR",       "French_France.1252",
     };
 
     char original[128];
@@ -211,10 +201,8 @@ static void test_negative_without_slot_diagnosed(void **state) {
     struct optix *p = make_option_only_parser();
     const char *argv[] = {"prog", "-5"};
     struct optix_result *r = optix_parse(p, 2, argv);
-    assert_int_equal(OPTIX_ERROR_UNEXPECTED_ARGUMENT,
-                     optix_result_error_code(r));
-    assert_string_equal("unexpected positional argument",
-                        optix_result_error(r));
+    assert_int_equal(OPTIX_ERROR_UNEXPECTED_ARGUMENT, optix_result_error_code(r));
+    assert_string_equal("unexpected positional argument", optix_result_error(r));
     optix_result_free(r);
     optix_free(p);
 }

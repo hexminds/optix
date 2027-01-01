@@ -84,11 +84,9 @@ static void test_i18n_fallback(void **state) {
 
 static void test_i18n_keys_exist(void **state) {
     (void)state;
-    const char *keys[] = {
-        OPTIX_MSG_HELP,       OPTIX_MSG_USAGE,      OPTIX_MSG_OPTIONS,
-        OPTIX_MSG_POSITIONAL, OPTIX_MSG_COMMANDS,   OPTIX_MSG_VERSION,
-        OPTIX_MSG_ERROR,      OPTIX_MSG_REQUIRED,   OPTIX_MSG_INVALID,
-        OPTIX_MSG_MISSING,    OPTIX_MSG_UNEXPECTED, OPTIX_MSG_CONFLICT};
+    const char *keys[] = {OPTIX_MSG_HELP,     OPTIX_MSG_USAGE,   OPTIX_MSG_OPTIONS,    OPTIX_MSG_POSITIONAL,
+                          OPTIX_MSG_COMMANDS, OPTIX_MSG_VERSION, OPTIX_MSG_ERROR,      OPTIX_MSG_REQUIRED,
+                          OPTIX_MSG_INVALID,  OPTIX_MSG_MISSING, OPTIX_MSG_UNEXPECTED, OPTIX_MSG_CONFLICT};
     for (int i = 0; i < 12; i++) {
         const char *val = optix_i18n_get(keys[i]);
         assert_non_null(val);

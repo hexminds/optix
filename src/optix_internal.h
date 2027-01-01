@@ -13,8 +13,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-typedef bool (*optix_validate_fn)(const char *value, char *error_buf,
-                                  size_t error_buf_size);
+typedef bool (*optix_validate_fn)(const char *value, char *error_buf, size_t error_buf_size);
 
 optix_validate_fn optix_get_type_validator(optix_type type);
 
@@ -131,8 +130,7 @@ struct optix_command {
     struct optix *parser;
 };
 
-static inline const optix_allocator *
-optix_option_allocator(const struct optix_option *option) {
+static inline const optix_allocator *optix_option_allocator(const struct optix_option *option) {
     return (option && option->owner) ? option->owner->allocator : NULL;
 }
 
@@ -147,8 +145,7 @@ int optix_levenshtein_distance(const char *s1, const char *s2);
 
 void *optix_malloc(size_t size, const optix_allocator *alloc);
 void *optix_calloc(size_t count, size_t size, const optix_allocator *alloc);
-void *optix_realloc(void *ptr, size_t old_size, size_t new_size,
-                    const optix_allocator *alloc);
+void *optix_realloc(void *ptr, size_t old_size, size_t new_size, const optix_allocator *alloc);
 char *optix_strdup(const char *str, const optix_allocator *alloc);
 char *optix_strndup(const char *str, size_t n, const optix_allocator *alloc);
 void optix_free_internal(void *ptr, const optix_allocator *alloc);
@@ -156,46 +153,30 @@ const optix_allocator *optix_resolve_allocator(const optix_allocator *alloc);
 bool optix_allocators_equal(const optix_allocator *a, const optix_allocator *b);
 
 const char *optix_error_string(optix_error_code code);
-void optix_set_error(struct optix_result *result, optix_error_code code,
-                     const char *message, const optix_allocator *alloc);
+void optix_set_error(struct optix_result *result, optix_error_code code, const char *message,
+                     const optix_allocator *alloc);
 
-struct optix *optix_new_with_allocator(const char *prog,
-                                       const char *description,
-                                       const optix_allocator *alloc);
+struct optix *optix_new_with_allocator(const char *prog, const char *description, const optix_allocator *alloc);
 
 struct optix_result *optix_result_new(struct optix *parser);
 optix_value *optix_result_find(struct optix_result *result, const char *key);
-optix_value *optix_result_get_or_create(struct optix_result *result,
-                                        const char *key);
+optix_value *optix_result_get_or_create(struct optix_result *result, const char *key);
 int optix_result_reserve(struct optix_result *result, size_t extra);
-int optix_value_copy(optix_value *dst, const optix_value *src,
-                     const optix_allocator *alloc);
+int optix_value_copy(optix_value *dst, const optix_value *src, const optix_allocator *alloc);
 void optix_free_result(struct optix_result *result);
 
-struct optix_option *optix_find_option_short(struct optix *parser,
-                                             char short_name);
-struct optix_option *optix_find_option_long(struct optix *parser,
-                                            const char *long_name);
+struct optix_option *optix_find_option_short(struct optix *parser, char short_name);
+struct optix_option *optix_find_option_long(struct optix *parser, const char *long_name);
 
-int optix_action_perform(struct optix_option *opt, const char *value,
-                         struct optix_result *result);
+int optix_action_perform(struct optix_option *opt, const char *value, struct optix_result *result);
 
-optix_error_code optix_load_response_file(struct optix *parser,
-                                          const char *filename, int *out_argc,
+optix_error_code optix_load_response_file(struct optix *parser, const char *filename, int *out_argc,
                                           const char ***out_argv);
-void optix_free_response_file(struct optix *parser, int argc,
-                              const char **argv);
+void optix_free_response_file(struct optix *parser, int argc, const char **argv);
 
-struct optix_command *optix_find_command(struct optix *parser,
-                                         const char *name);
+struct optix_command *optix_find_command(struct optix *parser, const char *name);
 
-int optix_mutex_check(struct optix_mutex *mutex, struct optix_result *result,
-                      const char **conflict_name);
-
-typedef bool (*optix_validate_fn)(const char *value, char *error_buf,
-                                  size_t error_buf_size);
-
-optix_validate_fn optix_get_type_validator(optix_type type);
+int optix_mutex_check(struct optix_mutex *mutex, struct optix_result *result, const char **conflict_name);
 
 #ifdef __cplusplus
 }

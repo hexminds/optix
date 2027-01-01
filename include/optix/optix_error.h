@@ -59,8 +59,7 @@ OPTIX_API const char *optix_result_error(const struct optix_result *result);
  * @thread_safety Safe to call from multiple threads concurrently, provided
  *                the result is not being modified concurrently.
  */
-OPTIX_API optix_error_code
-optix_result_error_code(const struct optix_result *result);
+OPTIX_API optix_error_code optix_result_error_code(const struct optix_result *result);
 
 #ifdef __cplusplus
 }

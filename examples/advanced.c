@@ -36,41 +36,35 @@ int main(int argc, const char **argv) {
     struct optix *parser = optix_new("advanced", "Advanced features demo");
 
     /* Option with callback */
-    struct optix_option *log =
-        optix_add_option(parser, 'l', "log", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                         "Enable logging", "log");
+    struct optix_option *log
+        = optix_add_option(parser, 'l', "log", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Enable logging", "log");
     optix_option_set_callback(log, on_log, NULL);
 
     /* store_const action */
-    struct optix_option *dry_run =
-        optix_add_option(parser, 'n', "dry-run", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                         "Dry run mode", "dry_run");
+    struct optix_option *dry_run
+        = optix_add_option(parser, 'n', "dry-run", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Dry run mode", "dry_run");
     optix_option_set_action(dry_run, OPTIX_STORE_CONST);
     optix_option_set_const(dry_run, "yes");
 
     /* Verbosity count */
-    struct optix_option *verbose =
-        optix_add_option(parser, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                         "Verbosity level", "verbose");
+    struct optix_option *verbose
+        = optix_add_option(parser, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbosity level", "verbose");
     optix_option_set_action(verbose, OPTIX_COUNT);
 
     /* Config file with callback */
-    struct optix_option *config =
-        optix_add_option(parser, 'c', "config", OPTIX_NARGS_1,
-                         OPTIX_TYPE_STRING, "Config file path", "config");
+    struct optix_option *config
+        = optix_add_option(parser, 'c', "config", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Config file path", "config");
     optix_option_set_callback(config, on_config_loaded, "/etc/myapp.conf");
     optix_option_set_default(config, "/etc/myapp.conf");
 
     /* Required option */
-    struct optix_option *name =
-        optix_add_option(parser, 'N', "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                         "Application name", "name");
+    struct optix_option *name
+        = optix_add_option(parser, 'N', "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Application name", "name");
     optix_option_set_required(name, true);
 
     /* Metavar example */
-    struct optix_option *output =
-        optix_add_option(parser, 'o', "output", OPTIX_NARGS_1,
-                         OPTIX_TYPE_STRING, "Output path", "output");
+    struct optix_option *output
+        = optix_add_option(parser, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output path", "output");
     optix_option_set_metavar(output, "DIR/FILE");
 
     struct optix_result *result = optix_parse(parser, argc, argv);

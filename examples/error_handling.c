@@ -47,19 +47,16 @@ int main(int argc, const char **argv) {
     struct optix *parser = optix_new("error_handling", "Error handling demo");
 
     /* Required option */
-    struct optix_option *name =
-        optix_add_option(parser, 'n', "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                         "Your name (required)", "name");
+    struct optix_option *name
+        = optix_add_option(parser, 'n', "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Your name (required)", "name");
     optix_option_set_required(name, true);
 
     /* Int option for type error demo */
-    optix_add_option(parser, 'p', "port", OPTIX_NARGS_1, OPTIX_TYPE_INT,
-                     "Port number", "port");
+    optix_add_option(parser, 'p', "port", OPTIX_NARGS_1, OPTIX_TYPE_INT, "Port number", "port");
 
     /* Enum option for choice error demo */
-    struct optix_option *level =
-        optix_add_option(parser, 'l', "level", OPTIX_NARGS_1, OPTIX_TYPE_ENUM,
-                         "Log level", "level");
+    struct optix_option *level
+        = optix_add_option(parser, 'l', "level", OPTIX_NARGS_1, OPTIX_TYPE_ENUM, "Log level", "level");
     const char *levels[] = {"debug", "info", "warn", "error"};
     optix_option_set_choices(level, levels, 4);
 
@@ -68,8 +65,7 @@ int main(int argc, const char **argv) {
 
     if (errcode != OPTIX_OK) {
         fprintf(stderr, "Parse failed!\n");
-        fprintf(stderr, "  Error code: %s (%d)\n", error_code_name(errcode),
-                errcode);
+        fprintf(stderr, "  Error code: %s (%d)\n", error_code_name(errcode), errcode);
         fprintf(stderr, "  Message:    %s\n", optix_result_error(result));
         fprintf(stderr, "\nHint: Run with --help for usage information.\n");
         optix_result_free(result);

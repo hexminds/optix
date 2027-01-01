@@ -812,3 +812,11 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: `python -c "yaml.safe_load(...)"` on `ci.yml` OK; `python tools/verify.py` 12/12 passed; `git diff --check` clean.
 - **Open issues**: native `arm64` promotion to "verified" requires pushing to `origin/master` and observing the green `macOS Clang (arm64 native)` job; remote runs cannot be observed locally.
 - **Commit hash**: uncommitted on `master` (commit decision pending user choice).
+
+### Supplement (2027-01-01T22:50:15+08:00) - TC-045: repair master CI (BUG-024 typedef, BUG-025 formatting)
+
+- **Changes**: removed the duplicated `optix_validate_fn` typedef + `optix_get_type_validator` declaration block at the tail of `src/optix_internal.h` (BUG-024: C99 typedef redefinition rejected by GCC `-Wpedantic -Werror`, broke Linux GCC/Release and Install-and-Consumer jobs); reformatted 61 owned files with CI-pinned `clang-format 22.1.3 -i` (BUG-025: 53 files previously violated, CI Formatting job red since at least 2026-12-13). Vendored `tests/vendor/` untouched.
+- **Scope**: `src/optix_internal.h` (duplicate block only, no semantic change) + formatting-only rewrites across `src/`, `include/`, `tests/` (non-vendor), `examples/`. No public API, ABI, or diagnostic text change.
+- **Commands and results**: per-file `clang-format --dry-run --Werror` 0 violations after fix; `python tools/check_copyright.py` OK (SPDX order/blank lines survive formatting); MSVC Debug rebuild + full CTest 20/20 passed; remote CI run 53151612767 logs used as failing-first evidence. Note: local Git Bash xargs aborts (arg_max assertion), so per-file invocation via Python was used for the formatting sweep.
+- **Open issues**: remote CI observation of the fix run pending; the macOS Clang (arm64 native) job going green will close ADR-0016 native verification. The queued run for 8289b2f was expected to fail for the same pre-existing reasons.
+- **Commit hash**: uncommitted on `master` (record-sync commit follows).

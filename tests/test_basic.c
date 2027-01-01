@@ -86,9 +86,8 @@ static void test_set_fromfile_prefix_chars(void **state) {
 static void test_add_option_returns_non_null(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    struct optix_option *opt =
-        optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                         "Verbose output", "verbose");
+    struct optix_option *opt
+        = optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose output", "verbose");
     assert_non_null(opt);
     optix_free(p);
 }
@@ -96,8 +95,7 @@ static void test_add_option_returns_non_null(void **state) {
 static void test_add_positional_returns_non_null(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    struct optix_option *pos = optix_add_positional(
-        p, OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Input file", "input");
+    struct optix_option *pos = optix_add_positional(p, OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Input file", "input");
     assert_non_null(pos);
     optix_free(p);
 }

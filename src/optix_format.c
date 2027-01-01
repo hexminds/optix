@@ -31,8 +31,7 @@ static void write_indent(FILE *fp, size_t indent) {
     }
 }
 
-static void write_wrapped(FILE *fp, const char *text, size_t indent,
-                          size_t width) {
+static void write_wrapped(FILE *fp, const char *text, size_t indent, size_t width) {
     if (!text)
         return;
 
@@ -81,8 +80,7 @@ char *optix_format_usage(const struct optix *parser) {
         return NULL;
 
     size_t pos = 0;
-    pos += snprintf(buf + pos, buf_size - pos, "usage: %s",
-                    parser->prog ? parser->prog : "program");
+    pos += snprintf(buf + pos, buf_size - pos, "usage: %s", parser->prog ? parser->prog : "program");
 
     bool has_options = false;
     for (size_t i = 0; i < parser->option_count; i++) {
@@ -112,8 +110,7 @@ char *optix_format_usage(const struct optix *parser) {
             }
         } else {
             if (opt->metavar) {
-                pos +=
-                    snprintf(buf + pos, buf_size - pos, " [%s]", opt->metavar);
+                pos += snprintf(buf + pos, buf_size - pos, " [%s]", opt->metavar);
             } else if (opt->dest) {
                 pos += snprintf(buf + pos, buf_size - pos, " [%s]", opt->dest);
             } else {
@@ -163,11 +160,9 @@ static void format_help(const struct optix *parser, FILE *fp) {
 
             write_indent(fp, section_indent);
             if (opt->dest) {
-                fprintf(fp, "%-*s", (int)help_indent - (int)section_indent,
-                        opt->dest);
+                fprintf(fp, "%-*s", (int)help_indent - (int)section_indent, opt->dest);
             } else {
-                fprintf(fp, "%-*s", (int)help_indent - (int)section_indent,
-                        "ARG");
+                fprintf(fp, "%-*s", (int)help_indent - (int)section_indent, "ARG");
             }
             write_wrapped(fp, opt->help, help_indent, width);
             fprintf(fp, "\n");
@@ -223,8 +218,7 @@ static void format_help(const struct optix *parser, FILE *fp) {
         for (size_t i = 0; i < parser->command_count; i++) {
             const struct optix_command *cmd = &parser->commands[i];
             write_indent(fp, section_indent);
-            fprintf(fp, "%-*s", (int)help_indent - (int)section_indent,
-                    cmd->name ? cmd->name : "");
+            fprintf(fp, "%-*s", (int)help_indent - (int)section_indent, cmd->name ? cmd->name : "");
             if (cmd->help) {
                 write_wrapped(fp, cmd->help, help_indent, width);
             }

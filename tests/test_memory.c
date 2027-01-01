@@ -46,8 +46,7 @@ static void test_custom_allocator_called(void **state) {
 
     struct optix *p = optix_new("prog", NULL);
     assert_non_null(p);
-    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                     "Verbose", "verbose");
+    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose", "verbose");
     const char *argv[] = {"prog", "-v"};
     struct optix_result *r = optix_parse(p, 2, argv);
     assert_non_null(r);
@@ -66,10 +65,8 @@ static void test_result_values_are_right_sized(void **state) {
 
     struct optix *p = optix_new("prog", NULL);
     assert_non_null(p);
-    optix_add_option(p, 0, "one", OPTIX_NARGS_1, OPTIX_TYPE_STRING, NULL,
-                     "one");
-    optix_add_option(p, 0, "two", OPTIX_NARGS_1, OPTIX_TYPE_STRING, NULL,
-                     "two");
+    optix_add_option(p, 0, "one", OPTIX_NARGS_1, OPTIX_TYPE_STRING, NULL, "one");
+    optix_add_option(p, 0, "two", OPTIX_NARGS_1, OPTIX_TYPE_STRING, NULL, "two");
 
     alloc_count = 0;
     alloc_bytes = 0;
@@ -93,10 +90,8 @@ static void test_long_option_name_is_not_duplicated(void **state) {
 
     struct optix *p = optix_new("prog", NULL);
     assert_non_null(p);
-    optix_add_option(p, 0, "one", OPTIX_NARGS_1, OPTIX_TYPE_STRING, NULL,
-                     "one");
-    optix_add_option(p, 0, "two", OPTIX_NARGS_1, OPTIX_TYPE_STRING, NULL,
-                     "two");
+    optix_add_option(p, 0, "one", OPTIX_NARGS_1, OPTIX_TYPE_STRING, NULL, "one");
+    optix_add_option(p, 0, "two", OPTIX_NARGS_1, OPTIX_TYPE_STRING, NULL, "two");
 
     alloc_count = 0;
     alloc_bytes = 0;
@@ -151,8 +146,7 @@ static void test_existing_parser_keeps_allocator(void **state) {
     optix_set_default_allocator(&a);
     struct optix *p = optix_new("prog", NULL);
     assert_non_null(p);
-    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                     "Output", "output");
+    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
     assert_true(allocator_a_allocs > 0);
     assert_int_equal(0, allocator_b_allocs);
 
@@ -172,8 +166,7 @@ static void test_existing_parser_keeps_allocator(void **state) {
 static void test_result_outlives_parser(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                     "Output", "output");
+    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
 
     const char *argv[] = {"prog", "-o", "value"};
     struct optix_result *r = optix_parse(p, 3, argv);

@@ -98,10 +98,8 @@ static void parse_wrapper(void *ctx) {
 static void test_help_does_not_crash(void **state) {
     (void)state;
     struct optix *p = optix_new("myprog", "A test program");
-    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                     "Verbose output", "verbose");
-    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                     "Output file", "output");
+    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose output", "verbose");
+    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output file", "output");
     optix_print_help(p);
     optix_free(p);
 }
@@ -109,8 +107,7 @@ static void test_help_does_not_crash(void **state) {
 static void test_usage_does_not_crash(void **state) {
     (void)state;
     struct optix *p = optix_new("myprog", "A test program");
-    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                     "Verbose output", "verbose");
+    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose output", "verbose");
     optix_print_usage(p);
     optix_free(p);
 }
@@ -118,10 +115,8 @@ static void test_usage_does_not_crash(void **state) {
 static void test_help_with_description(void **state) {
     (void)state;
     struct optix *p = optix_new("myprog", "This is a test program description");
-    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                     "Enable verbose output", "verbose");
-    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                     "Output file path", "output");
+    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Enable verbose output", "verbose");
+    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output file path", "output");
     optix_print_help(p);
     optix_free(p);
 }
@@ -130,8 +125,7 @@ static void test_help_with_epilog(void **state) {
     (void)state;
     struct optix *p = optix_new("myprog", "Test program");
     optix_set_epilog(p, "Examples:\n  myprog -o file.txt\n  myprog --verbose");
-    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                     "Output file", "output");
+    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output file", "output");
     optix_print_help(p);
     optix_free(p);
 }
@@ -139,16 +133,12 @@ static void test_help_with_epilog(void **state) {
 static void test_help_with_groups(void **state) {
     (void)state;
     struct optix *p = optix_new("myprog", "Test program");
-    struct optix_group *g1 =
-        optix_add_group(p, "Input Options", "Options for input");
-    struct optix_group *g2 =
-        optix_add_group(p, "Output Options", "Options for output");
-    struct optix_option *o1 =
-        optix_add_option(p, 'i', "input", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                         "Input file", "input");
-    struct optix_option *o2 =
-        optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                         "Output file", "output");
+    struct optix_group *g1 = optix_add_group(p, "Input Options", "Options for input");
+    struct optix_group *g2 = optix_add_group(p, "Output Options", "Options for output");
+    struct optix_option *o1
+        = optix_add_option(p, 'i', "input", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Input file", "input");
+    struct optix_option *o2
+        = optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output file", "output");
     optix_group_add_option(g1, o1);
     optix_group_add_option(g2, o2);
     optix_print_help(p);
@@ -158,10 +148,8 @@ static void test_help_with_groups(void **state) {
 static void test_help_with_positional(void **state) {
     (void)state;
     struct optix *p = optix_new("myprog", "Test program");
-    optix_add_positional(p, OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Input file",
-                         "input");
-    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                     "Verbose", "verbose");
+    optix_add_positional(p, OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Input file", "input");
+    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose", "verbose");
     optix_print_help(p);
     optix_free(p);
 }
@@ -169,9 +157,8 @@ static void test_help_with_positional(void **state) {
 static void test_help_with_metavar(void **state) {
     (void)state;
     struct optix *p = optix_new("myprog", "Test program");
-    struct optix_option *opt =
-        optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                         "Output file", "output");
+    struct optix_option *opt
+        = optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output file", "output");
     optix_option_set_metavar(opt, "FILE");
     optix_print_help(p);
     optix_free(p);
@@ -180,9 +167,8 @@ static void test_help_with_metavar(void **state) {
 static void test_help_with_choices(void **state) {
     (void)state;
     struct optix *p = optix_new("myprog", "Test program");
-    struct optix_option *opt =
-        optix_add_option(p, 'c', "color", OPTIX_NARGS_1, OPTIX_TYPE_ENUM,
-                         "Color scheme", "color");
+    struct optix_option *opt
+        = optix_add_option(p, 'c', "color", OPTIX_NARGS_1, OPTIX_TYPE_ENUM, "Color scheme", "color");
     const char *choices[] = {"red", "green", "blue"};
     optix_option_set_choices(opt, choices, 3);
     optix_print_help(p);
@@ -193,8 +179,7 @@ static void test_usage_with_custom_usage(void **state) {
     (void)state;
     struct optix *p = optix_new("myprog", "Test program");
     optix_set_usage(p, "myprog [OPTIONS] FILE");
-    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                     "Verbose", "verbose");
+    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose", "verbose");
     optix_print_usage(p);
     optix_free(p);
 }
@@ -226,8 +211,7 @@ static void test_version_output(void **state) {
 static void test_usage_exact_output(void **state) {
     (void)state;
     struct optix *p = optix_new("myprog", "Test program");
-    optix_add_positional(p, OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Input file",
-                         "input");
+    optix_add_positional(p, OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Input file", "input");
 
     char *out = capture_output(optix_print_usage, p);
     assert_non_null(out);
@@ -239,8 +223,7 @@ static void test_usage_exact_output(void **state) {
 static void test_help_minimal_exact_output(void **state) {
     (void)state;
     struct optix *p = optix_new("myprog", NULL);
-    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                     "Verbose output", "verbose");
+    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose output", "verbose");
 
     char *out = capture_output(optix_print_help, p);
     assert_non_null(out);
@@ -256,11 +239,9 @@ static void test_help_minimal_exact_output(void **state) {
 static void test_help_sections_and_order(void **state) {
     (void)state;
     struct optix *p = optix_new("myprog", "Demo program.");
-    optix_add_positional(p, OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Input file",
-                         "input");
-    struct optix_option *output =
-        optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                         "Output file", "output");
+    optix_add_positional(p, OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Input file", "input");
+    struct optix_option *output
+        = optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output file", "output");
     optix_option_set_metavar(output, "FILE");
     optix_set_epilog(p, "Examples: myprog -o file.txt");
 
@@ -316,8 +297,7 @@ static void test_null_parser_prints_nothing(void **state) {
 static void test_help_action_prints_nothing_and_continues(void **state) {
     (void)state;
     struct optix *p = optix_new("myprog", "Test program");
-    struct optix_option *opt = optix_add_option(
-        p, 'H', "Help", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Show help", NULL);
+    struct optix_option *opt = optix_add_option(p, 'H', "Help", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Show help", NULL);
     optix_option_set_action(opt, OPTIX_HELP);
     const char *argv[] = {"myprog", "-H"};
 
@@ -337,8 +317,7 @@ static void test_help_action_prints_nothing_and_continues(void **state) {
 static void test_version_action_prints_and_continues(void **state) {
     (void)state;
     struct optix *p = optix_new("myprog", "Test program");
-    struct optix_option *opt = optix_add_option(
-        p, 0, "version", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Show version", NULL);
+    struct optix_option *opt = optix_add_option(p, 0, "version", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Show version", NULL);
     optix_option_set_action(opt, OPTIX_VERSION);
     const char *argv[] = {"myprog", "--version"};
 
@@ -362,8 +341,7 @@ static void test_custom_usage_is_ignored(void **state) {
     (void)state;
     struct optix *p = optix_new("myprog", "Test program");
     optix_set_usage(p, "CUSTOM-USAGE-TOKEN [ARGS]");
-    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                     "Verbose", "verbose");
+    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose", "verbose");
 
     char *out = capture_output(optix_print_usage, p);
     assert_non_null(out);

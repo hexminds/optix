@@ -21,25 +21,22 @@ int main(int argc, const char **argv) {
     struct optix *parser = optix_new("enums", "Enum choices demo");
 
     /* Color enum with choices */
-    struct optix_option *color =
-        optix_add_option(parser, 'c', "color", OPTIX_NARGS_1, OPTIX_TYPE_ENUM,
-                         "Color scheme (red, green, blue, auto)", "color");
+    struct optix_option *color = optix_add_option(parser, 'c', "color", OPTIX_NARGS_1, OPTIX_TYPE_ENUM,
+                                                  "Color scheme (red, green, blue, auto)", "color");
     const char *colors[] = {"red", "green", "blue", "auto"};
     optix_option_set_choices(color, colors, 4);
     optix_option_set_default(color, "auto");
 
     /* Log level enum */
-    struct optix_option *log = optix_add_option(
-        parser, 'l', "log-level", OPTIX_NARGS_1, OPTIX_TYPE_ENUM,
-        "Log level (debug, info, warn, error)", "log_level");
+    struct optix_option *log = optix_add_option(parser, 'l', "log-level", OPTIX_NARGS_1, OPTIX_TYPE_ENUM,
+                                                "Log level (debug, info, warn, error)", "log_level");
     const char *levels[] = {"debug", "info", "warn", "error"};
     optix_option_set_choices(log, levels, 4);
     optix_option_set_default(log, "info");
 
     /* Mode enum */
-    struct optix_option *mode =
-        optix_add_option(parser, 'm', "mode", OPTIX_NARGS_1, OPTIX_TYPE_ENUM,
-                         "Operating mode (read, write, append)", "mode");
+    struct optix_option *mode = optix_add_option(parser, 'm', "mode", OPTIX_NARGS_1, OPTIX_TYPE_ENUM,
+                                                 "Operating mode (read, write, append)", "mode");
     const char *modes[] = {"read", "write", "append"};
     optix_option_set_choices(mode, modes, 3);
 

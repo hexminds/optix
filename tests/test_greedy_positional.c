@@ -9,49 +9,35 @@
 /* One flag, one value-taking option, and one greedy positional last. */
 static struct optix *make_star_parser(void) {
     struct optix *p = optix_new("prog", NULL);
-    struct optix_option *v =
-        optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                         "Verbose", "verbose");
+    struct optix_option *v = optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose", "verbose");
     optix_option_set_action(v, OPTIX_STORE_TRUE);
-    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                     "Output", "output");
-    optix_add_positional(p, OPTIX_NARGS_STAR, OPTIX_TYPE_STRING, "Files",
-                         "files");
+    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
+    optix_add_positional(p, OPTIX_NARGS_STAR, OPTIX_TYPE_STRING, "Files", "files");
     return p;
 }
 
 /* Greedy positional plus a declared subcommand with its own positional. */
 static struct optix *make_command_parser(void) {
     struct optix *p = optix_new("prog", NULL);
-    struct optix_option *v =
-        optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                         "Verbose", "verbose");
+    struct optix_option *v = optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose", "verbose");
     optix_option_set_action(v, OPTIX_STORE_TRUE);
-    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                     "Output", "output");
-    optix_add_positional(p, OPTIX_NARGS_STAR, OPTIX_TYPE_STRING, "Files",
-                         "files");
-    struct optix_command *cmd =
-        optix_add_command(p, "commit", "Record changes", NULL);
+    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
+    optix_add_positional(p, OPTIX_NARGS_STAR, OPTIX_TYPE_STRING, "Files", "files");
+    struct optix_command *cmd = optix_add_command(p, "commit", "Record changes", NULL);
     struct optix *sub = optix_command_get_parser(cmd);
-    optix_add_positional(sub, OPTIX_NARGS_1, OPTIX_TYPE_STRING, "File",
-                         "childfile");
+    optix_add_positional(sub, OPTIX_NARGS_1, OPTIX_TYPE_STRING, "File", "childfile");
     return p;
 }
 
 static struct optix *make_plus_parser(void) {
     struct optix *p = optix_new("prog", NULL);
-    struct optix_option *v =
-        optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                         "Verbose", "verbose");
+    struct optix_option *v = optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose", "verbose");
     optix_option_set_action(v, OPTIX_STORE_TRUE);
-    optix_add_positional(p, OPTIX_NARGS_PLUS, OPTIX_TYPE_STRING, "Files",
-                         "files");
+    optix_add_positional(p, OPTIX_NARGS_PLUS, OPTIX_TYPE_STRING, "Files", "files");
     return p;
 }
 
-static void assert_files(struct optix_result *r, size_t count,
-                         const char **values) {
+static void assert_files(struct optix_result *r, size_t count, const char **values) {
     assert_int_equal((int)count, (int)optix_get_count(r, "files"));
     for (size_t i = 0; i < count; i++) {
         assert_string_equal(values[i], optix_get_string_at(r, "files", i));

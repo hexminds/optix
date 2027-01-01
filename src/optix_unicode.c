@@ -29,8 +29,7 @@ size_t optix_utf8_strlen(const char *str) {
             }
             bytes += 3;
         } else if ((*bytes & 0xF8) == 0xF0) {
-            if ((bytes[1] & 0xC0) != 0x80 || (bytes[2] & 0xC0) != 0x80 ||
-                (bytes[3] & 0xC0) != 0x80) {
+            if ((bytes[1] & 0xC0) != 0x80 || (bytes[2] & 0xC0) != 0x80 || (bytes[3] & 0xC0) != 0x80) {
                 bytes++;
                 continue;
             }

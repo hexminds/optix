@@ -77,8 +77,7 @@ OPTIX_API const char *optix_i18n_get(const char *key);
  *
  * @thread_safety Not thread-safe. The translation table is global state.
  */
-OPTIX_API int optix_i18n_set(const char *locale, const char *key,
-                             const char *translation);
+OPTIX_API int optix_i18n_set(const char *locale, const char *key, const char *translation);
 
 /** @brief Message key for "help" text. */
 #define OPTIX_MSG_HELP "help"

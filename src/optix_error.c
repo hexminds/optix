@@ -3,19 +3,18 @@
 
 #include "optix_internal.h"
 
-static const char *error_strings[] = {
-    "success",
-    "unknown error",
-    "missing required argument",
-    "unexpected argument",
-    "invalid value",
-    "too many arguments",
-    "ambiguous option",
-    "conflicting options",
-    "out of memory",
-    "invalid configuration",
-    "abbreviated option",
-    "option must be the first letter of its word"};
+static const char *error_strings[] = {"success",
+                                      "unknown error",
+                                      "missing required argument",
+                                      "unexpected argument",
+                                      "invalid value",
+                                      "too many arguments",
+                                      "ambiguous option",
+                                      "conflicting options",
+                                      "out of memory",
+                                      "invalid configuration",
+                                      "abbreviated option",
+                                      "option must be the first letter of its word"};
 
 #define ERROR_COUNT (sizeof(error_strings) / sizeof(error_strings[0]))
 
@@ -26,8 +25,8 @@ const char *optix_error_string(optix_error_code code) {
     return "unknown error";
 }
 
-void optix_set_error(struct optix_result *result, optix_error_code code,
-                     const char *message, const optix_allocator *alloc) {
+void optix_set_error(struct optix_result *result, optix_error_code code, const char *message,
+                     const optix_allocator *alloc) {
     if (!result)
         return;
     optix_free_internal(result->error_message, alloc);

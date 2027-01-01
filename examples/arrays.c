@@ -21,18 +21,15 @@ int main(int argc, const char **argv) {
     struct optix *parser = optix_new("arrays", "Multi-value arguments demo");
 
     /* Positional: zero or more files */
-    optix_add_positional(parser, OPTIX_NARGS_STAR, OPTIX_TYPE_STRING,
-                         "Input files", "files");
+    optix_add_positional(parser, OPTIX_NARGS_STAR, OPTIX_TYPE_STRING, "Input files", "files");
 
     /* -I: append each occurrence */
-    struct optix_option *includes =
-        optix_add_option(parser, 'I', "include", OPTIX_NARGS_1,
-                         OPTIX_TYPE_STRING, "Include path", "includes");
+    struct optix_option *includes
+        = optix_add_option(parser, 'I', "include", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Include path", "includes");
     optix_option_set_action(includes, OPTIX_APPEND);
 
     /* --tag: nargs=? (zero or one) */
-    optix_add_option(parser, 't', "tag", OPTIX_NARGS_QUESTION,
-                     OPTIX_TYPE_STRING, "Optional tag", "tag");
+    optix_add_option(parser, 't', "tag", OPTIX_NARGS_QUESTION, OPTIX_TYPE_STRING, "Optional tag", "tag");
 
     struct optix_result *result = optix_parse(parser, argc, argv);
 

@@ -49,8 +49,7 @@ extern "C" {
  * @thread_safety Not thread-safe. The parser must not be accessed by
  *                other threads during this call.
  */
-OPTIX_API struct optix_result *optix_parse(struct optix *parser, int argc,
-                                           const char **argv);
+OPTIX_API struct optix_result *optix_parse(struct optix *parser, int argc, const char **argv);
 
 /**
  * @brief Free a parse result and all associated resources.
@@ -88,8 +87,7 @@ OPTIX_API void optix_result_free(struct optix_result *result);
  * @thread_safety Safe to read concurrently, provided the result is not
  *                being modified.
  */
-OPTIX_API bool optix_was_given(const struct optix_result *result,
-                               const char *dest);
+OPTIX_API bool optix_was_given(const struct optix_result *result, const char *dest);
 
 /**
  * @brief Get a string value from the parse result.
@@ -103,8 +101,7 @@ OPTIX_API bool optix_was_given(const struct optix_result *result,
  * @thread_safety Safe to read concurrently, provided the result is not
  *                being modified.
  */
-OPTIX_API const char *optix_get_string(const struct optix_result *result,
-                                       const char *dest);
+OPTIX_API const char *optix_get_string(const struct optix_result *result, const char *dest);
 
 /**
  * @brief Get an integer value from the parse result.
@@ -117,8 +114,7 @@ OPTIX_API const char *optix_get_string(const struct optix_result *result,
  * @thread_safety Safe to read concurrently, provided the result is not
  *                being modified.
  */
-OPTIX_API int optix_get_int(const struct optix_result *result,
-                            const char *dest);
+OPTIX_API int optix_get_int(const struct optix_result *result, const char *dest);
 
 /**
  * @brief Get an unsigned integer value from the parse result.
@@ -131,8 +127,7 @@ OPTIX_API int optix_get_int(const struct optix_result *result,
  * @thread_safety Safe to read concurrently, provided the result is not
  *                being modified.
  */
-OPTIX_API unsigned int optix_get_uint(const struct optix_result *result,
-                                      const char *dest);
+OPTIX_API unsigned int optix_get_uint(const struct optix_result *result, const char *dest);
 
 /**
  * @brief Get a float value from the parse result.
@@ -145,8 +140,7 @@ OPTIX_API unsigned int optix_get_uint(const struct optix_result *result,
  * @thread_safety Safe to read concurrently, provided the result is not
  *                being modified.
  */
-OPTIX_API float optix_get_float(const struct optix_result *result,
-                                const char *dest);
+OPTIX_API float optix_get_float(const struct optix_result *result, const char *dest);
 
 /**
  * @brief Get a double value from the parse result.
@@ -159,8 +153,7 @@ OPTIX_API float optix_get_float(const struct optix_result *result,
  * @thread_safety Safe to read concurrently, provided the result is not
  *                being modified.
  */
-OPTIX_API double optix_get_double(const struct optix_result *result,
-                                  const char *dest);
+OPTIX_API double optix_get_double(const struct optix_result *result, const char *dest);
 
 /**
  * @brief Get a boolean value from the parse result.
@@ -173,8 +166,7 @@ OPTIX_API double optix_get_double(const struct optix_result *result,
  * @thread_safety Safe to read concurrently, provided the result is not
  *                being modified.
  */
-OPTIX_API bool optix_get_bool(const struct optix_result *result,
-                              const char *dest);
+OPTIX_API bool optix_get_bool(const struct optix_result *result, const char *dest);
 
 /**
  * @brief Get an enum string value from the parse result.
@@ -188,8 +180,7 @@ OPTIX_API bool optix_get_bool(const struct optix_result *result,
  * @thread_safety Safe to read concurrently, provided the result is not
  *                being modified.
  */
-OPTIX_API const char *optix_get_enum(const struct optix_result *result,
-                                     const char *dest);
+OPTIX_API const char *optix_get_enum(const struct optix_result *result, const char *dest);
 
 /** @} */ /* end of value_access group */
 
@@ -211,8 +202,7 @@ OPTIX_API const char *optix_get_enum(const struct optix_result *result,
  * @thread_safety Safe to read concurrently, provided the result is not
  *                being modified.
  */
-OPTIX_API size_t optix_get_count(const struct optix_result *result,
-                                 const char *dest);
+OPTIX_API size_t optix_get_count(const struct optix_result *result, const char *dest);
 
 /**
  * @brief Get a string value at a specific index for a multi-value destination.
@@ -228,8 +218,7 @@ OPTIX_API size_t optix_get_count(const struct optix_result *result,
  * @thread_safety Safe to read concurrently, provided the result is not
  *                being modified.
  */
-OPTIX_API const char *optix_get_string_at(const struct optix_result *result,
-                                          const char *dest, size_t index);
+OPTIX_API const char *optix_get_string_at(const struct optix_result *result, const char *dest, size_t index);
 
 /**
  * @brief Get an integer value at a specific index for a multi-value
@@ -245,8 +234,7 @@ OPTIX_API const char *optix_get_string_at(const struct optix_result *result,
  * @thread_safety Safe to read concurrently, provided the result is not
  *                being modified.
  */
-OPTIX_API int optix_get_int_at(const struct optix_result *result,
-                               const char *dest, size_t index);
+OPTIX_API int optix_get_int_at(const struct optix_result *result, const char *dest, size_t index);
 
 /** @} */ /* end of array_access group */
 

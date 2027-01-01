@@ -20,8 +20,7 @@ static const char *opt_dest_name(const struct optix_option *opt) {
 /* Record that a token supplied the option. Defaults, environment values and
  * config-file values do not come through here, so they leave the flag false
  * even though they set a value. */
-static void mark_given(struct optix_result *result,
-                       const struct optix_option *opt) {
+static void mark_given(struct optix_result *result, const struct optix_option *opt) {
     const char *name = opt_dest_name(opt);
     if (!result || name[0] == '\0')
         return;
@@ -30,29 +29,25 @@ static void mark_given(struct optix_result *result,
         val->given = true;
 }
 
-static bool option_name_matches(const char *candidate, const char *name,
-                                size_t name_len, bool exact) {
+static bool option_name_matches(const char *candidate, const char *name, size_t name_len, bool exact) {
     if (!candidate)
         return false;
     size_t candidate_len = strlen(candidate);
     if (exact) {
-        return candidate_len == name_len &&
-               strncmp(candidate, name, name_len) == 0;
+        return candidate_len == name_len && strncmp(candidate, name, name_len) == 0;
     }
     return candidate_len > name_len && strncmp(candidate, name, name_len) == 0;
 }
 
-static int parse_long_option(struct optix *parser, struct optix_result *result,
-                             int argc, const char **argv, int *index);
-static int parse_short_option(struct optix *parser, struct optix_result *result,
-                              int argc, const char **argv, int *index);
-static int parse_positional(struct optix *parser, struct optix_result *result,
-                            int argc, const char **argv, int *index,
+static int parse_long_option(struct optix *parser, struct optix_result *result, int argc, const char **argv,
+                             int *index);
+static int parse_short_option(struct optix *parser, struct optix_result *result, int argc, const char **argv,
+                              int *index);
+static int parse_positional(struct optix *parser, struct optix_result *result, int argc, const char **argv, int *index,
                             size_t *pos, bool positional_only);
 static int apply_defaults(struct optix *parser, struct optix_result *result);
 static int check_required(struct optix *parser, struct optix_result *result);
-static int check_mutex_conflicts(struct optix *parser,
-                                 struct optix_result *result);
+static int check_mutex_conflicts(struct optix *parser, struct optix_result *result);
 
 /* ADR-0005: a token is a short-option cluster only when its first letter names
  * a declared short option. A token that cannot be an option but is entirely a
@@ -123,16 +118,14 @@ static bool token_is_option(struct optix *parser, const char *token) {
  * token as a positional. Returns 0 to keep scanning, 1 once a "--" terminator
  * has been consumed, or -1 on error (the caller must release any response-file
  * buffers and stop). */
-static int dispatch_token(struct optix *parser, struct optix_result *result,
-                          int argc, const char **argv, int *index,
+static int dispatch_token(struct optix *parser, struct optix_result *result, int argc, const char **argv, int *index,
                           size_t *positional_index, bool *positional_seen) {
     const char *arg = argv[*index];
 
     if (optix_streq(arg, "--")) {
         (*index)++;
         while (*index < argc) {
-            if (parse_positional(parser, result, argc, argv, index,
-                                 positional_index, true) != 0) {
+            if (parse_positional(parser, result, argc, argv, index, positional_index, true) != 0) {
                 return -1;
             }
         }
@@ -154,8 +147,7 @@ static int dispatch_token(struct optix *parser, struct optix_result *result,
     }
 
     int before = *index;
-    if (parse_positional(parser, result, argc, argv, index, positional_index,
-                         false) != 0) {
+    if (parse_positional(parser, result, argc, argv, index, positional_index, false) != 0) {
         return -1;
     }
     if (*index != before) {
@@ -164,16 +156,13 @@ static int dispatch_token(struct optix *parser, struct optix_result *result,
     return 0;
 }
 
-static int response_add_token(struct optix *parser, char ***argv, size_t *count,
-                              size_t *capacity, const char *token,
+static int response_add_token(struct optix *parser, char ***argv, size_t *count, size_t *capacity, const char *token,
                               size_t length) {
     const optix_allocator *a = parser->allocator;
 
     if (*count >= *capacity) {
         size_t new_capacity = *capacity == 0 ? 16 : *capacity * 2;
-        char **new_argv =
-            (char **)optix_realloc(*argv, *capacity * sizeof(char *),
-                                   new_capacity * sizeof(char *), a);
+        char **new_argv = (char **)optix_realloc(*argv, *capacity * sizeof(char *), new_capacity * sizeof(char *), a);
         if (!new_argv)
             return -1;
         *argv = new_argv;
@@ -188,8 +177,7 @@ static int response_add_token(struct optix *parser, char ***argv, size_t *count,
     return 0;
 }
 
-optix_error_code optix_load_response_file(struct optix *parser,
-                                          const char *filename, int *out_argc,
+optix_error_code optix_load_response_file(struct optix *parser, const char *filename, int *out_argc,
                                           const char ***out_argv) {
     if (!parser || !filename || !out_argc || !out_argv)
         return OPTIX_ERROR_INVALID_CONFIG;
@@ -226,8 +214,7 @@ optix_error_code optix_load_response_file(struct optix *parser,
 
         if (isspace((unsigned char)c)) {
             if (in_token) {
-                if (response_add_token(parser, &argv, &count, &capacity, token,
-                                       token_length) != 0) {
+                if (response_add_token(parser, &argv, &count, &capacity, token, token_length) != 0) {
                     goto fail;
                 }
                 token_length = 0;
@@ -243,8 +230,7 @@ optix_error_code optix_load_response_file(struct optix *parser,
 
         if (token_length + 1 >= token_capacity) {
             size_t new_capacity = token_capacity * 2;
-            char *new_token =
-                (char *)optix_realloc(token, token_capacity, new_capacity, a);
+            char *new_token = (char *)optix_realloc(token, token_capacity, new_capacity, a);
             if (!new_token)
                 goto fail;
             token = new_token;
@@ -255,8 +241,7 @@ optix_error_code optix_load_response_file(struct optix *parser,
         in_token = true;
     }
 
-    if (in_token && response_add_token(parser, &argv, &count, &capacity, token,
-                                       token_length) != 0) {
+    if (in_token && response_add_token(parser, &argv, &count, &capacity, token, token_length) != 0) {
         goto fail;
     }
 
@@ -277,8 +262,7 @@ fail:
     return OPTIX_ERROR_OUT_OF_MEMORY;
 }
 
-void optix_free_response_file(struct optix *parser, int argc,
-                              const char **argv) {
+void optix_free_response_file(struct optix *parser, int argc, const char **argv) {
     if (!argv)
         return;
 
@@ -289,8 +273,7 @@ void optix_free_response_file(struct optix *parser, int argc,
     optix_free_internal((void *)argv, a);
 }
 
-struct optix_result *optix_parse(struct optix *parser, int argc,
-                                 const char **argv) {
+struct optix_result *optix_parse(struct optix *parser, int argc, const char **argv) {
     if (!parser)
         return NULL;
 
@@ -305,32 +288,26 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
     while (i < argc) {
         const char *arg = argv[i];
 
-        if (parser->fromfile_prefix_chars &&
-            strlen(parser->fromfile_prefix_chars) > 0 &&
-            arg[0] == parser->fromfile_prefix_chars[0]) {
+        if (parser->fromfile_prefix_chars && strlen(parser->fromfile_prefix_chars) > 0
+            && arg[0] == parser->fromfile_prefix_chars[0]) {
             int new_argc = 0;
             const char **new_argv = NULL;
-            optix_error_code rc =
-                optix_load_response_file(parser, arg + 1, &new_argc, &new_argv);
+            optix_error_code rc = optix_load_response_file(parser, arg + 1, &new_argc, &new_argv);
             if (rc != OPTIX_OK) {
                 if (rc == OPTIX_ERROR_OUT_OF_MEMORY) {
-                    optix_set_error(result, OPTIX_ERROR_OUT_OF_MEMORY, NULL,
-                                    result->allocator);
+                    optix_set_error(result, OPTIX_ERROR_OUT_OF_MEMORY, NULL, result->allocator);
                 } else {
                     char msg[512];
-                    snprintf(msg, sizeof(msg),
-                             "unable to open response file '%s'", arg + 1);
-                    optix_set_error(result, OPTIX_ERROR_INVALID_CONFIG, msg,
-                                    result->allocator);
+                    snprintf(msg, sizeof(msg), "unable to open response file '%s'", arg + 1);
+                    optix_set_error(result, OPTIX_ERROR_INVALID_CONFIG, msg, result->allocator);
                 }
                 return result;
             }
             {
                 int j = 0;
                 while (j < new_argc) {
-                    int dispatch_rc =
-                        dispatch_token(parser, result, new_argc, new_argv, &j,
-                                       &positional_index, &positional_seen);
+                    int dispatch_rc
+                        = dispatch_token(parser, result, new_argc, new_argv, &j, &positional_index, &positional_seen);
                     if (dispatch_rc < 0) {
                         optix_free_response_file(parser, new_argc, new_argv);
                         return result;
@@ -349,23 +326,19 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
             struct optix_command *cmd = optix_find_command(parser, arg);
             if (cmd) {
                 if (!cmd->parser) {
-                    optix_set_error(result, OPTIX_ERROR_OUT_OF_MEMORY, NULL,
-                                    parser->allocator);
+                    optix_set_error(result, OPTIX_ERROR_OUT_OF_MEMORY, NULL, parser->allocator);
                     return result;
                 }
 
                 /* Parse remaining args through the subparser */
-                struct optix_result *sub =
-                    optix_parse(cmd->parser, argc - i, argv + i);
+                struct optix_result *sub = optix_parse(cmd->parser, argc - i, argv + i);
                 if (!sub) {
-                    optix_set_error(result, OPTIX_ERROR_OUT_OF_MEMORY, NULL,
-                                    parser->allocator);
+                    optix_set_error(result, OPTIX_ERROR_OUT_OF_MEMORY, NULL, parser->allocator);
                     return result;
                 }
 
                 const optix_allocator *alloc = result->allocator;
-                const bool transfer_values =
-                    optix_allocators_equal(result->allocator, sub->allocator);
+                const bool transfer_values = optix_allocators_equal(result->allocator, sub->allocator);
 
                 for (size_t si = 0; si < sub->value_count; si++) {
                     optix_value *source = &sub->values[si];
@@ -373,13 +346,10 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
                         continue;
 
                     if (transfer_values) {
-                        optix_value *dest =
-                            optix_result_find(result, source->key);
+                        optix_value *dest = optix_result_find(result, source->key);
                         if (!dest) {
                             if (optix_result_reserve(result, 1) != 0) {
-                                optix_set_error(result,
-                                                OPTIX_ERROR_OUT_OF_MEMORY, NULL,
-                                                alloc);
+                                optix_set_error(result, OPTIX_ERROR_OUT_OF_MEMORY, NULL, alloc);
                                 optix_free_result(sub);
                                 return result;
                             }
@@ -389,10 +359,8 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
                             optix_free_internal(dest->key, alloc);
                             optix_free_internal(dest->string_value, alloc);
                             if (dest->array_values) {
-                                for (size_t ai = 0; ai < dest->array_count;
-                                     ai++) {
-                                    optix_free_internal(dest->array_values[ai],
-                                                        alloc);
+                                for (size_t ai = 0; ai < dest->array_count; ai++) {
+                                    optix_free_internal(dest->array_values[ai], alloc);
                                 }
                                 optix_free_internal(dest->array_values, alloc);
                             }
@@ -402,11 +370,9 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
                         continue;
                     }
 
-                    optix_value *dest =
-                        optix_result_get_or_create(result, source->key);
+                    optix_value *dest = optix_result_get_or_create(result, source->key);
                     if (!dest || optix_value_copy(dest, source, alloc) != 0) {
-                        optix_set_error(result, OPTIX_ERROR_OUT_OF_MEMORY, NULL,
-                                        alloc);
+                        optix_set_error(result, OPTIX_ERROR_OUT_OF_MEMORY, NULL, alloc);
                         optix_free_result(sub);
                         return result;
                     }
@@ -419,8 +385,7 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
                         result->error_message = sub->error_message;
                         sub->error_message = NULL;
                     } else {
-                        result->error_message =
-                            optix_strdup(sub->error_message, alloc);
+                        result->error_message = optix_strdup(sub->error_message, alloc);
                     }
                 }
 
@@ -434,8 +399,7 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
             }
         }
 
-        int rc = dispatch_token(parser, result, argc, argv, &i,
-                                &positional_index, &positional_seen);
+        int rc = dispatch_token(parser, result, argc, argv, &i, &positional_index, &positional_seen);
         if (rc < 0) {
             return result;
         }
@@ -456,8 +420,7 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
         if (greedy->nargs == OPTIX_NARGS_PLUS) {
             optix_value *val = optix_result_find(result, opt_dest_name(greedy));
             if (!val || val->array_count == 0) {
-                optix_set_error(result, OPTIX_ERROR_MISSING_ARGUMENT,
-                                "at least one argument required",
+                optix_set_error(result, OPTIX_ERROR_MISSING_ARGUMENT, "at least one argument required",
                                 parser->allocator);
                 return result;
             }
@@ -480,8 +443,8 @@ struct optix_result *optix_parse(struct optix *parser, int argc,
     return result;
 }
 
-static int parse_long_option(struct optix *parser, struct optix_result *result,
-                             int argc, const char **argv, int *index) {
+static int parse_long_option(struct optix *parser, struct optix_result *result, int argc, const char **argv,
+                             int *index) {
     const char *arg = argv[*index];
     const char *option_str = arg + 2;
 
@@ -497,14 +460,12 @@ static int parse_long_option(struct optix *parser, struct optix_result *result,
         if (!candidate->long_name)
             continue;
 
-        if (option_name_matches(candidate->long_name, option_str, name_len,
-                                true)) {
+        if (option_name_matches(candidate->long_name, option_str, name_len, true)) {
             opt = &parser->options[i];
             match_count = 0;
             break;
         }
-        if (option_name_matches(candidate->long_name, option_str, name_len,
-                                false)) {
+        if (option_name_matches(candidate->long_name, option_str, name_len, false)) {
             if (match_count < 64) {
                 matches[match_count] = &parser->options[i];
             }
@@ -516,8 +477,7 @@ static int parse_long_option(struct optix *parser, struct optix_result *result,
         /* ADR-0002: warn but never apply a value for an abbreviated name.
          * Size the buffer from the actual match count and name lengths
          * instead of a fixed stack buffer so the message is never truncated. */
-        const char *prog =
-            (parser->prog && *parser->prog) ? parser->prog : "optix";
+        const char *prog = (parser->prog && *parser->prog) ? parser->prog : "optix";
         optix_error_code code;
         int printed_len = name_len > (size_t)INT_MAX ? INT_MAX : (int)name_len;
 
@@ -531,23 +491,19 @@ static int parse_long_option(struct optix *parser, struct optix_result *result,
 
         char *msg = optix_malloc(cap, parser->allocator);
         if (!msg) {
-            optix_set_error(result, OPTIX_ERROR_OUT_OF_MEMORY, NULL,
-                            parser->allocator);
+            optix_set_error(result, OPTIX_ERROR_OUT_OF_MEMORY, NULL, parser->allocator);
             return -1;
         }
 
         if (match_count == 1) {
-            snprintf(msg, cap, "option '--%.*s' is abbreviated; use '--%s'",
-                     printed_len, option_str, matches[0]->long_name);
+            snprintf(msg, cap, "option '--%.*s' is abbreviated; use '--%s'", printed_len, option_str,
+                     matches[0]->long_name);
             code = OPTIX_ERROR_ABBREVIATED_OPTION;
         } else {
-            size_t pos = (size_t)snprintf(
-                msg, cap,
-                "option '--%.*s' is ambiguous; possibilities: ", printed_len,
-                option_str);
+            size_t pos
+                = (size_t)snprintf(msg, cap, "option '--%.*s' is ambiguous; possibilities: ", printed_len, option_str);
             for (size_t k = 0; k < match_count && k < 64; k++) {
-                pos += (size_t)snprintf(msg + pos, cap - pos, "%s'--%s'",
-                                        k ? ", " : "", matches[k]->long_name);
+                pos += (size_t)snprintf(msg + pos, cap - pos, "%s'--%s'", k ? ", " : "", matches[k]->long_name);
             }
             code = OPTIX_ERROR_AMBIGUOUS_OPTION;
         }
@@ -563,9 +519,8 @@ static int parse_long_option(struct optix *parser, struct optix_result *result,
         int takes_value = 0;
         for (size_t k = 0; k < match_count && k < 64; k++) {
             const struct optix_option *m = matches[k];
-            if (!(m->nargs == OPTIX_NARGS_0 || m->action == OPTIX_STORE_TRUE ||
-                  m->action == OPTIX_STORE_FALSE || m->action == OPTIX_COUNT ||
-                  m->action == OPTIX_HELP || m->action == OPTIX_VERSION)) {
+            if (!(m->nargs == OPTIX_NARGS_0 || m->action == OPTIX_STORE_TRUE || m->action == OPTIX_STORE_FALSE
+                  || m->action == OPTIX_COUNT || m->action == OPTIX_HELP || m->action == OPTIX_VERSION)) {
                 takes_value = 1;
                 break;
             }
@@ -586,8 +541,7 @@ static int parse_long_option(struct optix *parser, struct optix_result *result,
         for (size_t i = 0; i < parser->option_count; i++) {
             if (!parser->options[i].long_name)
                 continue;
-            int dist = optix_levenshtein_distance(option_str,
-                                                  parser->options[i].long_name);
+            int dist = optix_levenshtein_distance(option_str, parser->options[i].long_name);
             if (dist >= 0 && (best_distance < 0 || dist < best_distance)) {
                 best_distance = dist;
                 best_match = parser->options[i].long_name;
@@ -595,9 +549,7 @@ static int parse_long_option(struct optix *parser, struct optix_result *result,
         }
 
         if (best_match && best_distance <= 3) {
-            snprintf(msg, sizeof(msg),
-                     "unknown option '%s', did you mean '%s'?", option_str,
-                     best_match);
+            snprintf(msg, sizeof(msg), "unknown option '%s', did you mean '%s'?", option_str, best_match);
         } else {
             snprintf(msg, sizeof(msg), "unknown option '%s'", option_str);
         }
@@ -623,16 +575,12 @@ static int parse_long_option(struct optix *parser, struct optix_result *result,
         return 0;
     }
 
-    if (opt->nargs == OPTIX_NARGS_0 || opt->action == OPTIX_STORE_TRUE ||
-        opt->action == OPTIX_STORE_FALSE || opt->action == OPTIX_COUNT ||
-        opt->action == OPTIX_HELP || opt->action == OPTIX_VERSION) {
+    if (opt->nargs == OPTIX_NARGS_0 || opt->action == OPTIX_STORE_TRUE || opt->action == OPTIX_STORE_FALSE
+        || opt->action == OPTIX_COUNT || opt->action == OPTIX_HELP || opt->action == OPTIX_VERSION) {
         if (value) {
             char msg[256];
-            snprintf(msg, sizeof(msg),
-                     "option '--%s' does not take an argument",
-                     opt->long_name ? opt->long_name : "");
-            optix_set_error(result, OPTIX_ERROR_UNEXPECTED_ARGUMENT, msg,
-                            parser->allocator);
+            snprintf(msg, sizeof(msg), "option '--%s' does not take an argument", opt->long_name ? opt->long_name : "");
+            optix_set_error(result, OPTIX_ERROR_UNEXPECTED_ARGUMENT, msg, parser->allocator);
             return -1;
         }
         int ret = optix_action_perform(opt, value, result);
@@ -649,9 +597,7 @@ static int parse_long_option(struct optix *parser, struct optix_result *result,
         if (!value) {
             (*index)++;
             if (*index >= argc) {
-                optix_set_error(result, OPTIX_ERROR_MISSING_ARGUMENT,
-                                "option requires an argument",
-                                parser->allocator);
+                optix_set_error(result, OPTIX_ERROR_MISSING_ARGUMENT, "option requires an argument", parser->allocator);
                 return -1;
             }
             value = argv[*index];
@@ -667,8 +613,8 @@ static int parse_long_option(struct optix *parser, struct optix_result *result,
     return 0;
 }
 
-static int parse_short_option(struct optix *parser, struct optix_result *result,
-                              int argc, const char **argv, int *index) {
+static int parse_short_option(struct optix *parser, struct optix_result *result, int argc, const char **argv,
+                              int *index) {
     const char *arg = argv[*index];
     const char *p = arg + 1;
 
@@ -680,8 +626,7 @@ static int parse_short_option(struct optix *parser, struct optix_result *result,
         if (!opt) {
             char msg[128];
             snprintf(msg, sizeof(msg), "unknown option '-%c'", short_name);
-            optix_set_error(result, OPTIX_ERROR_UNKNOWN, msg,
-                            parser->allocator);
+            optix_set_error(result, OPTIX_ERROR_UNKNOWN, msg, parser->allocator);
             return -1;
         }
 
@@ -696,8 +641,7 @@ static int parse_short_option(struct optix *parser, struct optix_result *result,
                          "optional-argument option '-%c' must be the first "
                          "option letter of its word",
                          short_name);
-                optix_set_error(result, OPTIX_ERROR_OPTION_NOT_STANDALONE, msg,
-                                parser->allocator);
+                optix_set_error(result, OPTIX_ERROR_OPTION_NOT_STANDALONE, msg, parser->allocator);
                 return -1;
             }
             const char *value = NULL;
@@ -717,15 +661,12 @@ static int parse_short_option(struct optix *parser, struct optix_result *result,
             return 0;
         }
 
-        if (opt->nargs == OPTIX_NARGS_0 || opt->action == OPTIX_STORE_TRUE ||
-            opt->action == OPTIX_STORE_FALSE || opt->action == OPTIX_COUNT ||
-            opt->action == OPTIX_HELP || opt->action == OPTIX_VERSION) {
+        if (opt->nargs == OPTIX_NARGS_0 || opt->action == OPTIX_STORE_TRUE || opt->action == OPTIX_STORE_FALSE
+            || opt->action == OPTIX_COUNT || opt->action == OPTIX_HELP || opt->action == OPTIX_VERSION) {
             if (*p == '=') {
                 char msg[128];
-                snprintf(msg, sizeof(msg),
-                         "option '-%c' does not take an argument", short_name);
-                optix_set_error(result, OPTIX_ERROR_UNEXPECTED_ARGUMENT, msg,
-                                parser->allocator);
+                snprintf(msg, sizeof(msg), "option '-%c' does not take an argument", short_name);
+                optix_set_error(result, OPTIX_ERROR_UNEXPECTED_ARGUMENT, msg, parser->allocator);
                 return -1;
             }
             int ret = optix_action_perform(opt, NULL, result);
@@ -750,8 +691,7 @@ static int parse_short_option(struct optix *parser, struct optix_result *result,
             } else {
                 (*index)++;
                 if (*index >= argc) {
-                    optix_set_error(result, OPTIX_ERROR_MISSING_ARGUMENT,
-                                    "option requires an argument",
+                    optix_set_error(result, OPTIX_ERROR_MISSING_ARGUMENT, "option requires an argument",
                                     parser->allocator);
                     return -1;
                 }
@@ -770,12 +710,10 @@ static int parse_short_option(struct optix *parser, struct optix_result *result,
     return 0;
 }
 
-static int parse_positional(struct optix *parser, struct optix_result *result,
-                            int argc, const char **argv, int *index,
+static int parse_positional(struct optix *parser, struct optix_result *result, int argc, const char **argv, int *index,
                             size_t *pos, bool positional_only) {
     if (*pos >= parser->positional_count) {
-        optix_set_error(result, OPTIX_ERROR_UNEXPECTED_ARGUMENT,
-                        "unexpected positional argument", parser->allocator);
+        optix_set_error(result, OPTIX_ERROR_UNEXPECTED_ARGUMENT, "unexpected positional argument", parser->allocator);
         return -1;
     }
 
@@ -823,23 +761,20 @@ static int parse_positional(struct optix *parser, struct optix_result *result,
     }
 }
 
-static int apply_default_value(struct optix *parser, struct optix_option *opt,
-                               const char *value, struct optix_result *result) {
+static int apply_default_value(struct optix *parser, struct optix_option *opt, const char *value,
+                               struct optix_result *result) {
     if (optix_action_perform(opt, value, result) != 0) {
         if (result->error_code == OPTIX_OK) {
             char msg[256];
-            snprintf(msg, sizeof(msg), "invalid default value for '%s'",
-                     opt_dest_name(opt));
-            optix_set_error(result, OPTIX_ERROR_INVALID_VALUE, msg,
-                            parser->allocator);
+            snprintf(msg, sizeof(msg), "invalid default value for '%s'", opt_dest_name(opt));
+            optix_set_error(result, OPTIX_ERROR_INVALID_VALUE, msg, parser->allocator);
         }
         return -1;
     }
     return 0;
 }
 
-static const char *unset_value(struct optix_option *opt,
-                               const optix_value *val) {
+static const char *unset_value(struct optix_option *opt, const optix_value *val) {
     if (val && val->string_value)
         return val->string_value;
     return opt->default_value;
@@ -854,8 +789,7 @@ static int apply_defaults(struct optix *parser, struct optix_result *result) {
         optix_value *val = optix_result_find(result, opt->dest);
         if (!val || !val->is_set) {
             const char *default_val = unset_value(opt, val);
-            if (default_val &&
-                apply_default_value(parser, opt, default_val, result) != 0) {
+            if (default_val && apply_default_value(parser, opt, default_val, result) != 0) {
                 return -1;
             }
         }
@@ -869,8 +803,7 @@ static int apply_defaults(struct optix *parser, struct optix_result *result) {
         optix_value *val = optix_result_find(result, opt->dest);
         if (!val || !val->is_set) {
             const char *default_val = unset_value(opt, val);
-            if (default_val &&
-                apply_default_value(parser, opt, default_val, result) != 0) {
+            if (default_val && apply_default_value(parser, opt, default_val, result) != 0) {
                 return -1;
             }
         }
@@ -888,10 +821,8 @@ static int check_required(struct optix *parser, struct optix_result *result) {
         optix_value *val = optix_result_find(result, opt->dest);
         if (!val || !val->is_set) {
             char msg[256];
-            snprintf(msg, sizeof(msg), "option '%s' is required",
-                     opt->long_name ? opt->long_name : "");
-            optix_set_error(result, OPTIX_ERROR_MISSING_ARGUMENT, msg,
-                            parser->allocator);
+            snprintf(msg, sizeof(msg), "option '%s' is required", opt->long_name ? opt->long_name : "");
+            optix_set_error(result, OPTIX_ERROR_MISSING_ARGUMENT, msg, parser->allocator);
             return -1;
         }
     }
@@ -904,10 +835,8 @@ static int check_required(struct optix *parser, struct optix_result *result) {
         optix_value *val = optix_result_find(result, opt->dest);
         if (!val || !val->is_set) {
             char msg[256];
-            snprintf(msg, sizeof(msg), "positional argument '%s' is required",
-                     opt->dest ? opt->dest : "");
-            optix_set_error(result, OPTIX_ERROR_MISSING_ARGUMENT, msg,
-                            parser->allocator);
+            snprintf(msg, sizeof(msg), "positional argument '%s' is required", opt->dest ? opt->dest : "");
+            optix_set_error(result, OPTIX_ERROR_MISSING_ARGUMENT, msg, parser->allocator);
             return -1;
         }
     }
@@ -915,15 +844,13 @@ static int check_required(struct optix *parser, struct optix_result *result) {
     return 0;
 }
 
-static int check_mutex_conflicts(struct optix *parser,
-                                 struct optix_result *result) {
+static int check_mutex_conflicts(struct optix *parser, struct optix_result *result) {
     for (size_t i = 0; i < parser->mutex_count; i++) {
         struct optix_mutex *mutex = &parser->mutexes[i];
         const char *conflict_name = NULL;
 
         if (optix_mutex_check(mutex, result, &conflict_name) != 0) {
-            optix_set_error(result, OPTIX_ERROR_CONFLICT,
-                            "conflicting options in mutually exclusive group",
+            optix_set_error(result, OPTIX_ERROR_CONFLICT, "conflicting options in mutually exclusive group",
                             parser->allocator);
             return -1;
         }

@@ -16,9 +16,8 @@ static void my_callback(struct optix *parser, void *data) {
 static void test_option_set_callback(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    struct optix_option *opt =
-        optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                         "Verbose", "verbose");
+    struct optix_option *opt
+        = optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose", "verbose");
     optix_option_set_callback(opt, my_callback, NULL);
     const char *argv[] = {"prog", "-v"};
     callback_invoked = 0;
@@ -32,8 +31,7 @@ static void test_option_set_callback(void **state) {
 static void test_short_option(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 'v', NULL, OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose",
-                     "verbose");
+    optix_add_option(p, 'v', NULL, OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose", "verbose");
     const char *argv[] = {"prog", "-v"};
     struct optix_result *r = optix_parse(p, 2, argv);
     assert_non_null(r);
@@ -45,8 +43,7 @@ static void test_short_option(void **state) {
 static void test_long_option(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 0, "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose",
-                     "verbose");
+    optix_add_option(p, 0, "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose", "verbose");
     const char *argv[] = {"prog", "--verbose"};
     struct optix_result *r = optix_parse(p, 2, argv);
     assert_non_null(r);
@@ -58,8 +55,7 @@ static void test_long_option(void **state) {
 static void test_short_option_with_value(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                     "Output file", "output");
+    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output file", "output");
     const char *argv[] = {"prog", "-o", "file.txt"};
     struct optix_result *r = optix_parse(p, 3, argv);
     assert_non_null(r);
@@ -74,8 +70,7 @@ static void test_short_option_with_value(void **state) {
 static void test_long_option_with_value(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                     "Output file", "output");
+    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output file", "output");
     const char *argv[] = {"prog", "--output", "file.txt"};
     struct optix_result *r = optix_parse(p, 3, argv);
     assert_non_null(r);
@@ -88,8 +83,7 @@ static void test_long_option_with_value(void **state) {
 static void test_long_option_equals_syntax(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                     "Output", "output");
+    optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
     const char *argv[] = {"prog", "--output=file.txt"};
     struct optix_result *r = optix_parse(p, 2, argv);
     assert_non_null(r);
@@ -102,12 +96,9 @@ static void test_long_option_equals_syntax(void **state) {
 static void test_combined_short_flags(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                     "Verbose", "verbose");
-    optix_add_option(p, 'd', "debug", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Debug",
-                     "debug");
-    optix_add_option(p, 'f', "force", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Force",
-                     "force");
+    optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose", "verbose");
+    optix_add_option(p, 'd', "debug", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Debug", "debug");
+    optix_add_option(p, 'f', "force", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Force", "force");
     const char *argv[] = {"prog", "-vdf"};
     struct optix_result *r = optix_parse(p, 2, argv);
     assert_non_null(r);
@@ -119,8 +110,7 @@ static void test_combined_short_flags(void **state) {
 static void test_int_option(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 'c', "count", OPTIX_NARGS_1, OPTIX_TYPE_INT, "Count",
-                     "count");
+    optix_add_option(p, 'c', "count", OPTIX_NARGS_1, OPTIX_TYPE_INT, "Count", "count");
     const char *argv[] = {"prog", "-c", "42"};
     struct optix_result *r = optix_parse(p, 3, argv);
     assert_int_equal(OPTIX_OK, optix_result_error_code(r));
@@ -132,8 +122,7 @@ static void test_int_option(void **state) {
 static void test_int_option_long(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 'c', "count", OPTIX_NARGS_1, OPTIX_TYPE_INT, "Count",
-                     "count");
+    optix_add_option(p, 'c', "count", OPTIX_NARGS_1, OPTIX_TYPE_INT, "Count", "count");
     const char *argv[] = {"prog", "--count", "100"};
     struct optix_result *r = optix_parse(p, 3, argv);
     assert_int_equal(OPTIX_OK, optix_result_error_code(r));
@@ -145,8 +134,7 @@ static void test_int_option_long(void **state) {
 static void test_negative_int_option(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 'o', "offset", OPTIX_NARGS_1, OPTIX_TYPE_INT, "Offset",
-                     "offset");
+    optix_add_option(p, 'o', "offset", OPTIX_NARGS_1, OPTIX_TYPE_INT, "Offset", "offset");
     const char *argv[] = {"prog", "-o", "-5"};
     struct optix_result *r = optix_parse(p, 3, argv);
     assert_int_equal(OPTIX_OK, optix_result_error_code(r));
@@ -158,10 +146,8 @@ static void test_negative_int_option(void **state) {
 static void test_multiple_options(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 'n', "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Name",
-                     "name");
-    optix_add_option(p, 'a', "age", OPTIX_NARGS_1, OPTIX_TYPE_INT, "Age",
-                     "age");
+    optix_add_option(p, 'n', "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Name", "name");
+    optix_add_option(p, 'a', "age", OPTIX_NARGS_1, OPTIX_TYPE_INT, "Age", "age");
     const char *argv[] = {"prog", "-n", "Alice", "-a", "30"};
     struct optix_result *r = optix_parse(p, 5, argv);
     assert_int_equal(OPTIX_OK, optix_result_error_code(r));
@@ -174,8 +160,7 @@ static void test_multiple_options(void **state) {
 static void test_option_with_default(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    struct optix_option *opt = optix_add_option(
-        p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
+    struct optix_option *opt = optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
     optix_option_set_default(opt, "default.txt");
     const char *argv[] = {"prog"};
     struct optix_result *r = optix_parse(p, 1, argv);
@@ -188,8 +173,7 @@ static void test_option_with_default(void **state) {
 static void test_option_override_default(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    struct optix_option *opt = optix_add_option(
-        p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
+    struct optix_option *opt = optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
     optix_option_set_default(opt, "default.txt");
     const char *argv[] = {"prog", "-o", "custom.txt"};
     struct optix_result *r = optix_parse(p, 3, argv);
@@ -202,8 +186,7 @@ static void test_option_override_default(void **state) {
 static void test_short_only_option(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 'x', NULL, OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Extra",
-                     "x");
+    optix_add_option(p, 'x', NULL, OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Extra", "x");
     const char *argv[] = {"prog", "-x"};
     struct optix_result *r = optix_parse(p, 2, argv);
     assert_int_equal(OPTIX_OK, optix_result_error_code(r));
@@ -214,8 +197,7 @@ static void test_short_only_option(void **state) {
 static void test_long_only_option(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 0, "extra", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Extra",
-                     "extra");
+    optix_add_option(p, 0, "extra", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Extra", "extra");
     const char *argv[] = {"prog", "--extra", "val"};
     struct optix_result *r = optix_parse(p, 3, argv);
     assert_int_equal(OPTIX_OK, optix_result_error_code(r));
@@ -227,18 +209,15 @@ static void test_long_only_option(void **state) {
 static void test_long_flag_rejects_equals_value(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    struct optix_option *opt =
-        optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                         "Verbose", "verbose");
+    struct optix_option *opt
+        = optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose", "verbose");
     optix_option_set_action(opt, OPTIX_STORE_TRUE);
     const char *argv[] = {"prog", "--verbose=1"};
     struct optix_result *r = optix_parse(p, 2, argv);
     assert_non_null(r);
-    assert_int_equal(OPTIX_ERROR_UNEXPECTED_ARGUMENT,
-                     optix_result_error_code(r));
+    assert_int_equal(OPTIX_ERROR_UNEXPECTED_ARGUMENT, optix_result_error_code(r));
     assert_non_null(optix_result_error(r));
-    assert_string_equal("option '--verbose' does not take an argument",
-                        optix_result_error(r));
+    assert_string_equal("option '--verbose' does not take an argument", optix_result_error(r));
     assert_false(optix_was_given(r, "verbose"));
     optix_result_free(r);
     optix_free(p);
@@ -247,18 +226,15 @@ static void test_long_flag_rejects_equals_value(void **state) {
 static void test_long_flag_rejects_empty_equals(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    struct optix_option *opt =
-        optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                         "Verbose", "verbose");
+    struct optix_option *opt
+        = optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose", "verbose");
     optix_option_set_action(opt, OPTIX_STORE_TRUE);
     const char *argv[] = {"prog", "--verbose="};
     struct optix_result *r = optix_parse(p, 2, argv);
     assert_non_null(r);
-    assert_int_equal(OPTIX_ERROR_UNEXPECTED_ARGUMENT,
-                     optix_result_error_code(r));
+    assert_int_equal(OPTIX_ERROR_UNEXPECTED_ARGUMENT, optix_result_error_code(r));
     assert_non_null(optix_result_error(r));
-    assert_string_equal("option '--verbose' does not take an argument",
-                        optix_result_error(r));
+    assert_string_equal("option '--verbose' does not take an argument", optix_result_error(r));
     assert_false(optix_was_given(r, "verbose"));
     optix_result_free(r);
     optix_free(p);
@@ -267,9 +243,8 @@ static void test_long_flag_rejects_empty_equals(void **state) {
 static void test_long_flag_bare_form(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    struct optix_option *opt =
-        optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                         "Verbose", "verbose");
+    struct optix_option *opt
+        = optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose", "verbose");
     optix_option_set_action(opt, OPTIX_STORE_TRUE);
     const char *argv[] = {"prog", "--verbose"};
     struct optix_result *r = optix_parse(p, 2, argv);
@@ -284,18 +259,15 @@ static void test_long_flag_bare_form(void **state) {
 static void test_short_flag_rejects_equals_value(void **state) {
     (void)state;
     struct optix *p = optix_new("prog", NULL);
-    struct optix_option *opt =
-        optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                         "Verbose", "verbose");
+    struct optix_option *opt
+        = optix_add_option(p, 'v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose", "verbose");
     optix_option_set_action(opt, OPTIX_STORE_TRUE);
     const char *argv[] = {"prog", "-v=1"};
     struct optix_result *r = optix_parse(p, 2, argv);
     assert_non_null(r);
-    assert_int_equal(OPTIX_ERROR_UNEXPECTED_ARGUMENT,
-                     optix_result_error_code(r));
+    assert_int_equal(OPTIX_ERROR_UNEXPECTED_ARGUMENT, optix_result_error_code(r));
     assert_non_null(optix_result_error(r));
-    assert_string_equal("option '-v' does not take an argument",
-                        optix_result_error(r));
+    assert_string_equal("option '-v' does not take an argument", optix_result_error(r));
     assert_false(optix_was_given(r, "verbose"));
     optix_result_free(r);
     optix_free(p);

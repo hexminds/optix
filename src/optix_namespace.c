@@ -11,8 +11,7 @@ struct optix_result *optix_result_new(struct optix *parser) {
         return NULL;
 
     const optix_allocator *a = parser->allocator;
-    struct optix_result *result =
-        (struct optix_result *)optix_calloc(1, sizeof(*result), a);
+    struct optix_result *result = (struct optix_result *)optix_calloc(1, sizeof(*result), a);
     if (!result)
         return NULL;
 
@@ -35,8 +34,7 @@ struct optix_result *optix_result_new(struct optix *parser) {
     }
 
     result->value_capacity = capacity;
-    result->values = (optix_value *)optix_calloc(result->value_capacity,
-                                                 sizeof(optix_value), a);
+    result->values = (optix_value *)optix_calloc(result->value_capacity, sizeof(optix_value), a);
 
     if (!result->values) {
         optix_free_internal(result, a);
@@ -86,21 +84,18 @@ int optix_result_reserve(struct optix_result *result, size_t extra) {
     const optix_allocator *a = result->allocator;
     size_t old_size = result->value_capacity * sizeof(optix_value);
     size_t new_size = new_cap * sizeof(optix_value);
-    optix_value *new_vals =
-        (optix_value *)optix_realloc(result->values, old_size, new_size, a);
+    optix_value *new_vals = (optix_value *)optix_realloc(result->values, old_size, new_size, a);
     if (!new_vals) {
         return -1;
     }
 
-    memset(new_vals + result->value_capacity, 0,
-           (new_cap - result->value_capacity) * sizeof(optix_value));
+    memset(new_vals + result->value_capacity, 0, (new_cap - result->value_capacity) * sizeof(optix_value));
     result->values = new_vals;
     result->value_capacity = new_cap;
     return 0;
 }
 
-optix_value *optix_result_get_or_create(struct optix_result *result,
-                                        const char *key) {
+optix_value *optix_result_get_or_create(struct optix_result *result, const char *key) {
     if (!result || !key)
         return NULL;
 
@@ -123,8 +118,7 @@ optix_value *optix_result_get_or_create(struct optix_result *result,
     return val;
 }
 
-int optix_value_copy(optix_value *dst, const optix_value *src,
-                     const optix_allocator *alloc) {
+int optix_value_copy(optix_value *dst, const optix_value *src, const optix_allocator *alloc) {
     if (!dst || !src)
         return -1;
 
@@ -139,8 +133,7 @@ int optix_value_copy(optix_value *dst, const optix_value *src,
     }
 
     if (src->array_count > 0) {
-        new_array =
-            (char **)optix_calloc(src->array_count, sizeof(char *), alloc);
+        new_array = (char **)optix_calloc(src->array_count, sizeof(char *), alloc);
         if (!new_array) {
             optix_free_internal(new_string, alloc);
             return -1;
@@ -180,24 +173,19 @@ int optix_value_copy(optix_value *dst, const optix_value *src,
     return 0;
 }
 
-void optix_result_free(struct optix_result *result) {
-    optix_free_result(result);
-}
+void optix_result_free(struct optix_result *result) { optix_free_result(result); }
 
 bool optix_was_given(const struct optix_result *result, const char *dest) {
     if (!result || !dest)
         return false;
-    const optix_value *val =
-        optix_result_find((struct optix_result *)result, dest);
+    const optix_value *val = optix_result_find((struct optix_result *)result, dest);
     return val != NULL && val->given;
 }
 
-const char *optix_get_string(const struct optix_result *result,
-                             const char *dest) {
+const char *optix_get_string(const struct optix_result *result, const char *dest) {
     if (!result || !dest)
         return NULL;
-    const optix_value *val =
-        optix_result_find((struct optix_result *)result, dest);
+    const optix_value *val = optix_result_find((struct optix_result *)result, dest);
     if (!val || !val->is_set)
         return NULL;
     return val->string_value;
@@ -206,19 +194,16 @@ const char *optix_get_string(const struct optix_result *result,
 int optix_get_int(const struct optix_result *result, const char *dest) {
     if (!result || !dest)
         return 0;
-    const optix_value *val =
-        optix_result_find((struct optix_result *)result, dest);
+    const optix_value *val = optix_result_find((struct optix_result *)result, dest);
     if (!val || !val->is_set)
         return 0;
     return val->int_value;
 }
 
-unsigned int optix_get_uint(const struct optix_result *result,
-                            const char *dest) {
+unsigned int optix_get_uint(const struct optix_result *result, const char *dest) {
     if (!result || !dest)
         return 0;
-    const optix_value *val =
-        optix_result_find((struct optix_result *)result, dest);
+    const optix_value *val = optix_result_find((struct optix_result *)result, dest);
     if (!val || !val->is_set)
         return 0;
     return val->uint_value;
@@ -227,8 +212,7 @@ unsigned int optix_get_uint(const struct optix_result *result,
 float optix_get_float(const struct optix_result *result, const char *dest) {
     if (!result || !dest)
         return 0.0f;
-    const optix_value *val =
-        optix_result_find((struct optix_result *)result, dest);
+    const optix_value *val = optix_result_find((struct optix_result *)result, dest);
     if (!val || !val->is_set)
         return 0.0f;
     return val->float_value;
@@ -237,8 +221,7 @@ float optix_get_float(const struct optix_result *result, const char *dest) {
 double optix_get_double(const struct optix_result *result, const char *dest) {
     if (!result || !dest)
         return 0.0;
-    const optix_value *val =
-        optix_result_find((struct optix_result *)result, dest);
+    const optix_value *val = optix_result_find((struct optix_result *)result, dest);
     if (!val || !val->is_set)
         return 0.0;
     return val->double_value;
@@ -247,23 +230,20 @@ double optix_get_double(const struct optix_result *result, const char *dest) {
 bool optix_get_bool(const struct optix_result *result, const char *dest) {
     if (!result || !dest)
         return false;
-    const optix_value *val =
-        optix_result_find((struct optix_result *)result, dest);
+    const optix_value *val = optix_result_find((struct optix_result *)result, dest);
     if (!val || !val->is_set)
         return false;
     return val->bool_value;
 }
 
-const char *optix_get_enum(const struct optix_result *result,
-                           const char *dest) {
+const char *optix_get_enum(const struct optix_result *result, const char *dest) {
     return optix_get_string(result, dest);
 }
 
 size_t optix_get_count(const struct optix_result *result, const char *dest) {
     if (!result || !dest)
         return 0;
-    const optix_value *val =
-        optix_result_find((struct optix_result *)result, dest);
+    const optix_value *val = optix_result_find((struct optix_result *)result, dest);
     if (!val || !val->is_set)
         return 0;
     if (val->array_values)
@@ -271,12 +251,10 @@ size_t optix_get_count(const struct optix_result *result, const char *dest) {
     return val->string_value ? 1 : 0;
 }
 
-const char *optix_get_string_at(const struct optix_result *result,
-                                const char *dest, size_t index) {
+const char *optix_get_string_at(const struct optix_result *result, const char *dest, size_t index) {
     if (!result || !dest)
         return NULL;
-    const optix_value *val =
-        optix_result_find((struct optix_result *)result, dest);
+    const optix_value *val = optix_result_find((struct optix_result *)result, dest);
     if (!val || !val->is_set)
         return NULL;
     if (val->array_values && index < val->array_count) {
@@ -288,8 +266,7 @@ const char *optix_get_string_at(const struct optix_result *result,
     return NULL;
 }
 
-int optix_get_int_at(const struct optix_result *result, const char *dest,
-                     size_t index) {
+int optix_get_int_at(const struct optix_result *result, const char *dest, size_t index) {
     const char *str = optix_get_string_at(result, dest, index);
     if (!str)
         return 0;

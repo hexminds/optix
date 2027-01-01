@@ -16,12 +16,9 @@ static void optix_default_free(void *ptr, void *user_data) {
     free(ptr);
 }
 
-static optix_allocator global_default_allocator = {optix_default_alloc,
-                                                   optix_default_free, NULL};
+static optix_allocator global_default_allocator = {optix_default_alloc, optix_default_free, NULL};
 
-const optix_allocator *optix_default_allocator(void) {
-    return &global_default_allocator;
-}
+const optix_allocator *optix_default_allocator(void) { return &global_default_allocator; }
 
 void optix_set_default_allocator(const optix_allocator *allocator) {
     if (allocator) {
@@ -40,12 +37,10 @@ const optix_allocator *optix_resolve_allocator(const optix_allocator *alloc) {
     return &global_default_allocator;
 }
 
-bool optix_allocators_equal(const optix_allocator *a,
-                            const optix_allocator *b) {
+bool optix_allocators_equal(const optix_allocator *a, const optix_allocator *b) {
     const optix_allocator *left = optix_resolve_allocator(a);
     const optix_allocator *right = optix_resolve_allocator(b);
-    return left->alloc == right->alloc && left->free == right->free &&
-           left->user_data == right->user_data;
+    return left->alloc == right->alloc && left->free == right->free && left->user_data == right->user_data;
 }
 
 void *optix_alloc(size_t size) {
@@ -88,8 +83,7 @@ void *optix_calloc(size_t count, size_t size, const optix_allocator *alloc) {
     return ptr;
 }
 
-void *optix_realloc(void *ptr, size_t old_size, size_t new_size,
-                    const optix_allocator *alloc) {
+void *optix_realloc(void *ptr, size_t old_size, size_t new_size, const optix_allocator *alloc) {
     const optix_allocator *a = optix_resolve_allocator(alloc);
 
     if (!ptr) {

@@ -5,19 +5,17 @@
 
 #include <string.h>
 
-struct optix_group *optix_add_group(struct optix *parser, const char *title,
-                                    const char *description) {
+struct optix_group *optix_add_group(struct optix *parser, const char *title, const char *description) {
     if (!parser)
         return NULL;
 
     const optix_allocator *a = parser->allocator;
 
     if (parser->group_count >= parser->group_capacity) {
-        size_t new_cap =
-            parser->group_capacity == 0 ? 4 : parser->group_capacity * 2;
-        struct optix_group *new_groups = (struct optix_group *)optix_realloc(
-            parser->groups, parser->group_capacity * sizeof(struct optix_group),
-            new_cap * sizeof(struct optix_group), a);
+        size_t new_cap = parser->group_capacity == 0 ? 4 : parser->group_capacity * 2;
+        struct optix_group *new_groups
+            = (struct optix_group *)optix_realloc(parser->groups, parser->group_capacity * sizeof(struct optix_group),
+                                                  new_cap * sizeof(struct optix_group), a);
         if (!new_groups)
             return NULL;
         parser->groups = new_groups;
@@ -31,8 +29,7 @@ struct optix_group *optix_add_group(struct optix *parser, const char *title,
     group->title = optix_strdup(title, a);
     group->description = optix_strdup(description, a);
     group->option_capacity = 4;
-    group->options = (struct optix_option **)optix_calloc(
-        group->option_capacity, sizeof(struct optix_option *), a);
+    group->options = (struct optix_option **)optix_calloc(group->option_capacity, sizeof(struct optix_option *), a);
 
     if (!group->title || !group->options) {
         optix_free_internal(group->title, a);
@@ -45,8 +42,7 @@ struct optix_group *optix_add_group(struct optix *parser, const char *title,
     return group;
 }
 
-void optix_group_add_option(struct optix_group *group,
-                            struct optix_option *option) {
+void optix_group_add_option(struct optix_group *group, struct optix_option *option) {
     if (!group || !option)
         return;
 
@@ -55,8 +51,7 @@ void optix_group_add_option(struct optix_group *group,
     if (group->option_count >= group->option_capacity) {
         size_t new_cap = group->option_capacity * 2;
         struct optix_option **new_opts = (struct optix_option **)optix_realloc(
-            group->options,
-            group->option_capacity * sizeof(struct optix_option *),
+            group->options, group->option_capacity * sizeof(struct optix_option *),
             new_cap * sizeof(struct optix_option *), a);
         if (!new_opts)
             return;

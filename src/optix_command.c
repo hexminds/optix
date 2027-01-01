@@ -8,8 +8,7 @@
 struct optix *optix_new(const char *prog, const char *description);
 void optix_free(struct optix *parser);
 
-struct optix_command *optix_add_command(struct optix *parser, const char *name,
-                                        const char *help,
+struct optix_command *optix_add_command(struct optix *parser, const char *name, const char *help,
                                         optix_callback_fn callback) {
     if (!parser || !name)
         return NULL;
@@ -17,11 +16,9 @@ struct optix_command *optix_add_command(struct optix *parser, const char *name,
     const optix_allocator *a = parser->allocator;
 
     if (parser->command_count >= parser->command_capacity) {
-        size_t new_cap =
-            parser->command_capacity == 0 ? 4 : parser->command_capacity * 2;
+        size_t new_cap = parser->command_capacity == 0 ? 4 : parser->command_capacity * 2;
         struct optix_command *new_cmds = (struct optix_command *)optix_realloc(
-            parser->commands,
-            parser->command_capacity * sizeof(struct optix_command),
+            parser->commands, parser->command_capacity * sizeof(struct optix_command),
             new_cap * sizeof(struct optix_command), a);
         if (!new_cmds)
             return NULL;
@@ -60,14 +57,12 @@ struct optix *optix_command_get_parser(struct optix_command *command) {
     return command->parser;
 }
 
-struct optix_command *optix_find_command(struct optix *parser,
-                                         const char *name) {
+struct optix_command *optix_find_command(struct optix *parser, const char *name) {
     if (!parser || !name)
         return NULL;
 
     for (size_t i = 0; i < parser->command_count; i++) {
-        if (parser->commands[i].name &&
-            optix_streq(parser->commands[i].name, name)) {
+        if (parser->commands[i].name && optix_streq(parser->commands[i].name, name)) {
             return &parser->commands[i];
         }
     }

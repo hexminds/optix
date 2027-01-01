@@ -9,10 +9,8 @@
 /* Parser A: -t (optional argument) plus a greedy positional list. */
 static struct optix *make_greedy_parser(void) {
     struct optix *p = optix_new("prog", NULL);
-    optix_add_option(p, 't', "tag", OPTIX_NARGS_QUESTION, OPTIX_TYPE_STRING,
-                     "Tag", "tag");
-    optix_add_positional(p, OPTIX_NARGS_STAR, OPTIX_TYPE_STRING, "Files",
-                         "files");
+    optix_add_option(p, 't', "tag", OPTIX_NARGS_QUESTION, OPTIX_TYPE_STRING, "Tag", "tag");
+    optix_add_positional(p, OPTIX_NARGS_STAR, OPTIX_TYPE_STRING, "Files", "files");
     return p;
 }
 
@@ -120,8 +118,7 @@ static void test_dashdash_overflow_still_diagnosed(void **state) {
     struct optix *p = make_single_parser();
     const char *argv[] = {"prog", "--", "a", "b"};
     struct optix_result *r = optix_parse(p, 4, argv);
-    assert_int_equal(OPTIX_ERROR_UNEXPECTED_ARGUMENT,
-                     optix_result_error_code(r));
+    assert_int_equal(OPTIX_ERROR_UNEXPECTED_ARGUMENT, optix_result_error_code(r));
     optix_result_free(r);
     optix_free(p);
 }
