@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.56
+version: 1.57
 status: Accepted
 owner: maintainers
 last_reviewed: 2027-01-01
@@ -74,7 +74,7 @@ source_of_truth: true
 | 2026-12-13 | INV-07 locale test | Added `test_negative_decimal_locale_independent` to `tests/test_negative_positional.c`: sets a comma-decimal locale, proves it took effect, and asserts `-1.5` still parses as a positional. Skips when no comma-decimal locale is installed. `test_negative_positional` 14/14; Debug/Release CTest 33/33; `578183c`. |
 | 2026-12-15 | ADR-0015 / TC-035 | Pruned Optix on `dev` to core C99/C11 CLI parsing, `optix_i18n`, and `optix init`: removed 12 `.c`/`.cpp` modules, 13 public headers, 13 tests, 5 examples, and Meson/xmake/Conan/vcpkg/pkg-config mirrors; moved `@file` response-file loader into `optix_parser.c` and updated `optix init` C++ template to `<optix/optix.h>`. Debug/Release CTest 20/20 (`OPTIX_WERROR=ON`), `check_optix_init.py` 13/13. |
 | 2027-01-01 | TC-036 / TC-037 | Fast-forwarded `master` to `dev` (`8f0d538`); ignored `.ai/inbox/*`; replaced `LICENSE` with Apache-2.0, added `NOTICE`, `tools/check_copyright.py`, SPDX headers on 72 owned files, and the tri-repo Python gate baseline. |
-| 2027-01-01 | TC-038–043 / ADR-0016 | Processed seven `matum` handoff memos: moved task cards, bug ledger and development log to `tracking/`; added `README.zh-Hans.md`, removed third-party sponsor badges, aligned SPDX headers (Copyright-first + blank lines, 76 files) and `setup-node@v7`; added `ADR-0016` (macOS arm64 in scope, native verification pending); added the four-element tech-selection gate and `check_docs.py` selftest cases; fixed BUG-023; synced `README.md` and `docs/development/operations.md` with ADR-0015 (CMake only, 10 examples, 20 CTest entries). `verify.py` 12/12 green; uncommitted on `master`. |
+| 2027-01-01 | TC-038–043 / ADR-0016 | Processed seven `matum` handoff memos: moved task cards, bug ledger and development log to `tracking/`; added `README.zh-Hans.md`, removed third-party sponsor badges, aligned SPDX headers (Copyright-first + blank lines, 76 files) and `setup-node@v7`; added `ADR-0016` (macOS arm64 in scope, native verification pending); added the four-element tech-selection gate and `check_docs.py` selftest cases; fixed BUG-023; synced `README.md` and `docs/development/operations.md` with ADR-0015 (CMake only, 10 examples, 20 CTest entries). `verify.py` 12/12 green; committed as `27e14df` (not pushed). |
 
 ## Key facts (basis for planning)
 
@@ -90,7 +90,7 @@ source_of_truth: true
 
 1. Sync the VitePress user docs under `docs/guide/`, `docs/api/`, and `docs/examples/` with ADR-0015 (they still describe removed modules and mirrors).
 2. Add an explicit architecture check and an observed native macOS `arm64` green CI run to close `ADR-0016`'s pending verification.
-3. Review and commit the uncommitted TC-038–043 batch on `master` (no push without authorization).
+3. Push `27e14df` to `origin/master` only after explicit authorization.
 4. For product changes, start with `AGENTS.md` §2, `docs/process/ai-workflow.md` §3, and `docs/development/README.md`.
 
 ## Open items
@@ -100,7 +100,7 @@ source_of_truth: true
 | macOS arm64 verification | `ADR-0016` Accepted: `arm64` in scope, native CI verification pending; `x86_64` compatibility target; `.github/` uses `macos-latest` with no Intel label or x86_64 hardcode | `docs/adr/0016-macos-arm64-supported-target.md` |
 | Remote CI observation | `actions/setup-node@v7` and `macos-latest` verified statically only; remote `ci`/`docs` runs not observable locally | `.github/workflows/` |
 | VitePress user docs drift | `docs/guide/`, `docs/api/`, and `docs/examples/` still describe ADR-0015 removed modules and mirrors; `README.md` and `docs/development/operations.md` were synced on 2027-01-01 | `docs/guide/`, `docs/api/`, `docs/examples/` |
-| Commit authorization | TC-038–043 and tracking/ relocation are uncommitted on `master` by user instruction; earlier commits are authoritative in `git log` | `AGENTS.md` §9 |
+| Commit state | TC-038–043 batch committed as `27e14df` on `master` (not pushed); earlier commits are authoritative in `git log` | `AGENTS.md` §9 |
 | Prose width | Fluid; `--optix-content-max` in `theme/custom.css` can cap it | Decision needed from the user |
 | Bug ledger | BUG-001 through BUG-023 closed; BUG-023 fixed `.ai/inbox/` CJK false failures in `check_docs.py` | `tracking/bug-log.md` |
 | Historical completed work | Baseline docs, CTest baseline (20/20 post-prune), mirror experiments, abbreviation contract (TC-002/003), allocator work (TC-007/009/010), INV-01/07 fixes (BUG-020/021/022) are recorded in the append-only chronicle | `tracking/development-log.md`, `tracking/task-cards/` |

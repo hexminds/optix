@@ -795,7 +795,7 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Added tests**: `tools/check_copyright.py --selftest` (3 new negative cases: shebang blank line, header blank line, reversed order); `tools/check_docs.py --selftest` (3 new negative cases: missing tech-selection reference, missing element, fewer than two fenced code blocks, plus N/A exemption baseline); CJK inbox fixture.
 - **Commands and results**: `python tools/check_copyright.py` red stage 76 errors before rewrite, green 0 errors after; `python tools/verify.py --gates-only` 11/11 passed; `python tools/gen_ai_index.py` regenerated 3 indexes (43 cards, 44 sessions); `git grep -n "uses:" -- .github/` shows `setup-node@v7` and no deprecated Intel macOS runner labels.
 - **Open issues**: native macOS `arm64` CI verification pending; remote `ci`/`docs` workflow runs cannot be observed locally; `README.md` and `docs/development/operations.md` still contain stale feature/mirror/test-count claims from before ADR-0015 that need a separate INV-01 sync batch; receipts to `matum/.ai/inbox/` were not written (cross-repo zero-write default) and are provided in the conversation instead.
-- **Commit hash**: uncommitted on `master` (awaiting user commit authorization per `AGENTS.md` §9).
+- **Commit hash**: `27e14df` on `master` (not pushed; record-sync commit follows).
 
 ### Supplement (2027-01-01T22:15:41+08:00) - README and operations INV-01 sync
 
@@ -803,3 +803,4 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Scope**: `README.md`, `README.zh-Hans.md`, `docs/development/operations.md`, `docs/development-status.md`. No code or test change.
 - **Commands and results**: `python tools/verify.py` 12/12 passed; `git diff --check` clean.
 - **Open issues**: VitePress user docs (`docs/guide/`, `docs/api/`, `docs/examples/`) still describe removed modules and mirrors; recorded in `docs/development-status.md` Next steps and Open items.
+- **Commit**: included in `27e14df` (not pushed).
