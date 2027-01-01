@@ -383,7 +383,7 @@ prog --count abc
 # optix: OPTIX_TYPE_INT rejects it with OPTIX_ERROR_INVALID_VALUE
 ```
 
-optix 还支持必填选项、枚举、范围校验、环境变量回退、配置文件、响应文件、子命令，以及 help/JSON/manpage 输出；这些都需要 `getopt` 应用自行实现。
+optix 还支持必填选项、枚举、范围校验、响应文件、子命令与可选的帮助输出；这些都需要 `getopt` 应用自行实现。
 
 ## 替换 getopt 循环
 
@@ -397,7 +397,6 @@ optix 还支持必填选项、枚举、范围校验、环境变量回退、配�
 | `getopt` 返回 `'?'` 或 `':'` | `optix_result_error_code()` 和 `optix_result_error()` |
 | 手工处理重复选项 | `OPTIX_APPEND` 或 `OPTIX_COUNT` |
 | 手工范围检查 | `OPTIX_TYPE_*`、枚举、校验器 |
-| `getenv()` 回退 | `optix_option_set_env()` 和 `optix_load_config()` |
 | 手写 usage 文本 | `optix_print_help()`（可选；不会自动生成 `-h`） |
 | 第二次解析前重置 `optind = 1` | 每次解析一个结果，无需重置 |
 

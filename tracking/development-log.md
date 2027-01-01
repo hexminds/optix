@@ -828,3 +828,11 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: `gh run view 53154512307` shows conclusion success with `macOS Clang (arm64 native)` success; `python tools/verify.py` 12/12 passed.
 - **Open issues**: none for this item; VitePress user-doc sync remains the open backlog item.
 - **Commit hash**: uncommitted on `master` (record-sync commit follows).
+
+### Supplement (2027-01-01T23:20:00+08:00) - TC-046: VitePress user docs synced with ADR-0015
+
+- **Changes**: deleted 52 user-doc pages in EN+zh pairs for removed modules (guide: batch, color, config-files, env-vars, json, lazy, manpage, plugin, shell-completion, thread, validators; api: batch, color, completion, config, json, lazy, manpage, plugin, thread, validator-extra, validators; examples: cpp, env-config, validators); pruned stale usage-guide sections (8 validators, 14 env/config, 16 completion, 18.1 opt-in arena, 19 colored output, 20 thread safety, 21 lazy defaults, 22 batch registration, 23 JSON export, 24 manpage, 26 custom types, 27 C++ wrapper) plus the pkg-config snippet, C++ wrapper sentence, stray C++ code chunk, and stale limitation bullets; removed dead sidebar entries in `docs/.vitepress/config.ts` and `locales/zh-Hans.ts`; fixed stale prose in argparse/getopt comparisons, `api/options`, `api/overview` module table, `internals` source tree, `advanced` config-test section, and 6 dead `./validators` links; README Response Files link retargeted to usage-guide.
+- **Scope**: user docs and VitePress config only; no code, API, or CLI change. Locale parity preserved (all deletions symmetric EN/zh). Note: env-var and config-file support turned out to be removed entirely from the parser (`optix_set_env_prefix`, `optix_option_set_env`, `optix_load_config` absent), so those pages went too.
+- **Commands and results**: `npx vitepress build` complete (6.7s fail first pass on dead links, green after fixes); `python tools/check_docs.py` ok (45 docs, 188 links, 53 localized pages); `python tools/verify.py` 12/12 passed.
+- **Open issues**: remote `Deploy Docs` run to be observed after push.
+- **Commit hash**: uncommitted on `master` (record-sync commit follows).

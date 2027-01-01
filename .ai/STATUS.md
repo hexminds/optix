@@ -4,7 +4,7 @@
 
 ## Overview
 
-- **Task cards**: 45 (Complete 1, Confirmed 2, Done 41, Unknown 1)
+- **Task cards**: 46 (Complete 1, Confirmed 3, Done 41, Unknown 1)
 - **Sessions**: 45 (latest: [SESSION-20270101-02](sessions/SESSION-20270101-02.md))
 - **ADRs**: 16
 - **Open bugs**: 0
@@ -15,16 +15,17 @@
 | --- | --- | --- | --- |
 | [TC-033](../tracking/task-cards/TC-033-cpp-wrapper-group-validator.md) | Confirmed | L2 | Implement the C++ Group option creation and validator callbacks |
 | [TC-044](../tracking/task-cards/TC-044-macos-arm64-native-check.md) | Confirmed | L1 | TC-044 — Explicit native arm64 architecture check for the macOS CI job |
+| [TC-046](../tracking/task-cards/TC-046-vitepress-docs-sync.md) | Confirmed | L2 | TC-046 — Sync VitePress user docs with ADR-0015 |
 
 ## Recent 5 Task Cards
 
 | Card | Status | Level | Created | Title |
 | --- | --- | --- | --- | --- |
+| [TC-046](../tracking/task-cards/TC-046-vitepress-docs-sync.md) | Confirmed | L2 | 2027-01-01T23:05:00+08:00 | TC-046 — Sync VitePress user docs with ADR-0015 |
 | [TC-045](../tracking/task-cards/TC-045-repair-master-ci.md) | Complete | L1 | 2027-01-01T22:47:51+08:00 | TC-045 — Repair master CI failures blocking ADR-0016 native arm64 verification |
 | [TC-044](../tracking/task-cards/TC-044-macos-arm64-native-check.md) | Confirmed | L1 | 2027-01-01T22:29:54+08:00 | TC-044 — Explicit native arm64 architecture check for the macOS CI job |
 | [TC-043](../tracking/task-cards/TC-043-tech-selection-sync.md) | Done | L2 | 2027-01-01 | Synchronize Accepted ADRs with the technology selection document via a gate |
 | [TC-042](../tracking/task-cards/TC-042-macos-arm64-scope.md) | Done | L2 | 2027-01-01 | Align platform scope documents with ADR-0016 macOS arm64 decision |
-| [TC-041](../tracking/task-cards/TC-041-ci-actions-macos.md) | Done | L1 | 2027-01-01 | Upgrade setup-node to v7 and audit macOS runner architecture assumptions |
 
 ## Recent 5 Sessions
 

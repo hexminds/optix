@@ -165,5 +165,4 @@ int main(int argc, const char **argv) {
 ## 下一步
 
 - [类型](./types) —— 可用的数据类型
-- [校验器](./validators) —— 自定义校验逻辑
 - [API：选项](../api/options) —— 完整 API 参考

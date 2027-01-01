@@ -53,7 +53,7 @@ An option registered with `OPTIX_NARGS_QUESTION` takes its value from the same a
 | `-I =path` | `"=path"` | `"=path"` |
 
 - The option must be the first option letter of its word. `-vt` and `-vta` fail with `OPTIX_ERROR_OPTION_NOT_STANDALONE`, because both readings of such a word are valid.
-- `optix_was_given()` reports whether a token supplied a destination, which separates "no value" from "never supplied". Defaults, lazy defaults, environment variables, and config-file values never count as given.
+- `optix_was_given()` reports whether a token supplied a destination, which separates "no value" from "never supplied". Defaults never count as given.
 
 Anything after a bare `--` is a positional value, including `-t`, `-5`, and `--tag=x`. The terminator ends option scanning for the rest of that command line, or for the rest of a response file that contains it.
 
@@ -138,15 +138,6 @@ void optix_option_set_callback(struct optix_option *option,
 ```
 
 Set a callback function.
-
-### `optix_option_set_validator`
-
-```c
-void optix_option_set_validator(struct optix_option *option,
-                                   optix_validate_fn validator);
-```
-
-Set a custom validator.
 
 ## Example
 

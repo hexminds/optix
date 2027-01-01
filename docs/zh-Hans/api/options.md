@@ -53,7 +53,7 @@ struct optix_option *optix_add_option(
 | `-I =path` | `"=path"` | `"=path"` |
 
 - 该选项必须是所在词中的第一个选项字母。`-vt` 与 `-vta` 会报 `OPTIX_ERROR_OPTION_NOT_STANDALONE`，因为这类词存在两种都成立的读法。
-- `optix_was_given()` 报告目标是否由命令行 token 提供，用于区分「无值」与「从未给出」；默认值、惰性默认、环境变量与配置文件的值都不算「给出」。
+- `optix_was_given()` 报告目标是否由命令行 token 提供，用于区分「无值」与「从未给出」；默认值不算「给出」。
 
 单独的 `--` 之后的任何内容都按位置参数处理，包括 `-t`、`-5` 与 `--tag=x`。该终止符结束当前命令行的选项扫描；若出现在响应文件中，则结束该文件中后续内容的选项扫描。
 
@@ -138,15 +138,6 @@ void optix_option_set_callback(struct optix_option *option,
 ```
 
 设置回调函数。
-
-### `optix_option_set_validator`
-
-```c
-void optix_option_set_validator(struct optix_option *option,
-                                   optix_validate_fn validator);
-```
-
-设置自定义校验器。
 
 ## 示例
 

@@ -24,8 +24,6 @@ src/
 ├── optix_format.c      # Help output formatting
 ├── optix_error.c       # Error handling
 ├── optix_memory.c      # Custom allocator support
-├── optix_config.c      # Config file loading
-├── optix_complete.c    # Shell completion generation
 ├── optix_unicode.c     # UTF-8 support
 ├── optix_version.c     # Version information
 ├── optix_internal.c    # Internal utilities

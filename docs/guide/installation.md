@@ -81,9 +81,6 @@ clean:
 	rm -f myapp
 ```
 
-## Method 5: Meson
-
-```ini
 # meson.build
 project('myapp', 'c', version: '1.0')
 
@@ -137,3 +134,4 @@ arm-none-eabi-gcc -o myapp main.c src/optix.c -Iinclude
 
 - [Quick Start](./quick-start) - Build your first CLI app
 - [Parser](./parser) - Learn about parser configuration
+

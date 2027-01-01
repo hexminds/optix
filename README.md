@@ -46,7 +46,7 @@
 | **Subcommands** | Git-style nested command hierarchy with sub-parsers. | https://hexminds.github.io/optix/guide/subcommands |
 | **Error Handling** | Structured error codes with did-you-mean suggestions. | https://hexminds.github.io/optix/guide/error-handling |
 | **Custom Allocators** | Pluggable allocator interface for embedded systems. | https://hexminds.github.io/optix/guide/custom-allocators |
-| **Response Files** | Expand arguments from `@file` tokens. | https://hexminds.github.io/optix/guide/config-files |
+| **Response Files** | Expand arguments from `@file` tokens. | https://hexminds.github.io/optix/guide/usage-guide |
 | **Unicode** | UTF-8 string support and width handling. | https://hexminds.github.io/optix/guide/unicode |
 | **I18n** | Internationalization support for help text (`optix_i18n`). | https://hexminds.github.io/optix/guide/i18n |
 | **Project Scaffolding** | `tools/optix init` generates layered C/C++ CMake projects. | https://hexminds.github.io/optix/guide/project-scaffolding |

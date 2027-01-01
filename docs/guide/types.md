@@ -165,5 +165,4 @@ int main(int argc, const char **argv) {
 ## Next Steps
 
 - [Actions](./actions) - Custom option behavior
-- [Validators](./validators) - Custom validation logic
 - [API: Options](../api/options) - Complete API reference

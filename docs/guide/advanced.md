@@ -227,34 +227,3 @@ void test_missing_required(void) {
     optix_free(parser);
 }
 ```
-
-### Testing with Temporary Config Files
-
-```c
-void test_config_loading(void) {
-    /* Create temp config file */
-    FILE *f = fopen("test.conf", "w");
-    fprintf(f, "output = result.txt\nverbose = true\n");
-    fclose(f);
-
-    struct optix *parser = optix_new("test", NULL);
-    optix_add_option(parser, 'o', "output", OPTIX_NARGS_1,
-                        OPTIX_TYPE_STRING, NULL, "output");
-    optix_add_option(parser, 'v', "verbose", OPTIX_NARGS_0,
-                        OPTIX_TYPE_NONE, NULL, "verbose");
-
-    optix_error_code err = optix_load_config(parser, "test.conf");
-    assert(err == OPTIX_OK);
-
-    /* Parse without command-line args (uses config values) */
-    const char *argv[] = {"test"};
-    struct optix_result *result = optix_parse(parser, 1, argv);
-
-    assert(strcmp(optix_get_string(result, "output"), "result.txt") == 0);
-    assert(optix_get_bool(result, "verbose") == true);
-
-    optix_result_free(result);
-    optix_free(parser);
-    remove("test.conf");
-}
-```

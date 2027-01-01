@@ -23,28 +23,15 @@ description: 从安装到高级扩展，逐功能给出经过验证的完整示�
   - [5. 类型与取值](#5-类型与取值)
   - [6. 动作](#6-动作)
   - [7. 默认值、必填项与枚举选项](#7-默认值必填项与枚举选项)
-  - [8. 校验器](#8-校验器)
   - [9. 参数组与互斥组](#9-参数组与互斥组)
   - [10. 子命令](#10-子命令)
   - [11. 回调](#11-回调)
   - [帮助、用法与版本输出](#帮助用法与版本输出)
   - [13. 错误处理](#13-错误处理)
-  - [14. 环境变量与配置文件](#14-环境变量与配置文件)
   - [15. 响应文件](#15-响应文件)
-  - [16. Shell 补全](#16-shell-补全)
-    - [只补全完整名称](#只补全完整名称)
   - [17. Unicode](#17-unicode)
   - [18. 自定义分配器](#18-自定义分配器)
-    - [18.1 可选 arena](#181-可选-arena)
-  - [19. 彩色输出](#19-彩色输出)
-  - [20. 线程安全](#20-线程安全)
-  - [21. 惰性默认值](#21-惰性默认值)
-  - [22. 批量注册](#22-批量注册)
-  - [23. JSON 导出](#23-json-导出)
-  - [24. Man Page 生成](#24-man-page-生成)
   - [25. 国际化](#25-国际化)
-  - [26. 自定义类型注册](#26-自定义类型注册)
-  - [27. C++ 封装](#27-c-封装)
   - [28. 版本查询](#28-版本查询)
   - [29. 测试解析器](#29-测试解析器)
   - [30. 当前限制](#30-当前限制)
@@ -82,13 +69,8 @@ target_link_libraries(myapp PRIVATE optix::optix)   # 动态库
 # target_link_libraries(myapp PRIVATE optix::static) # 静态库
 ```
 
-使用 pkg-config：
 
-```bash
-cc myapp.c -o myapp $(pkg-config --cflags --libs optix)
-```
-
-统一头文件是 `<optix/optix.h>`。C++ 封装是独立头文件 `<optix/optix.hpp>`，需要 C++20。
+统一头文件是 `<optix/optix.h>`；C++ 消费方直接以 `extern "C"` 链接包含该头文件。
 
 ## 2. 五步生命周期
 
@@ -461,61 +443,6 @@ int main(int argc, const char **argv)
 # Error: invalid choice 'wrong' (choose from fast, safe, exact)
 ```
 
-## 8. 校验器
-
-校验器签名为 `bool (*)(const char *value, char *error_buf, size_t size)`。内置辅助函数覆盖整数/浮点范围与 glob 风格模式。
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-#include <string.h>
-
-static bool validate_prefix(const char *value, char *error_buf, size_t size)
-{
-  if (strncmp(value, "app-", 4) != 0) {
-    snprintf(error_buf, size, "must start with 'app-'");
-    return false;
-  }
-  return true;
-}
-
-int main(int argc, const char **argv)
-{
-  struct optix *p = optix_new("validators", "Validator demo");
-
-  struct optix_option *name =
-      optix_add_option(p, 'n', "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                       "Name", "name");
-  optix_option_set_validator(name, validate_prefix);
-
-  struct optix_option *level =
-      optix_add_option(p, 'l', "level", OPTIX_NARGS_1, OPTIX_TYPE_INT,
-                       "Level (1-10)", "level");
-  optix_option_set_range_int(level, 1, 10);
-
-  struct optix_option *file =
-      optix_add_option(p, 'f', "file", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                       "Output file (*.txt)", "file");
-  optix_option_set_pattern(file, "*.txt");
-
-  struct optix_result *r = optix_parse(p, argc, argv);
-  if (!r || optix_result_error_code(r) != OPTIX_OK) {
-    if (r) fprintf(stderr, "Error: %s\n", optix_result_error(r));
-    optix_result_free(r);
-    optix_free(p);
-    return 1;
-  }
-  printf("name=%s level=%d file=%s\n",
-         optix_get_string(r, "name"), optix_get_int(r, "level"),
-         optix_get_string(r, "file") ? optix_get_string(r, "file") : "-");
-  optix_result_free(r);
-  optix_free(p);
-  return 0;
-}
-```
-
-```bash
-./validators --name app-a --level 5 --file out.txt
 # name=app-a level=5 file=out.txt
 ./validators --name app-a --level 50 --file out.txt
 # Error: value 50 out of range [1, 10]
@@ -784,49 +711,6 @@ int main(int argc, const char **argv)
 # Error 1 (unknown error): unknown option '--cont', did you mean '--count'?
 ```
 
-## 14. 环境变量与配置文件
-
-环境变量覆盖配置文件的值；命令行参数又覆盖两者。请在冻结解析器之前加载配置。
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-
-int main(int argc, const char **argv)
-{
-  struct optix *p = optix_new("settings", "Env and config demo");
-  optix_set_env_prefix(p, "SETTINGS");
-
-  optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                   "Output file", "output");
-  struct optix_option *t =
-      optix_add_option(p, 't', "timeout", OPTIX_NARGS_1, OPTIX_TYPE_INT,
-                       "Timeout", "timeout");
-  optix_option_set_env(t, "APP_TIMEOUT"); /* 显式名称覆盖前缀推导 */
-
-  if (optix_load_config(p, "settings.conf") != OPTIX_OK) {
-    fprintf(stderr, "Error: cannot load settings.conf\n");
-    optix_free(p);
-    return 1;
-  }
-
-  struct optix_result *r = optix_parse(p, argc, argv);
-  if (!r || optix_result_error_code(r) != OPTIX_OK) {
-    if (r) fprintf(stderr, "Error: %s\n", optix_result_error(r));
-    optix_result_free(r);
-    optix_free(p);
-    return 1;
-  }
-  printf("output=%s timeout=%d\n",
-         optix_get_string(r, "output") ? optix_get_string(r, "output") : "-",
-         optix_get_int(r, "timeout"));
-  optix_result_free(r);
-  optix_free(p);
-  return 0;
-}
-```
-
-```text
 # settings.conf
 output = from-file.txt
 timeout = 10
@@ -891,58 +775,6 @@ a.txt b.txt
 
 `@file` 在 `--` 之前的任意位置都会被展开，包括位置参数值之后。响应文件内部的 token 只作为值或选项处理，不会分发子命令。
 
-## 16. Shell 补全
-
-```c
-#include <optix/optix.h>
-#include <string.h>
-
-int main(int argc, const char **argv)
-{
-  struct optix *p = optix_new("complete", "Completion demo");
-  optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
-
-  if (argc > 2 && strcmp(argv[1], "--completion") == 0) {
-    if (strcmp(argv[2], "zsh") == 0)
-      optix_complete_zsh(p, argc, argv);
-    else if (strcmp(argv[2], "fish") == 0)
-      optix_complete_fish(p, argc, argv);
-    else if (strcmp(argv[2], "powershell") == 0)
-      optix_complete_powershell(p, argc, argv);
-    else
-      optix_complete_bash(p, argc, argv);
-    optix_free(p);
-    return 0;
-  }
-
-  struct optix_result *r = optix_parse(p, argc, argv);
-  optix_result_free(r);
-  optix_free(p);
-  return 0;
-}
-```
-
-```bash
-./complete --completion bash > complete.bash
-source complete.bash
-```
-
-传入 `"bash"`、`"zsh"`、`"fish"` 或 `"powershell"` 即可生成对应脚本。
-
-### 只补全完整名称
-
-解析时绝不应用缩写形式的长选项。只要拼写不是已注册的完整名称，就会向 stderr 打印告警、设置诊断码，并继续解析以便检查后续选项。唯一前缀会设置 `OPTIX_ERROR_ABBREVIATED_OPTION`；多个匹配会设置 `OPTIX_ERROR_AMBIGUOUS_OPTION` 并列出所有候选。请检查 `optix_result_error_code()`，当它不是 `OPTIX_OK` 时不要执行命令。
-
-```c
-const char *matches[16];
-size_t n = optix_complete_matches(p, "--nam", matches, 16);
-/* n == 1, matches[0] == "--name" */
-```
-
-返回的指针仅在下次调用 `optix_complete_matches()` 之前有效；需要长期保存时请自行复制。`completion` 示例把这个辅助函数与告警策略结合起来：
-
-```bash
-./completion --completion --nam
 # --name
 ./completion --completion
 # --name
@@ -1039,241 +871,13 @@ int main(int argc, const char **argv)
 
 默认分配器是全局状态，不是线程安全的。不要在解析器或结果对象仍存活时更换它。本版本中，也不要把自定义默认分配器与全局类型注册表或 i18n 注册表混用（见[当前限制](#_30-当前限制)）。
 
-### 18.1 可选 arena
-
-arena 把解析过程中的分配归入同一个所有权域。与全局分配器不同，它适合在一批工作结束后整体 reset。创建 arena，把它的分配器视图传给库，并在释放所有解析器与结果对象后再销毁它。
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-
-int main(void)
-{
-  optix_arena *arena = optix_arena_create(64 * 1024);
-  optix_set_default_allocator(optix_arena_allocator(arena));
-
-  struct optix *p = optix_new("arena", "Arena demo");
-  optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
-  const char *argv[] = {"arena", "--output", "file.txt"};
-  struct optix_result *r = optix_parse(p, 3, argv);
-  printf("%s\n", optix_get_string(r, "output"));
-
-  optix_result_free(r);
-  optix_free(p);
-  optix_set_default_allocator(NULL);
-  optix_arena_destroy(arena);
-  return 0;
-}
-```
-
-`optix_arena_reset()` 保留一个块，丢弃自创建或上次 reset 以来的全部分配。绝不要在由该 arena 创建的解析器或结果对象仍存活时 reset 或销毁它。arena 不是线程安全的，`free` 回调是空操作。
-
-## 19. 彩色输出
-
-颜色支持需要显式开启，通过 `optix_print_colored()` 写入 ANSI 序列（Windows 上等价序列）。
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-
-int main(void)
-{
-  optix_color_enable(1);
-  printf("enabled=%d\n", optix_color_enabled());
-  optix_print_colored(stdout, "success", OPTIX_COLOR_GREEN);
-  optix_print_colored(stderr, "warning", OPTIX_COLOR_YELLOW);
-  printf("\n");
-  optix_color_enable(0);
-  return 0;
-}
-```
-
-## 20. 线程安全
-
-配置期间解析器不是线程安全的。先冻结，再用 `optix_parse_threadsafe()` 多线程解析；每个线程拥有自己的结果对象。
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-
-int main(int argc, const char **argv)
-{
-  struct optix *p = optix_new("threads", "Frozen parser demo");
-  optix_add_option(p, 'i', "id", OPTIX_NARGS_1, OPTIX_TYPE_INT, "Worker id", "id");
-  optix_freeze(p);
-
-  printf("frozen=%d\n", optix_is_frozen(p));
-  struct optix_result *r = optix_parse_threadsafe(p, argc, argv);
-  if (!r) {
-    printf("parse_threadsafe rejected an unfrozen parser\n");
-    optix_free(p);
-    return 1;
-  }
-  printf("id=%d\n", optix_get_int(r, "id"));
-  optix_result_free(r);
-  return 0;
-}
-```
-
-注意：冻结后 `optix_free()` 不会释放解析器，变更类函数也会变成空操作。如果需要每次运行后清理，请改为每个线程各建一个解析器。
-
-## 21. 惰性默认值
-
-惰性默认值只在命令行没有提供该选项时计算。回调返回的字符串会被 optix 复制进结果。
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-
-static const char *make_default(void *user_data)
-{
-  static char buffer[32];
-  int base = *((int *)user_data);
-  snprintf(buffer, sizeof(buffer), "host-%d", base);
-  return buffer;
-}
-
-int main(int argc, const char **argv)
-{
-  struct optix *p = optix_new("lazy", "Lazy default demo");
-  int base = 7;
-  struct optix_option *host =
-      optix_add_option(p, 'H', "host", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                       "Host name", "host");
-  optix_option_set_lazy_default(host, make_default, &base);
-
-  struct optix_result *r = optix_parse(p, argc, argv);
-  if (!r || optix_result_error_code(r) != OPTIX_OK) {
-    if (r) fprintf(stderr, "Error: %s\n", optix_result_error(r));
-    optix_result_free(r);
-    optix_free(p);
-    return 1;
-  }
-  printf("host=%s\n", optix_get_string(r, "host") ? optix_get_string(r, "host") : "-");
-  optix_result_free(r);
-  optix_free(p);
-  return 0;
-}
-```
-
-```bash
-./lazy
 # host=host-7
 ./lazy --host other
 # host=other
 ```
 
-## 22. 批量注册
-
-`optix_option_def` 可以一次注册多个相似选项。字段顺序为：短名、长名、目标键、帮助、占位符、默认值、nargs、类型、动作、是否必填。
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-
-int main(int argc, const char **argv)
-{
-  struct optix *p = optix_new("batch", "Batch registration demo");
-  optix_option_def defs[] = {
-      {'v', "verbose", "verbose", "Verbose", NULL, NULL,
-       OPTIX_NARGS_0, OPTIX_TYPE_NONE, OPTIX_STORE_TRUE, false},
-      {'q', "quiet", "quiet", "Quiet", NULL, NULL,
-       OPTIX_NARGS_0, OPTIX_TYPE_NONE, OPTIX_STORE_TRUE, false},
-      {'j', "jobs", "jobs", "Parallel jobs", "N", "4",
-       OPTIX_NARGS_1, OPTIX_TYPE_INT, OPTIX_STORE, false},
-  };
-  if (optix_add_options_batch(p, defs, sizeof(defs) / sizeof(defs[0])) != 0) {
-    fprintf(stderr, "Error: batch registration failed\n");
-    optix_free(p);
-    return 1;
-  }
-
-  struct optix_result *r = optix_parse(p, argc, argv);
-  if (!r || optix_result_error_code(r) != OPTIX_OK) {
-    if (r) fprintf(stderr, "Error: %s\n", optix_result_error(r));
-    optix_result_free(r);
-    optix_free(p);
-    return 1;
-  }
-  printf("verbose=%d quiet=%d jobs=%d\n", optix_get_bool(r, "verbose"),
-         optix_get_bool(r, "quiet"), optix_get_int(r, "jobs"));
-  optix_result_free(r);
-  optix_free(p);
-  return 0;
-}
-```
-
-```bash
-./batch -v -j 8
 # verbose=1 quiet=0 jobs=8
 ```
-
-## 23. JSON 导出
-
-可以把解析器 schema 或解析结果导出到 `FILE *`，也可以导出到指定路径。
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-#include <string.h>
-
-int main(int argc, const char **argv)
-{
-  struct optix *p = optix_new("jsondemo", "JSON export demo");
-  optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
-
-  if (argc > 1 && strcmp(argv[1], "--schema") == 0) {
-    optix_export_json_schema(p, stdout);
-    optix_free(p);
-    return 0;
-  }
-
-  struct optix_result *r = optix_parse(p, argc, argv);
-  if (!r || optix_result_error_code(r) != OPTIX_OK) {
-    if (r) fprintf(stderr, "Error: %s\n", optix_result_error(r));
-    optix_result_free(r);
-    optix_free(p);
-    return 1;
-  }
-  optix_export_json_values(r, stdout);
-  printf("\n");
-  optix_result_free(r);
-  optix_free(p);
-  return 0;
-}
-```
-
-```bash
-./jsondemo --schema        # 打印解析器 schema
-./jsondemo --output a.txt  # 把解析结果打印为 JSON
-```
-
-`optix_export_json_schema_file()` 和 `optix_export_json_values_file()` 直接写入路径。
-
-## 24. Man Page 生成
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-
-int main(void)
-{
-  struct optix *p = optix_new("manual", "A tiny command");
-  optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                   "Output file", "output");
-  optix_add_positional(p, OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Input file", "input");
-  optix_generate_manpage(p, stdout);
-  optix_free(p);
-  return 0;
-}
-```
-
-```bash
-./manual > manual.1
-man ./manual.1
-```
-
-`optix_generate_manpage_file(p, "manual.1")` 可直接写入文件。
 
 ## 25. 国际化
 
@@ -1306,96 +910,6 @@ int main(int argc, const char **argv)
 
 查找顺序是：当前 locale、英文、键名本身。可用键包括 `OPTIX_MSG_USAGE`、`OPTIX_MSG_OPTIONS`、`OPTIX_MSG_POSITIONAL`、`OPTIX_MSG_COMMANDS`、`OPTIX_MSG_HELP`、`OPTIX_MSG_VERSION`、`OPTIX_MSG_ERROR`、`OPTIX_MSG_REQUIRED`、`OPTIX_MSG_INVALID`、`OPTIX_MSG_MISSING`、`OPTIX_MSG_UNEXPECTED`、`OPTIX_MSG_CONFLICT`。
 
-## 26. 自定义类型注册
-
-注册接口存在，但本版本**不会**在解析时调用已注册的处理函数。请使用 `OPTIX_TYPE_STRING` 加校验器，或解析后自行转换，参见[校验器](#_8-校验器)。见[当前限制](#_30-当前限制)。
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-#include <string.h>
-
-static bool parse_tag(const char *value, void *output, char *error_buf, size_t size)
-{
-  if (strlen(value) < 2) {
-    snprintf(error_buf, size, "tag too short");
-    return false;
-  }
-  *(const char **)output = value;
-  return true;
-}
-
-int main(void)
-{
-  if (optix_register_type("tag", parse_tag) != 0) {
-    fprintf(stderr, "Error: registration failed\n");
-    return 1;
-  }
-  printf("registered=1\n");
-  optix_unregister_type("tag");
-  return 0;
-}
-```
-
-最多注册 32 个自定义类型，注册操作不是线程安全的。
-
-## 27. C++ 封装
-
-包含 `<optix/optix.hpp>` 并使用 `optix_c::Parser`。它返回 `std::optional`，并通过 RAII 释放资源。
-
-```cpp
-#include <optix/optix.hpp>
-#include <iostream>
-
-int main(int argc, const char **argv)
-{
-  optix_c::Parser parser("cppdemo", "C++ wrapper demo");
-  parser.add_option('v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                    "Verbose", "verbose")
-      .action(OPTIX_STORE_TRUE)
-      .required(false);
-  parser.add_option('o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                    "Output file", "output")
-      .metavar("FILE");
-  parser.add_positional(OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Input file", "input");
-
-  auto result = parser.parse(argc, argv);
-  if (result.has_error()) {
-    std::cerr << "Error: " << result.error() << '\n';
-    return 1;
-  }
-
-  std::cout << "verbose=" << result.get_bool("verbose").value_or(false)
-            << " output=" << result.get_string("output").value_or("-")
-            << " input=" << result.get_string("input").value_or("-") << '\n';
-  return 0;
-}
-```
-
-```bash
-./cppdemo -v -o out.txt in.txt
-# verbose=1 output=out.txt input=in.txt
-```
-
-`Parser::add_group()` 和 `Parser::add_mutex()` 分别提供参数组与互斥组封装。通过参数组创建的选项归属于拥有该组的解析器，校验器则被拷贝到该解析器中：
-
-```cpp
-  auto group = parser.add_group("Advanced", "Advanced options");
-  group.add_option('e', "extra", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                   "Extra value", "extra");
-
-  parser.add_option('m', "mode", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Mode",
-                    "mode")
-      .validator([](const std::string &value, std::string &err) {
-        if (value != "ok") {
-          err = "mode must be 'ok'";
-          return false;
-        }
-        return true;
-      });
-```
-
-校验器在解析器销毁前始终有效，因此请在解析器冻结之前安装；对已冻结的解析器安装校验器是空操作。请使用 `cxx_std_20` 或更高标准编译。
 
 ## 28. 版本查询
 
@@ -1456,13 +970,9 @@ int main(void)
 
 以下是当前实现的客观行为，不是使用建议：
 
-- 不会自动安装 `-h` / `--help`；`OPTIX_HELP` 当前为空操作，`OPTIX_VERSION` 只打印而不终止解析。
+- 不会自动安装 `-h` / `--help`；请自行注册 `OPTIX_STORE_TRUE` 帮助选项并调用 `optix_print_help()`。
 - `optix_set_usage()` 会保存字符串，但格式化器尚未使用。
-- 自定义类型注册表只保存处理函数，解析时不会调用。
 - `optix_utf8_strlen()` 统计码点，不是终端显示列宽。
-- 冻结后的解析器不会被 `optix_free()` 释放。
-- 更换全局默认分配器后再调用 `optix_register_type()` 或 `optix_i18n_set()` 可能崩溃；使用这些全局注册表的程序请保留默认分配器。
-- 配置读取器只处理 `KEY = VALUE` 文件；不会把 JSON、INI 节、YAML、TOML 当作配置格式解析。
 
 ## 31. 与 getopt 和 getopt_long 的差异
 
@@ -1486,3 +996,5 @@ optix 实现了常见的 `getopt`/`getopt_long` 命令行语法，但对若干�
 - [API 参考](../api/overview) - 完整函数索引
 - [示例](../examples/) - 简短、聚焦的演示
 - [常见问题](./faq) - 常见问题与解答
+
+

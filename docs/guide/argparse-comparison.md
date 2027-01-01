@@ -31,7 +31,7 @@ object. The rest of this page works through the concrete differences.
 | type conversion / validation | none | int / float / string / bool, no validation | 8 types + validators + ranges |
 | subcommands | none | none (manual) | built in |
 | env / config / `@file` | none | none | built in |
-| completion / man page / i18n / JSON | none | none | built in |
+| i18n / localization | none | none | built in |
 | thread safety | no (global state) | single instance no | after `freeze` |
 | allocation | none | none | yes (custom allocator / arena) |
 | code footprint | one function family | two files | 20+ source files |
@@ -180,8 +180,7 @@ the result error code instead of exiting. Neither parser converts with `atoi`.
   `void *` pointers — the type contract is the user's responsibility, and one
   instance must not be parsed concurrently.
 - optix: allocates a result object (strings and arrays), but supports a custom
-  allocator and arena to bound allocation; a frozen parser is read-only and can
-  be parsed concurrently, each call returning an independent result.
+  allocator to bound allocation; each parse returns an independent result.
 
 ## Subcommands
 
@@ -198,8 +197,8 @@ success callback.
 - **cofyc/argparse** — for embedded or constrained targets where zero
   allocation and a small static table matter more than features.
 - **optix** — for user-facing CLIs that need types, subcommands, validation,
-  shell completion, i18n, and high-quality diagnostics, and can accept a larger
-  library and a small per-parse allocation.
+  i18n, and high-quality diagnostics, and can accept a larger library and a
+  small per-parse allocation.
 
 In one line: `getopt` is the smallest standard option, `argparse` is the
 lightest declarative table, and optix is the most complete and diagnostic.

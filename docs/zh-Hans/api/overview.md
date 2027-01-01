@@ -77,21 +77,10 @@ optix_free(parser);
 | [分组](groups.md) | `optix_group.h` | 参数分组 |
 | [互斥](mutex.md) | `optix_mutex.h` | 互斥选项组 |
 | [命令](commands.md) | `optix_command.h` | 子命令 |
-| [校验器](validators.md) | `optix_validator.h` | 自定义校验 |
-| [内置校验器](validator-extra.md) | `optix_validator_extra.h` | 内置范围/模式校验器 |
 | [动作](actions.md) | `optix_types.h` | 选项动作 |
 | [排版](format.md) | `optix_format.h` | 帮助输出 |
 | [内存](memory.md) | `optix_memory.h` | 自定义分配器 |
 | [错误](errors.md) | `optix_error.h` | 错误处理 |
-| [配置](config.md) | `optix_config.h` | 配置文件与环境变量 |
-| [补全](completion.md) | `optix_complete.h` | Shell 补全 |
 | [版本](version.md) | `optix_version.h` | 版本信息 |
-| [彩色](color.md) | `optix_color.h` | 彩色终端输出 |
-| [线程](thread.md) | `optix_thread.h` | 线程安全解析 |
-| [批量](batch.md) | `optix_batch.h` | 批量注册选项 |
 | [Unicode](unicode.md) | `optix_unicode.h` | UTF-8 字符串支持 |
-| [惰性默认值](lazy.md) | `optix_lazy.h` | 按需计算默认值 |
 | [国际化](i18n.md) | `optix_i18n.h` | 国际化 |
-| [Man 手册](manpage.md) | `optix_manpage.h` | 手册页生成 |
-| [JSON](json.md) | `optix_json.h` | JSON 导出 |
-| [插件](plugin.md) | `optix_plugin.h` | 自定义类型插件 |

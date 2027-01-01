@@ -49,3 +49,4 @@
 | [TC-043](TC-043-tech-selection-sync.md) | Synchronize Accepted ADRs with the technology selection document via a gate | L2 | Done | 2027-01-01 |
 | [TC-044](TC-044-macos-arm64-native-check.md) | TC-044 — Explicit native arm64 architecture check for the macOS CI job | L1 | Confirmed | 2027-01-01T22:29:54+08:00 |
 | [TC-045](TC-045-repair-master-ci.md) | TC-045 — Repair master CI failures blocking ADR-0016 native arm64 verification | L1 | Complete | 2027-01-01T22:47:51+08:00 |
+| [TC-046](TC-046-vitepress-docs-sync.md) | TC-046 — Sync VitePress user docs with ADR-0015 | L2 | Confirmed | 2027-01-01T23:05:00+08:00 |

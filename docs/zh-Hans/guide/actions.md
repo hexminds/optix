@@ -134,6 +134,5 @@ int main(int argc, const char **argv) {
 
 ## 下一步
 
-- [校验器](./validators) —— 自定义校验逻辑
 - [参数分组](./groups) —— 归类相关参数
 - [API：动作](../api/actions) —— 完整 API 参考

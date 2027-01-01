@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.60
+version: 1.61
 status: Accepted
 owner: maintainers
 last_reviewed: 2027-01-01
@@ -88,13 +88,13 @@ source_of_truth: true
 
 ## Next steps (suggested order)
 
-1. Sync the VitePress user docs under `docs/guide/`, `docs/api/`, and `docs/examples/` with ADR-0015 (they still describe removed modules and mirrors).
-2. For product changes, start with `AGENTS.md` §2, `docs/process/ai-workflow.md` §3, and `docs/development/README.md`.
+1. For product changes, start with `AGENTS.md` §2, `docs/process/ai-workflow.md` §3, and `docs/development/README.md`.
 
 ## Open items
 
 | Item | Current state | Destination |
 | --- | --- | --- |
+| VitePress user docs sync | Closed (TC-046): 52 removed-module pages deleted in EN+zh pairs, stale usage-guide sections and prose repaired, sidebars cleaned; local `vitepress build` green | `tracking/task-cards/TC-046-vitepress-docs-sync.md` |
 | macOS arm64 verification | Closed: `ADR-0016` v0.3 promotes native `arm64` to "verified" — the `macOS Clang (arm64 native)` job (with the `uname -m == arm64` assertion) was observed green in CI run `53154512307` (commit `3240082`), 11/11 jobs green; `x86_64` compatibility target | `docs/adr/0016-macos-arm64-supported-target.md`, `tracking/task-cards/TC-044-macos-arm64-native-check.md`, `tracking/task-cards/TC-045-repair-master-ci.md` |
 | Master CI repair (TC-045) | Closed: BUG-024 (duplicate `optix_validate_fn` typedef) and BUG-025 (53-file clang-format drift) fixed; remote CI run `53154512307` all-green (Formatting, Linux GCC/Release, Install and Consumer all recovered) | `tracking/bug-log.md`, `tracking/task-cards/TC-045-repair-master-ci.md` |
 | VitePress user docs drift | `docs/guide/`, `docs/api/`, and `docs/examples/` still describe ADR-0015 removed modules and mirrors; `README.md` and `docs/development/operations.md` were synced on 2027-01-01 | `docs/guide/`, `docs/api/`, `docs/examples/` |

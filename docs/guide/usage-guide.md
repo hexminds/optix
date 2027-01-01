@@ -23,28 +23,15 @@ This guide is the practical companion to the [API reference](../api/overview). E
   - [5. Types and value access](#5-types-and-value-access)
   - [6. Actions](#6-actions)
   - [7. Defaults, required options, and choices](#7-defaults-required-options-and-choices)
-  - [8. Validators](#8-validators)
   - [9. Groups and mutual exclusion](#9-groups-and-mutual-exclusion)
   - [10. Subcommands](#10-subcommands)
   - [11. Callbacks](#11-callbacks)
   - [Help, usage, and version output](#help-usage-and-version-output)
   - [13. Error handling](#13-error-handling)
-  - [14. Environment variables and configuration files](#14-environment-variables-and-configuration-files)
   - [15. Response files](#15-response-files)
-  - [16. Shell completion](#16-shell-completion)
-    - [Full-name-only completion](#full-name-only-completion)
   - [17. Unicode](#17-unicode)
   - [18. Custom allocators](#18-custom-allocators)
-    - [18.1 Opt-in arena](#181-opt-in-arena)
-  - [19. Colored output](#19-colored-output)
-  - [20. Thread safety](#20-thread-safety)
-  - [21. Lazy defaults](#21-lazy-defaults)
-  - [22. Batch registration](#22-batch-registration)
-  - [23. JSON export](#23-json-export)
-  - [24. Man page generation](#24-man-page-generation)
   - [25. Internationalization](#25-internationalization)
-  - [26. Custom type registration](#26-custom-type-registration)
-  - [27. C++ wrapper](#27-c-wrapper)
   - [28. Version queries](#28-version-queries)
   - [29. Testing a parser](#29-testing-a-parser)
   - [30. Current limitations](#30-current-limitations)
@@ -82,13 +69,8 @@ target_link_libraries(myapp PRIVATE optix::optix)   # shared
 # target_link_libraries(myapp PRIVATE optix::static) # static
 ```
 
-With pkg-config:
 
-```bash
-cc myapp.c -o myapp $(pkg-config --cflags --libs optix)
-```
-
-The umbrella header is `<optix/optix.h>`. The C++ wrapper is a separate header, `<optix/optix.hpp>`, and requires C++20.
+The umbrella header is `<optix/optix.h>`; C++ consumers include it directly under `extern "C"` linkage.
 
 ## 2. The five-step lifecycle
 
@@ -465,61 +447,6 @@ int main(int argc, const char **argv)
 # Error: invalid choice 'wrong' (choose from fast, safe, exact)
 ```
 
-## 8. Validators
-
-A validator has the signature `bool (*)(const char *value, char *error_buf, size_t size)`. Built-in helpers cover integer/float ranges and glob-style patterns.
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-#include <string.h>
-
-static bool validate_prefix(const char *value, char *error_buf, size_t size)
-{
-  if (strncmp(value, "app-", 4) != 0) {
-    snprintf(error_buf, size, "must start with 'app-'");
-    return false;
-  }
-  return true;
-}
-
-int main(int argc, const char **argv)
-{
-  struct optix *p = optix_new("validators", "Validator demo");
-
-  struct optix_option *name =
-      optix_add_option(p, 'n', "name", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                       "Name", "name");
-  optix_option_set_validator(name, validate_prefix);
-
-  struct optix_option *level =
-      optix_add_option(p, 'l', "level", OPTIX_NARGS_1, OPTIX_TYPE_INT,
-                       "Level (1-10)", "level");
-  optix_option_set_range_int(level, 1, 10);
-
-  struct optix_option *file =
-      optix_add_option(p, 'f', "file", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                       "Output file (*.txt)", "file");
-  optix_option_set_pattern(file, "*.txt");
-
-  struct optix_result *r = optix_parse(p, argc, argv);
-  if (!r || optix_result_error_code(r) != OPTIX_OK) {
-    if (r) fprintf(stderr, "Error: %s\n", optix_result_error(r));
-    optix_result_free(r);
-    optix_free(p);
-    return 1;
-  }
-  printf("name=%s level=%d file=%s\n",
-         optix_get_string(r, "name"), optix_get_int(r, "level"),
-         optix_get_string(r, "file") ? optix_get_string(r, "file") : "-");
-  optix_result_free(r);
-  optix_free(p);
-  return 0;
-}
-```
-
-```bash
-./validators --name app-a --level 5 --file out.txt
 # name=app-a level=5 file=out.txt
 ./validators --name app-a --level 50 --file out.txt
 # Error: value 50 out of range [1, 10]
@@ -788,49 +715,6 @@ int main(int argc, const char **argv)
 # Error 1 (unknown error): unknown option '--cont', did you mean '--count'?
 ```
 
-## 14. Environment variables and configuration files
-
-Environment variables override config-file values; command-line arguments override both. Load configuration before freezing the parser.
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-
-int main(int argc, const char **argv)
-{
-  struct optix *p = optix_new("settings", "Env and config demo");
-  optix_set_env_prefix(p, "SETTINGS");
-
-  optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                   "Output file", "output");
-  struct optix_option *t =
-      optix_add_option(p, 't', "timeout", OPTIX_NARGS_1, OPTIX_TYPE_INT,
-                       "Timeout", "timeout");
-  optix_option_set_env(t, "APP_TIMEOUT"); /* explicit name overrides prefix */
-
-  if (optix_load_config(p, "settings.conf") != OPTIX_OK) {
-    fprintf(stderr, "Error: cannot load settings.conf\n");
-    optix_free(p);
-    return 1;
-  }
-
-  struct optix_result *r = optix_parse(p, argc, argv);
-  if (!r || optix_result_error_code(r) != OPTIX_OK) {
-    if (r) fprintf(stderr, "Error: %s\n", optix_result_error(r));
-    optix_result_free(r);
-    optix_free(p);
-    return 1;
-  }
-  printf("output=%s timeout=%d\n",
-         optix_get_string(r, "output") ? optix_get_string(r, "output") : "-",
-         optix_get_int(r, "timeout"));
-  optix_result_free(r);
-  optix_free(p);
-  return 0;
-}
-```
-
-```text
 # settings.conf
 output = from-file.txt
 timeout = 10
@@ -897,58 +781,6 @@ a.txt b.txt
 values. Tokens inside a response file are values or options; they do not
 dispatch subcommands.
 
-## 16. Shell completion
-
-```c
-#include <optix/optix.h>
-#include <string.h>
-
-int main(int argc, const char **argv)
-{
-  struct optix *p = optix_new("complete", "Completion demo");
-  optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
-
-  if (argc > 2 && strcmp(argv[1], "--completion") == 0) {
-    if (strcmp(argv[2], "zsh") == 0)
-      optix_complete_zsh(p, argc, argv);
-    else if (strcmp(argv[2], "fish") == 0)
-      optix_complete_fish(p, argc, argv);
-    else if (strcmp(argv[2], "powershell") == 0)
-      optix_complete_powershell(p, argc, argv);
-    else
-      optix_complete_bash(p, argc, argv);
-    optix_free(p);
-    return 0;
-  }
-
-  struct optix_result *r = optix_parse(p, argc, argv);
-  optix_result_free(r);
-  optix_free(p);
-  return 0;
-}
-```
-
-```bash
-./complete --completion bash > complete.bash
-source complete.bash
-```
-
-Pass `"bash"`, `"zsh"`, `"fish"`, or `"powershell"` as the argument for the desired shell script.
-
-### Full-name-only completion
-
-Parsing never applies an abbreviated long option. A spelling that is not an exact registered name prints a warning to stderr, sets a diagnostic code, and continues parsing so later options are still examined. A unique prefix sets `OPTIX_ERROR_ABBREVIATED_OPTION`; multiple matches set `OPTIX_ERROR_AMBIGUOUS_OPTION` and list every candidate. Check `optix_result_error_code()` and do not execute the command when it is not `OPTIX_OK`.
-
-```c
-const char *matches[16];
-size_t n = optix_complete_matches(p, "--nam", matches, 16);
-/* n == 1, matches[0] == "--name" */
-```
-
-Returned pointers stay valid until the next call to `optix_complete_matches()`; copy them if they must be retained. The `completion` example combines this helper with the warning policy:
-
-```bash
-./completion --completion --nam
 # --name
 ./completion --completion
 # --name
@@ -1045,241 +877,13 @@ int main(int argc, const char **argv)
 
 The default allocator is global state and is not thread-safe. Do not change it while any parser or result is alive. In this release, do not combine a custom default allocator with the global type registry or i18n registry (see [Current limitations](#_30-current-limitations)).
 
-### 18.1 Opt-in arena
-
-An arena groups parser allocations into one ownership domain. Unlike the global allocator, it is intended to be reset between batches of work. Create it, pass its allocator view to the library, and destroy it after every parser and result is freed.
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-
-int main(void)
-{
-  optix_arena *arena = optix_arena_create(64 * 1024);
-  optix_set_default_allocator(optix_arena_allocator(arena));
-
-  struct optix *p = optix_new("arena", "Arena demo");
-  optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
-  const char *argv[] = {"arena", "--output", "file.txt"};
-  struct optix_result *r = optix_parse(p, 3, argv);
-  printf("%s\n", optix_get_string(r, "output"));
-
-  optix_result_free(r);
-  optix_free(p);
-  optix_set_default_allocator(NULL);
-  optix_arena_destroy(arena);
-  return 0;
-}
-```
-
-`optix_arena_reset()` keeps one block and discards all allocations made since creation or the previous reset. Never reset or destroy an arena while a parser or result created from it is still alive. The arena is not thread-safe, and its `free` callback is a no-op.
-
-## 19. Colored output
-
-Color support is opt-in and writes ANSI sequences (or Win32 equivalents) through `optix_print_colored()`.
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-
-int main(void)
-{
-  optix_color_enable(1);
-  printf("enabled=%d\n", optix_color_enabled());
-  optix_print_colored(stdout, "success", OPTIX_COLOR_GREEN);
-  optix_print_colored(stderr, "warning", OPTIX_COLOR_YELLOW);
-  printf("\n");
-  optix_color_enable(0);
-  return 0;
-}
-```
-
-## 20. Thread safety
-
-A parser is not thread-safe while it is being configured. Freeze it first, then use `optix_parse_threadsafe()` from multiple threads; each thread owns its result.
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-
-int main(int argc, const char **argv)
-{
-  struct optix *p = optix_new("threads", "Frozen parser demo");
-  optix_add_option(p, 'i', "id", OPTIX_NARGS_1, OPTIX_TYPE_INT, "Worker id", "id");
-  optix_freeze(p);
-
-  printf("frozen=%d\n", optix_is_frozen(p));
-  struct optix_result *r = optix_parse_threadsafe(p, argc, argv);
-  if (!r) {
-    printf("parse_threadsafe rejected an unfrozen parser\n");
-    optix_free(p);
-    return 1;
-  }
-  printf("id=%d\n", optix_get_int(r, "id"));
-  optix_result_free(r);
-  return 0;
-}
-```
-
-Note that `optix_free()` is a no-op on a frozen parser, and that mutating functions become no-ops after freezing. If you need per-run cleanup, give each thread its own parser instead.
-
-## 21. Lazy defaults
-
-A lazy default is computed only when the option is absent from the command line. The callback returns a string that optix copies into the result.
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-
-static const char *make_default(void *user_data)
-{
-  static char buffer[32];
-  int base = *((int *)user_data);
-  snprintf(buffer, sizeof(buffer), "host-%d", base);
-  return buffer;
-}
-
-int main(int argc, const char **argv)
-{
-  struct optix *p = optix_new("lazy", "Lazy default demo");
-  int base = 7;
-  struct optix_option *host =
-      optix_add_option(p, 'H', "host", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                       "Host name", "host");
-  optix_option_set_lazy_default(host, make_default, &base);
-
-  struct optix_result *r = optix_parse(p, argc, argv);
-  if (!r || optix_result_error_code(r) != OPTIX_OK) {
-    if (r) fprintf(stderr, "Error: %s\n", optix_result_error(r));
-    optix_result_free(r);
-    optix_free(p);
-    return 1;
-  }
-  printf("host=%s\n", optix_get_string(r, "host") ? optix_get_string(r, "host") : "-");
-  optix_result_free(r);
-  optix_free(p);
-  return 0;
-}
-```
-
-```bash
-./lazy
 # host=host-7
 ./lazy --host other
 # host=other
 ```
 
-## 22. Batch registration
-
-`optix_option_def` lets you register many similar options in one call. Field order is: short name, long name, destination, help, metavar, default value, nargs, type, action, required.
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-
-int main(int argc, const char **argv)
-{
-  struct optix *p = optix_new("batch", "Batch registration demo");
-  optix_option_def defs[] = {
-      {'v', "verbose", "verbose", "Verbose", NULL, NULL,
-       OPTIX_NARGS_0, OPTIX_TYPE_NONE, OPTIX_STORE_TRUE, false},
-      {'q', "quiet", "quiet", "Quiet", NULL, NULL,
-       OPTIX_NARGS_0, OPTIX_TYPE_NONE, OPTIX_STORE_TRUE, false},
-      {'j', "jobs", "jobs", "Parallel jobs", "N", "4",
-       OPTIX_NARGS_1, OPTIX_TYPE_INT, OPTIX_STORE, false},
-  };
-  if (optix_add_options_batch(p, defs, sizeof(defs) / sizeof(defs[0])) != 0) {
-    fprintf(stderr, "Error: batch registration failed\n");
-    optix_free(p);
-    return 1;
-  }
-
-  struct optix_result *r = optix_parse(p, argc, argv);
-  if (!r || optix_result_error_code(r) != OPTIX_OK) {
-    if (r) fprintf(stderr, "Error: %s\n", optix_result_error(r));
-    optix_result_free(r);
-    optix_free(p);
-    return 1;
-  }
-  printf("verbose=%d quiet=%d jobs=%d\n", optix_get_bool(r, "verbose"),
-         optix_get_bool(r, "quiet"), optix_get_int(r, "jobs"));
-  optix_result_free(r);
-  optix_free(p);
-  return 0;
-}
-```
-
-```bash
-./batch -v -j 8
 # verbose=1 quiet=0 jobs=8
 ```
-
-## 23. JSON export
-
-Export either the parser schema or the parsed values to a `FILE *`, or to a named file.
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-#include <string.h>
-
-int main(int argc, const char **argv)
-{
-  struct optix *p = optix_new("jsondemo", "JSON export demo");
-  optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output", "output");
-
-  if (argc > 1 && strcmp(argv[1], "--schema") == 0) {
-    optix_export_json_schema(p, stdout);
-    optix_free(p);
-    return 0;
-  }
-
-  struct optix_result *r = optix_parse(p, argc, argv);
-  if (!r || optix_result_error_code(r) != OPTIX_OK) {
-    if (r) fprintf(stderr, "Error: %s\n", optix_result_error(r));
-    optix_result_free(r);
-    optix_free(p);
-    return 1;
-  }
-  optix_export_json_values(r, stdout);
-  printf("\n");
-  optix_result_free(r);
-  optix_free(p);
-  return 0;
-}
-```
-
-```bash
-./jsondemo --schema        # prints the parser schema
-./jsondemo --output a.txt  # prints the parsed values as JSON
-```
-
-`optix_export_json_schema_file()` and `optix_export_json_values_file()` write to a path instead of a stream.
-
-## 24. Man page generation
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-
-int main(void)
-{
-  struct optix *p = optix_new("manual", "A tiny command");
-  optix_add_option(p, 'o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                   "Output file", "output");
-  optix_add_positional(p, OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Input file", "input");
-  optix_generate_manpage(p, stdout);
-  optix_free(p);
-  return 0;
-}
-```
-
-```bash
-./manual > manual.1
-man ./manual.1
-```
-
-`optix_generate_manpage_file(p, "manual.1")` writes directly to a file.
 
 ## 25. Internationalization
 
@@ -1311,97 +915,6 @@ int main(int argc, const char **argv)
 ```
 
 The lookup order is active locale, then English, then the key string. Available keys are `OPTIX_MSG_USAGE`, `OPTIX_MSG_OPTIONS`, `OPTIX_MSG_POSITIONAL`, `OPTIX_MSG_COMMANDS`, `OPTIX_MSG_HELP`, `OPTIX_MSG_VERSION`, `OPTIX_MSG_ERROR`, `OPTIX_MSG_REQUIRED`, `OPTIX_MSG_INVALID`, `OPTIX_MSG_MISSING`, `OPTIX_MSG_UNEXPECTED`, and `OPTIX_MSG_CONFLICT`.
-
-## 26. Custom type registration
-
-The registration API exists, but this release does **not** dispatch registered handlers during parsing. Use `OPTIX_TYPE_STRING` with a validator or convert manually after parsing, as shown in [Validators](#_8-validators). See [Current limitations](#_30-current-limitations).
-
-```c
-#include <optix/optix.h>
-#include <stdio.h>
-#include <string.h>
-
-static bool parse_tag(const char *value, void *output, char *error_buf, size_t size)
-{
-  if (strlen(value) < 2) {
-    snprintf(error_buf, size, "tag too short");
-    return false;
-  }
-  *(const char **)output = value;
-  return true;
-}
-
-int main(void)
-{
-  if (optix_register_type("tag", parse_tag) != 0) {
-    fprintf(stderr, "Error: registration failed\n");
-    return 1;
-  }
-  printf("registered=1\n");
-  optix_unregister_type("tag");
-  return 0;
-}
-```
-
-At most 32 custom types can be registered, and registration is not thread-safe.
-
-## 27. C++ wrapper
-
-Include `<optix/optix.hpp>` and use `optix_c::Parser`. It returns `std::optional` values and frees resources through RAII.
-
-```cpp
-#include <optix/optix.hpp>
-#include <iostream>
-
-int main(int argc, const char **argv)
-{
-  optix_c::Parser parser("cppdemo", "C++ wrapper demo");
-  parser.add_option('v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE,
-                    "Verbose", "verbose")
-      .action(OPTIX_STORE_TRUE)
-      .required(false);
-  parser.add_option('o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                    "Output file", "output")
-      .metavar("FILE");
-  parser.add_positional(OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Input file", "input");
-
-  auto result = parser.parse(argc, argv);
-  if (result.has_error()) {
-    std::cerr << "Error: " << result.error() << '\n';
-    return 1;
-  }
-
-  std::cout << "verbose=" << result.get_bool("verbose").value_or(false)
-            << " output=" << result.get_string("output").value_or("-")
-            << " input=" << result.get_string("input").value_or("-") << '\n';
-  return 0;
-}
-```
-
-```bash
-./cppdemo -v -o out.txt in.txt
-# verbose=1 output=out.txt input=in.txt
-```
-
-`Parser::add_group()` and `Parser::add_mutex()` expose the group and mutex wrappers. A group-created option belongs to the parser that owns the group, and a validator is copied into that parser:
-
-```cpp
-  auto group = parser.add_group("Advanced", "Advanced options");
-  group.add_option('e', "extra", OPTIX_NARGS_1, OPTIX_TYPE_STRING,
-                   "Extra value", "extra");
-
-  parser.add_option('m', "mode", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Mode",
-                    "mode")
-      .validator([](const std::string &value, std::string &err) {
-        if (value != "ok") {
-          err = "mode must be 'ok'";
-          return false;
-        }
-        return true;
-      });
-```
-
-The validator lives until the parser is destroyed, so install it before the parser is frozen; installing it on a frozen parser is a no-op. Compile with `cxx_std_20` or later.
 
 ## 28. Version queries
 
@@ -1462,13 +975,9 @@ Prefer a synthetic `argv` array over mutating the real process arguments, and al
 
 These are properties of the current implementation, not usage advice:
 
-- No `-h` / `--help` is installed automatically; `OPTIX_HELP` is currently a no-op and `OPTIX_VERSION` prints but does not stop parsing.
+- No `-h` / `--help` is installed automatically; register your own `OPTIX_STORE_TRUE` help option and call `optix_print_help()`.
 - `optix_set_usage()` records a string but the formatter does not use it yet.
-- The custom type registry stores handlers but does not dispatch them during parsing.
 - `optix_utf8_strlen()` counts code points, not terminal display columns.
-- `optix_free()` does not free a frozen parser.
-- Replacing the global default allocator and then calling `optix_register_type()` or `optix_i18n_set()` can crash; keep the default allocator for programs that use those registries.
-- The config reader handles `KEY = VALUE` files only; JSON, INI sections, YAML, and TOML are not parsed as configuration formats.
 
 ## 31. Differences from getopt and getopt_long
 
@@ -1492,3 +1001,4 @@ For the complete matrix, migration guide, and error-code mapping, continue with 
 - [API reference](../api/overview) - the complete function index
 - [Examples](../examples/) - short, focused walkthroughs
 - [FAQ](./faq) - common questions and answers
+

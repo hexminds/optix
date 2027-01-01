@@ -134,6 +134,5 @@ int main(int argc, const char **argv) {
 
 ## Next Steps
 
-- [Validators](./validators) - Custom validation logic
 - [Groups](./groups) - Grouping related arguments
 - [API: Actions](../api/actions) - Complete API reference

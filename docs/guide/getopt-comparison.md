@@ -434,9 +434,8 @@ prog --count abc
 # optix: OPTIX_TYPE_INT rejects it with OPTIX_ERROR_INVALID_VALUE
 ```
 
-`optix` also supports required options, choices, range validators, environment
-fallbacks, config files, response files, subcommands, and help/JSON/manpage
-output; `getopt` leaves all of these to the application.
+`optix` also supports required options, choices, response files, subcommands,
+and opt-in help output; `getopt` leaves all of these to the application.
 
 ## Replacing a getopt loop
 
@@ -451,7 +450,6 @@ common cases. The mapping is:
 | `'?'` or `':'` from `getopt` | `optix_result_error_code()` and `optix_result_error()` |
 | Manual repeat handling | `OPTIX_APPEND` or `OPTIX_COUNT` |
 | Manual range checks | `OPTIX_TYPE_*`, choices, validators |
-| `getenv()` fallback | `optix_option_set_env()` and `optix_load_config()` |
 | Hand-written usage text | `optix_print_help()` (opt-in; no automatic `-h`) |
 | `optind = 1` before a second parse | one result per parse; no reset |
 
