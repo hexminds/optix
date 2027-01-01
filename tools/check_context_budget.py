@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: Apache-2.0
+
 # Copyright (c) 2026 Hexminds Technology Co., Ltd.
+# SPDX-License-Identifier: Apache-2.0
+
 """Size gates for session-startup context.
 
 Only the Python 3 standard library is used (INV-05). Caps keep the startup
@@ -31,7 +33,7 @@ RULES = (
     ("docs/README.md", 32 * KB, "document map", None),
     ("AGENTS.md", 16 * KB, "collaboration contract", None),
     (".ai/sessions/SESSION-*.md", 8 * KB, "session handoff", "2026-12-04"),
-    (".ai/task-cards/TC-*.md", 24 * KB, "task card", "2026-12-04"),
+    ("tracking/task-cards/TC-*.md", 24 * KB, "task card", "2026-12-04"),
 )
 
 SESSION_DATE_RE = re.compile(r"SESSION-(\d{4})(\d{2})(\d{2})-")

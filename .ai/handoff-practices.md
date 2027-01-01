@@ -1,7 +1,8 @@
 # Cross-Repository Handoff Practices
 
 > Local collaboration convention for the Hexminds native stack (`tatum`, `matum`, `atalanta`, `optix`).
-> Cross-repo memos live in `.ai/inbox/` (gitignored except `.gitkeep`).
+> Cross-repo memos live in `.ai/inbox/` (gitignored except `.gitkeep`), while uncontrolled
+> project tracking records live in `tracking/` (`task-cards/`, `bug-log.md`, `development-log.md`).
 
 ## Structure of a Handoff Memo
 
@@ -16,6 +17,6 @@ Use five sections:
 ## Lifecycle
 
 - Incoming memos are placed in `.ai/inbox/YYYY-MM-DD-<slug>.md`.
-- Once processed, record completion in the task card and session handoff under `.ai/sessions/`,
-  regenerate indexes with `python tools/gen_ai_index.py`, and remove the memo.
+- Once processed, record completion in the task card (`tracking/task-cards/`) and session handoff
+  under `.ai/sessions/`, regenerate indexes with `python tools/gen_ai_index.py`, and remove the memo.
 - Never leave durable state only inside `.ai/inbox/` because it is not tracked in Git.

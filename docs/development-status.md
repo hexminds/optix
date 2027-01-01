@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.55
+version: 1.56
 status: Accepted
 owner: maintainers
 last_reviewed: 2027-01-01
@@ -10,11 +10,11 @@ source_of_truth: true
 
 # Development Status
 
-> **Snapshot date: 2026-12-15.** This is the current-state snapshot; it is rewritten as a whole after each batch. The full history is in [`development-log.md`](development-log.md) (append-only, **do not read whole**; use `grep -n '^## '`). The document map is [`README.md`](README.md).
+> **Snapshot date: 2027-01-01.** This is the current-state snapshot; it is rewritten as a whole after each batch. The full history is in [`tracking/development-log.md`](../tracking/development-log.md) (append-only, **do not read whole**; use `grep -n '^## '`). The document map is [`README.md`](README.md).
 >
-> **Session startup (P0)**: run `python tools/check_context_budget.py --boot` first (exit code 1 above 20,000 tokens; report the number to the user before continuing) -> this file in full -> newest handoff in `.ai/sessions/` -> locate relevant sections via `README.md` and read only 1–3 segments. Never read `development-log.md` whole.
+> **Session startup (P0)**: run `python tools/check_context_budget.py --boot` first (exit code 1 above 20,000 tokens; report the number to the user before continuing) -> this file in full -> newest handoff in `.ai/sessions/` -> locate relevant sections via `README.md` and read only 1–3 segments. Never read `tracking/development-log.md` whole.
 
-## Current stage: `dev` branch pruned to core C11 CLI parsing, i18n, and `optix init` (ADR-0015 / TC-035)
+## Current stage: `master` at core C11 CLI parsing, i18n, `optix init`, and aligned cross-repo governance (ADR-0015 / ADR-0016 / TC-038–043)
 
 - **Completed**: the AI collaboration model (2026-12-04), the optix rename, the engineering baseline, the VitePress site, the staged-install consumer chain and the bilingual usage guide; local AI memory was promoted into the governed tree and `master` initialized on 2026-12-05.
 - **Completed**: TC-002/ADR-0002 abbreviation policy (`40fc07e`); TC-003/TC-004 diagnostic preservation and the context-size gate (`f2eb6ef`, `cfa7f9a`); the pre-commit size gate was repaired rather than bypassed.
@@ -73,7 +73,8 @@ source_of_truth: true
 | 2026-12-13 | INV-01 / INV-07 / refactor | BUG-020 (unreadable response file now diagnosed, not dropped), BUG-021 (mutex conflicts now count only `given` tokens), BUG-022 (negative-number classification is locale-independent — no `strtod`). Extracted a shared `dispatch_token()` and replaced two truncatable fixed stack buffers with heap buffers sized from the actual content. Debug/Release CTest 33/33; `1e89606`, `317f53e`, `85971f9`, `da6118d`. |
 | 2026-12-13 | INV-07 locale test | Added `test_negative_decimal_locale_independent` to `tests/test_negative_positional.c`: sets a comma-decimal locale, proves it took effect, and asserts `-1.5` still parses as a positional. Skips when no comma-decimal locale is installed. `test_negative_positional` 14/14; Debug/Release CTest 33/33; `578183c`. |
 | 2026-12-15 | ADR-0015 / TC-035 | Pruned Optix on `dev` to core C99/C11 CLI parsing, `optix_i18n`, and `optix init`: removed 12 `.c`/`.cpp` modules, 13 public headers, 13 tests, 5 examples, and Meson/xmake/Conan/vcpkg/pkg-config mirrors; moved `@file` response-file loader into `optix_parser.c` and updated `optix init` C++ template to `<optix/optix.h>`. Debug/Release CTest 20/20 (`OPTIX_WERROR=ON`), `check_optix_init.py` 13/13. |
-| 2027-01-01 | TC-036 / TC-037 | Fast-forwarded `master` to `dev` (`8f0d538`); ignored `.ai/inbox/*`; cleaned scratch files; replaced `LICENSE` with verbatim Apache-2.0, added ASF `NOTICE`, `tools/check_copyright.py`, and SPDX headers on 72 owned files; moved doc scripts to `tools/` and added `check_commit_msg.py`, `.githooks/commit-msg`, `gen_ai_index.py`, `verify.py`, `.ai/STATUS.md`, `.ai/handoff-practices.md`, and `.ai/inbox/.gitkeep`. |
+| 2027-01-01 | TC-036 / TC-037 | Fast-forwarded `master` to `dev` (`8f0d538`); ignored `.ai/inbox/*`; replaced `LICENSE` with Apache-2.0, added `NOTICE`, `tools/check_copyright.py`, SPDX headers on 72 owned files, and the tri-repo Python gate baseline. |
+| 2027-01-01 | TC-038–043 / ADR-0016 | Processed seven `matum` handoff memos: moved task cards, bug ledger and development log to `tracking/`; added `README.zh-Hans.md`, removed third-party sponsor badges, aligned SPDX headers (Copyright-first + blank lines, 76 files) and `setup-node@v7`; added `ADR-0016` (macOS arm64 in scope, native verification pending); added the four-element tech-selection gate and `check_docs.py` selftest cases; fixed BUG-023; synced `README.md` and `docs/development/operations.md` with ADR-0015 (CMake only, 10 examples, 20 CTest entries). `verify.py` 12/12 green; uncommitted on `master`. |
 
 ## Key facts (basis for planning)
 
@@ -83,29 +84,23 @@ source_of_truth: true
 - **Builds**: CMake (`CMakeLists.txt`). CI matrix covers Linux GCC/Clang (with ASan/UBSan), macOS Clang, and Windows MSVC.
 - **Dependencies**: C standard library only; helper scripts use the Python 3 standard library only (INV-05).
 - **Developer tooling**: `tools/optix_cli.py` implements the Python 3 standard-library scaffolder for layered C/C++ CMake projects. It runs through `tools/optix` or `tools/optix.cmd` without a `python` prefix, and `pyproject.toml` declares an installable `optix` console script. It is not installed with the library; `tests/check_optix_init.py` covers its command surface, and generated C, C++, and package-mode projects were built and CTest-run.
-- **AI collaboration records**: `AGENTS.md` is the single entry point; `.ai/` holds handoffs, cards and the bug ledger; `docs/development-status.md` and `docs/development-log.md` hold state and history. `.workbuddy/` is a tool-local runtime with no project state, and `.local/environment.md` holds per-machine toolchain facts only.
+- **AI collaboration records**: `AGENTS.md` is the single entry point; `tracking/` holds task cards, `bug-log.md` and `development-log.md`; `.ai/` holds handoffs, generated indexes, `handoff-practices.md`, and the gitignored `inbox/` dropbox; `docs/development-status.md` holds the current-state snapshot. `.workbuddy/` and `.local/` are tool-local / machine-local with no project state.
 
 ## Next steps (suggested order)
 
-1. Execute vcpkg with its real toolchain; `vcpkg.json` currently has only static validation. xmake and Conan are verified (2026-12-13). Do not change metadata without a reproducible failure.
-2. Decide the prose-width cap (`--optix-content-max` in `theme/custom.css`) if the current fluid column is too wide on large displays; rebuild and verify both locales.
-3. Continue the comparison-driven backlog: subcommand callbacks on failed subparses, configurable option ordering, and built-in help/version semantics. Each needs a design decision before code. (Response-file diagnostics are done: BUG-020, 2026-12-13.)
-4. Extend `optix init` beyond CMake by adding one renderer to the registry in `tools/optix`, with tests and bilingual documentation; the existing flags and exit codes must not change.
-5. For any product change, start with `AGENTS.md` §2, the context matrix in `process/ai-workflow.md` §3, and the engineering baseline in `development/README.md`.
+1. Sync the VitePress user docs under `docs/guide/`, `docs/api/`, and `docs/examples/` with ADR-0015 (they still describe removed modules and mirrors).
+2. Add an explicit architecture check and an observed native macOS `arm64` green CI run to close `ADR-0016`'s pending verification.
+3. Review and commit the uncommitted TC-038–043 batch on `master` (no push without authorization).
+4. For product changes, start with `AGENTS.md` §2, `docs/process/ai-workflow.md` §3, and `docs/development/README.md`.
 
 ## Open items
 
 | Item | Current state | Destination |
 | --- | --- | --- |
-| Baseline docs | Completed on 2026-12-04 as `docs/development/` semantic pages; no numeric prefixes remain outside ADRs | `docs/README.md` §1 |
-| CTest baseline | Completed 2026-12-05: 26/26 pass in Debug and Release with MSVC 14.52, `OPTIX_WERROR=ON` clean | `development-log.md` |
-| Mirror build systems | xmake and Conan verified on MSVC (2026-12-13): `xmake.lua` repaired and `conan create .` packages `optix.lib` plus headers and CMake/pkg-config files. `vcpkg.json` remains valid but unexecuted. | Execute vcpkg where available |
-| Prose width | Fully fluid; ~1874px reading column at 2560px. `--optix-content-max` in `theme/custom.css` can cap it | Decision needed from the user |
-| Abbreviation contract | Completed 2026-12-05 (TC-002 / ADR-0002, TC-003); BUG-003 and BUG-004 closed; `40fc07e`, `f2eb6ef` | `.ai/task-cards/TC-002-abbreviation-warning.md`, `.ai/task-cards/TC-003-preserve-diagnostic-on-help-version.md`, `.ai/bug-log.md` |
-| AI memory promotion | Completed 2026-12-05: durable conclusions are in `.ai/` and `docs/`; the oversized handoff was split into `SESSION-20261205-02.md` with all text preserved | `.ai/sessions/INDEX.md` |
-| Allocator snapshots | BUG-002 closed on 2026-12-05 as not reproducible; both snapshot tests restored and passing in Debug and Release | `.ai/bug-log.md` |
-| Allocation footprint | TC-007 reduced parse 11 -> 8 allocs / 1,287 -> 764 B and response-file 19 -> 16 / 1,517 -> 994 (`0a98d51`); TC-010 transfers subcommand values on matching allocators (`e3241c8`) | `.ai/task-cards/TC-007-reduce-parse-allocations.md`, `.ai/task-cards/TC-010-subcommand-result-ownership.md` |
-| Memory design | ADR-0003 `Accepted`; TC-009 arena adapter (`ff39174`); TC-010 field-wise allocator equality, ownership transfer and mixed-allocator fallback (`e3241c8`); Meson verification open; helper cleanup needs a card | `.ai/task-cards/TC-009-arena-allocator.md`, `.ai/task-cards/TC-010-subcommand-result-ownership.md`, `docs/adr/0003-memory-ownership-strategy.md` |
-| Commit authorization | All commits pushed to `origin/master`; TC-010 through TC-013 in `e3241c8`/`7aa68c1`; `.github/FUNDING.yml` deletion `226d5b9` | `.ai/sessions/SESSION-20261206-08.md`, `.ai/sessions/SESSION-20261206-09.md` |
-| Precision alignment | ADR-0004 rules binding; ADR-0005 amends numeric tokens (locale-independent grammar since 2026-12-13, empirically tested by `test_negative_decimal_locale_independent`, `578183c`). BUG-006/007/020/021/022 fixed; Q-1/Q-3 decided (ADR-0005/0006) and implemented (TC-014/016); response-file and mutex diagnostics audited and repaired (`1e89606`, `85971f9`) | `.ai/bug-log.md`, `docs/adr/0004-precision-before-convenience.md`, `docs/adr/0005-numeric-positional-exception.md` |
-| Bug ledger | BUG-001 through BUG-022 closed; BUG-017 (C++ Group and validator stubs) was fixed under ADR-0013 / TC-033 on 2026-12-12; BUG-020/021/022 fixed on 2026-12-13 | `.ai/bug-log.md` |
+| macOS arm64 verification | `ADR-0016` Accepted: `arm64` in scope, native CI verification pending; `x86_64` compatibility target; `.github/` uses `macos-latest` with no Intel label or x86_64 hardcode | `docs/adr/0016-macos-arm64-supported-target.md` |
+| Remote CI observation | `actions/setup-node@v7` and `macos-latest` verified statically only; remote `ci`/`docs` runs not observable locally | `.github/workflows/` |
+| VitePress user docs drift | `docs/guide/`, `docs/api/`, and `docs/examples/` still describe ADR-0015 removed modules and mirrors; `README.md` and `docs/development/operations.md` were synced on 2027-01-01 | `docs/guide/`, `docs/api/`, `docs/examples/` |
+| Commit authorization | TC-038–043 and tracking/ relocation are uncommitted on `master` by user instruction; earlier commits are authoritative in `git log` | `AGENTS.md` §9 |
+| Prose width | Fluid; `--optix-content-max` in `theme/custom.css` can cap it | Decision needed from the user |
+| Bug ledger | BUG-001 through BUG-023 closed; BUG-023 fixed `.ai/inbox/` CJK false failures in `check_docs.py` | `tracking/bug-log.md` |
+| Historical completed work | Baseline docs, CTest baseline (20/20 post-prune), mirror experiments, abbreviation contract (TC-002/003), allocator work (TC-007/009/010), INV-01/07 fixes (BUG-020/021/022) are recorded in the append-only chronicle | `tracking/development-log.md`, `tracking/task-cards/` |

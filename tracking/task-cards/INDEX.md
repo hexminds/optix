@@ -41,3 +41,9 @@
 | [TC-035](TC-035-core-scope-pruning.md) | Prune Optix to core C11 CLI parsing, i18n, and optix init | L2 | Done | 2026-12-15 |
 | [TC-036](TC-036-gitignore-ai-inbox.md) | Ignore local cross-repo handoff directory .ai/inbox/* | L0 | Done | 2027-01-01 |
 | [TC-037](TC-037-apache2-and-tri-repo-baseline.md) | Adopt Apache-2.0 license, SPDX headers, and tri-repo Python governance baseline | L2 | Done | 2027-01-01 |
+| [TC-038](TC-038-tracking-layout.md) | Relocate project tracking records into a top-level tracking/ directory | L3 | Done | 2027-01-01 |
+| [TC-039](TC-039-readme-i18n-audit.md) | Clean public README sponsor badges and add a Simplified Chinese entry mirror | L1 | Done | 2027-01-01 |
+| [TC-040](TC-040-spdx-header-spacing.md) | Align SPDX copyright header order and enforce blank-line spacing | L1 | Done | 2027-01-01 |
+| [TC-041](TC-041-ci-actions-macos.md) | Upgrade setup-node to v7 and audit macOS runner architecture assumptions | L1 | Done | 2027-01-01 |
+| [TC-042](TC-042-macos-arm64-scope.md) | Align platform scope documents with ADR-0016 macOS arm64 decision | L2 | Done | 2027-01-01 |
+| [TC-043](TC-043-tech-selection-sync.md) | Synchronize Accepted ADRs with the technology selection document via a gate | L2 | Done | 2027-01-01 |

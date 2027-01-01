@@ -1,7 +1,7 @@
 ---
 title: Document Versioning and Commit Lock
 doc_id: PROC-DOCVER
-version: 0.2
+version: 0.3
 status: Accepted
 owner: maintainers
 last_reviewed: 2027-01-01
@@ -68,7 +68,7 @@ Implementation compares the working tree with `HEAD`:
 2. `tools/doc_version.py --check` (commit lock)
 3. `tools/check_copyright.py` (Apache-2.0 `LICENSE`, `NOTICE`, and two-line SPDX headers)
 4. `tools/check_commit_msg.py --selftest` (commit-message gate)
-5. `tools/gen_ai_index.py --check` (`.ai/` index and status board sync)
+5. `tools/gen_ai_index.py --check` (`.ai/` and `tracking/` index and status board sync)
 6. `tools/check_context_budget.py` and `--boot` (context size)
 
 Any failure rejects the commit. The hook is local (`git config core.hooksPath .githooks`); clones must configure it once. Commits made without the hook must still run the commands in [`definition-of-done.md`](definition-of-done.md) §3 manually.

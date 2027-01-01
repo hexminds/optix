@@ -1,10 +1,10 @@
 ---
 title: AI Collaboration Contract
 doc_id: AGENTS
-version: 0.2
+version: 0.3
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-12
+last_reviewed: 2027-01-01
 source_of_truth: false
 ---
 
@@ -39,8 +39,8 @@ Engineering baseline documents use semantic kebab-case names without numeric pre
 5. **Write the design before creating the task card** (§2.1, [`docs/process/task-card.md`](docs/process/task-card.md)); for yellow-zone and above, do not write implementation code until the card is `status: Confirmed`.
 6. Only change files on the card's whitelist; for correctness work, write a failing test first ([`docs/process/tdd-policy.md`](docs/process/tdd-policy.md)).
 7. Run the verification appropriate to the change type (§2.2); handle failures per [`tdd-policy.md`](docs/process/tdd-policy.md) §8.
-8. Check DoD ([`docs/process/definition-of-done.md`](docs/process/definition-of-done.md)), sync documents, write a handoff, and follow §9 for commits. Interaction follows the three tiers in [`docs/process/notification-protocol.md`](docs/process/notification-protocol.md).
-9. Record a confirmed defect immediately in [`.ai/bug-log.md`](.ai/bug-log.md) (symptom / root cause / fix / verification / lesson); the handoff records only the bug ID.
+8. Check DoD ([`docs/process/definition-of-done.md`](docs/process/definition-of-done.md)), sync documents, write a handoff, and follow §9 for commits. When an ADR is accepted, write its four-element discussion and complete positive/negative code examples into `docs/development/tech-selection.md` in the same batch; at implementation close, backfill final diagnostics, boundary differences, and actual regression case paths (or record `N/A` with a reason for pure license/governance ADRs). Interaction follows the three tiers in [`docs/process/notification-protocol.md`](docs/process/notification-protocol.md).
+9. Record a confirmed defect immediately in [`tracking/bug-log.md`](tracking/bug-log.md) (symptom / root cause / fix / verification / lesson); the handoff records only the bug ID.
 
 ### 2.1 Design must be fixed before coding (hard constraint)
 
@@ -78,7 +78,7 @@ Compiler, CMake and shell-initialisation paths differ per machine, so they are *
 
 ### 2.4 Working language: English code, bilingual user docs
 
-**Code, governance documents, and repository metadata are English only.** User documentation is bilingual: English under `docs/` is the source of truth, and Simplified Chinese mirrors it at the same relative path under `docs/zh-Hans/`. [`CONTRIBUTING.md`](CONTRIBUTING.md) → "Language" holds the full rule and takes precedence over this summary.
+**Code, governance documents, and repository metadata are English only.** Across the Hexminds native stack (`matum`, `tatum`, `atalanta`, `optix`), all new documents default to English as the single source of truth; historical archives remain untouched, and Simplified Chinese mirrors live at the same relative path under `docs/zh-Hans/` (plus a concise `README.zh-Hans.md` entry mirror at the root). [`CONTRIBUTING.md`](CONTRIBUTING.md) → "Language" holds the full rule and takes precedence over this summary.
 
 - Code, comments, diagnostic strings, commit messages, and everything under `docs/process/`, `docs/plan/`, `docs/adr/`, `docs/development/`, `.ai/` stay English. Never add prose in another language there, even when the user writes to you in Chinese: reply in their language, write the artifact in English.
 - Every English user page needs its Chinese counterpart updated in the same change; keep code blocks, identifiers, flags, and paths byte-identical.
@@ -141,9 +141,9 @@ If unsure, treat the change as one level higher. Level decides "ADR and task car
 | Security posture | [`docs/development/security.md`](docs/development/security.md) |
 | Document map and reading order | [`docs/README.md`](docs/README.md) |
 | Current state | [`docs/development-status.md`](docs/development-status.md) |
-| Historical facts | [`docs/development-log.md`](docs/development-log.md) (append-only) |
-| Task authorization and design | `.ai/task-cards/*` |
-| Defects | [`.ai/bug-log.md`](.ai/bug-log.md) |
+| Historical facts | [`tracking/development-log.md`](tracking/development-log.md) (append-only) |
+| Task authorization and design | `tracking/task-cards/*` |
+| Defects | [`tracking/bug-log.md`](tracking/bug-log.md) |
 
 Runtime numbers (test counts, check counts) are maintained only in `docs/development-status.md` and must come from actual commands, never from memory.
 

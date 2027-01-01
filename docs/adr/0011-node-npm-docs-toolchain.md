@@ -1,10 +1,10 @@
 ---
 title: Use Node.js and npm for the documentation site
 adr_id: ADR-0011
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-06
+last_reviewed: 2027-01-01
 source_of_truth: true
 ---
 
@@ -51,7 +51,7 @@ Use Node.js 24 LTS and the npm bundled with it for the documentation site.
   the old `bun install` behavior that could silently update the lockfile.
 - The direct dependencies keep their locked versions; transitive dependencies
   are resolved once into `package-lock.json` and pinned from then on.
-- Historical Bun mentions in `docs/development-log.md`, `.ai/bug-log.md`, and
+- Historical Bun mentions in `tracking/development-log.md`, `tracking/bug-log.md`, and
   old task cards remain as historical records and are not rewritten.
 - No public header, library ABI, CLI contract, or CTest behavior changes.
 

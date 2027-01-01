@@ -1,16 +1,16 @@
 ---
 title: Task Card Template and Rules
 doc_id: PROCESS-TASK-CARD
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-04
+last_reviewed: 2027-01-01
 source_of_truth: false
 ---
 
 # Task Card (Task Card)
 
-A task card is the **authorization boundary** for one implementation task: what may change, on what basis, with what design, and what counts as done. It is not a to-do list. Name it `TC-<three-digit-number>-<slug>.md`, store it in `.ai/task-cards/`, and retain it permanently.
+A task card is the **authorization boundary** for one implementation task: what may change, on what basis, with what design, and what counts as done. It is not a to-do list. Name it `TC-<three-digit-number>-<slug>.md`, store it in `tracking/task-cards/`, and retain it permanently.
 
 ## 1. Rules
 
@@ -25,6 +25,7 @@ A task card is the **authorization boundary** for one implementation task: what 
 - When generated artifacts are involved, list the generator and check script; only sources may be edited, never outputs.
 - **TDD evidence is an acceptance item**: record the red-stage command and failure count, and the green-stage command and pass count. Missing evidence means the test was not written first.
 - Cards touching controlled documents list the target version bumps; one task performs one `+0.1` bump per document and one commit.
+- Every card records `tech_selection_sync: <path §x.y | N/A + reason>`: when an ADR is accepted in the same batch, its four-element discussion and complete positive/negative examples go into `docs/development/tech-selection.md`; on implementation close, backfill final diagnostics, boundary differences, and actual regression case paths.
 - If implementation diverges from design, **fix the design first** and write a "Deviation" entry; never backfill the design to match the code.
 - On close, fill "Actual changes / Deviations" and cross-check with the handoff.
 
@@ -41,6 +42,7 @@ created: YYYY-MM-DD
 related_adr: [ADR-NNNN]
 related_task: [<work package>]
 related_inv: [INV-01]
+tech_selection_sync: <docs/development/tech-selection.md §x.y | N/A + reason>
 ---
 
 # TC-001 <one-sentence goal>
@@ -83,12 +85,13 @@ related_inv: [INV-01]
 - [ ] Full verification per the corresponding row of AGENTS.md §2.2
 - [ ] Generated artifacts regenerated and checked where applicable
 - [ ] Controlled documents version-bumped once in this task
+- [ ] `tech_selection_sync` satisfied (ADR acceptance same-batch write; implementation close backfill)
 - [ ] Commit message includes type prefix and anchor
 - [ ] No new compiler warnings
 
 ## Documents to synchronize
 - [ ] `docs/development-status.md`
-- [ ] `docs/development-log.md`
+- [ ] `tracking/development-log.md`
 - [ ] <design / spec sections, ADR index>
 
 ## Actual changes / Deviations (fill in on completion)

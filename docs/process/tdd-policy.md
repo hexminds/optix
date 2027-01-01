@@ -1,10 +1,10 @@
 ---
 title: TDD Policy
 doc_id: PROCESS-TDD
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-04
+last_reviewed: 2027-01-01
 source_of_truth: true
 ---
 
@@ -39,7 +39,7 @@ Textbook red-green-refactor assumes a callable function under test. Much of this
 
 - `check_docs.py`, `doc_version.py`, and `check_context_budget.py` each provide `--selftest`, which builds a minimal fixture in a temporary directory and injects one error of each class.
 - Adding a gate rule requires adding a self-test case, otherwise the rule is not live.
-- A self-test failure is registered as a defect in `.ai/bug-log.md`.
+- A self-test failure is registered as a defect in `tracking/bug-log.md`.
 
 ## 5. Green stage and refactor
 
@@ -56,7 +56,7 @@ In descending trust order:
 3. A committed Golden, but only for behavior that has not been changed.
 4. Output of the implementation under test — **never** an expected value (`AGENTS.md` §8).
 
-The source and version of any external reference must be recorded in the test comment or `docs/development-log.md`.
+The source and version of any external reference must be recorded in the test comment or `tracking/development-log.md`.
 
 ## 7. Common deviations
 

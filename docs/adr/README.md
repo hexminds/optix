@@ -1,10 +1,10 @@
 ---
 title: Architecture Decision Record Index
 doc_id: ADR-INDEX
-version: 1.5
+version: 1.6
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-15
+last_reviewed: 2027-01-01
 source_of_truth: false
 ---
 
@@ -29,6 +29,7 @@ Only ADRs with `status: Accepted` are binding. A `Proposed` ADR records a decisi
 | [ADR-0013](0013-complete-cpp-wrapper.md) | Complete the C++ wrapper Group and validator surface | Accepted | 2026-12-12 |
 | [ADR-0014](0014-contract-reconciliation.md) | Reconcile requirement claims with documented behavior | Accepted | 2026-12-12 |
 | [ADR-0015](0015-core-scope-pruning.md) | Prune Optix to core C11 CLI parsing, i18n, and project scaffolding | Accepted | 2026-12-15 |
+| [ADR-0016](0016-macos-arm64-supported-target.md) | Include macOS arm64 (Apple Silicon) in the supported target scope | Accepted | 2027-01-01 |
 
 ## Rules
 

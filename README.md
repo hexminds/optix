@@ -12,11 +12,9 @@
 <a href="https://github.com/hexminds/optix/actions/workflows/ci.yml"><img src="https://github.com/hexminds/optix/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <img src="https://img.shields.io/badge/platforms-linux%20%7C%20windows%20%7C%20macos-blue" alt="Supported Platforms">
 <a href="https://github.com/hexminds/optix/releases/latest"><img src="https://img.shields.io/github/v/release/hexminds/optix?label=Latest%20Release&style=flat-square" alt="Latest Release"></a>
-<a href="https://pay.muhammadfiaz.com"><img src="https://img.shields.io/badge/Sponsor-pay.muhammadfiaz.com-ff69b4?style=flat&logo=heart" alt="Sponsor"></a>
-<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/Sponsor-GitHub-pink?style=social&logo=github" alt="GitHub Sponsors"></a>
 <a href="https://hits.sh/github.com/hexminds/optix/"><img src="https://hits.sh/github.com/hexminds/optix.svg?label=Visitors&extraCount=0&color=green" alt="Repo Visitors"></a>
 
-<p><em>A modern, production-quality C/C++ argument parsing library (C99 and later).</em></p>
+<p><em>A modern, production-quality C argument parsing library (C99 and later).</em></p>
 
 <b><a href="https://hexminds.github.io/optix/">Documentation</a> |
 <a href="https://hexminds.github.io/optix/api/overview">API Reference</a> |
@@ -25,13 +23,13 @@
 
 </div>
 
-`optix` is a modern, production-quality C/C++ argument parsing library. Compatible with C99, C11, C17, C23, and C++20.
+`optix` is a modern, production-quality C argument parsing library. Compatible with C99, C11, C17, and C23; C++20 consumers compile against the `extern "C"` headers.
 
 > [!TIP]
 > If you build with optix, make sure to give it a star.
 
 > [!NOTE]
-> **Cross-platform:** optix supports Linux (GCC, Clang), Windows (MSVC 2015+), and macOS (Clang) with zero external dependencies. C99 or later required, C++ fully supported.
+> **Cross-platform:** optix supports Linux (GCC, Clang), Windows (MSVC 2015+), and macOS (Clang) with zero external dependencies. C99 or later required; macOS `arm64` (Apple Silicon) is in scope with native CI verification pending (ADR-0016).
 
 ---
 
@@ -41,30 +39,17 @@
 | Feature | Description | Documentation |
 |---------|-------------|---------------|
 | **Positional Arguments** | Required and optional positional arguments with type validation. | https://hexminds.github.io/optix/guide/positional |
-| **Optional Arguments** | Short (-v) and long (--verbose) options with aliases. | https://hexminds.github.io/optix/guide/options |
-| **Type System** | STRING, INT, UINT, FLOAT, DOUBLE, BOOL, ENUM types with parsing. | https://hexminds.github.io/optix/guide/types |
+| **Optional Arguments** | Short (`-v`) and long (`--verbose`) options with aliases. | https://hexminds.github.io/optix/guide/options |
+| **Type System** | STRING, INT, UINT, FLOAT, DOUBLE, BOOL, and ENUM conversion. | https://hexminds.github.io/optix/guide/types |
 | **Actions** | STORE, STORE_TRUE, STORE_FALSE, APPEND, COUNT, HELP, VERSION. | https://hexminds.github.io/optix/guide/actions |
-| **Argument Groups** | Organize options into named groups for help output. | https://hexminds.github.io/optix/guide/groups |
-| **Mutually Exclusive** | Enforce mutual exclusion between options. | https://hexminds.github.io/optix/guide/groups |
+| **Argument Groups** | Named option groups and mutually exclusive groups. | https://hexminds.github.io/optix/guide/groups |
 | **Subcommands** | Git-style nested command hierarchy with sub-parsers. | https://hexminds.github.io/optix/guide/subcommands |
-| **Custom Validators** | Plug in custom validation functions for option values. | https://hexminds.github.io/optix/guide/validators |
-| **Error Handling** | Detailed error messages with did-you-mean suggestions (Levenshtein). | https://hexminds.github.io/optix/guide/error-handling |
+| **Error Handling** | Structured error codes with did-you-mean suggestions. | https://hexminds.github.io/optix/guide/error-handling |
 | **Custom Allocators** | Pluggable allocator interface for embedded systems. | https://hexminds.github.io/optix/guide/custom-allocators |
-| **Environment Variables** | Auto-load option values from environment variables. | https://hexminds.github.io/optix/guide/env-vars |
-| **Config Files** | Load options from KEY=VALUE config files. | https://hexminds.github.io/optix/guide/config-files |
-| **Shell Completion** | Generate completions for Bash, Zsh, Fish, PowerShell. | https://hexminds.github.io/optix/guide/shell-completion |
-| **C++ Wrapper** | Modern C++20 wrapper with RAII, std::optional, method chaining. | https://hexminds.github.io/optix/examples/cpp |
-| **Unicode** | UTF-8 string support with proper character width detection. | https://hexminds.github.io/optix/guide/unicode |
-| **Response Files** | Load arguments from @file expansion. | https://hexminds.github.io/optix/guide/config-files |
-| **Colored Output** | ANSI/Win32 colored terminal output with theme support. | https://hexminds.github.io/optix/guide/color |
-| **Thread Safety** | Freeze parsers for concurrent thread-safe parsing. | https://hexminds.github.io/optix/guide/thread |
-| **Lazy Defaults** | Compute default values on-demand for performance. | https://hexminds.github.io/optix/guide/lazy |
-| **Batch Registration** | Register multiple options from structs for performance. | https://hexminds.github.io/optix/guide/batch |
-| **JSON Export** | Export parsed results to JSON format. | https://hexminds.github.io/optix/guide/json |
-| **Man Page Gen** | Generate man page documentation from parser. | https://hexminds.github.io/optix/guide/manpage |
-| **I18n** | Internationalization support for help text. | https://hexminds.github.io/optix/guide/i18n |
-| **Plugin System** | Extensible custom type plugins. | https://hexminds.github.io/optix/guide/plugin |
-| **Cross-Platform** | Runs on Linux, Windows (MSVC), and macOS. | https://hexminds.github.io/optix/guide/installation |
+| **Response Files** | Expand arguments from `@file` tokens. | https://hexminds.github.io/optix/guide/config-files |
+| **Unicode** | UTF-8 string support and width handling. | https://hexminds.github.io/optix/guide/unicode |
+| **I18n** | Internationalization support for help text (`optix_i18n`). | https://hexminds.github.io/optix/guide/i18n |
+| **Project Scaffolding** | `tools/optix init` generates layered C/C++ CMake projects. | https://hexminds.github.io/optix/guide/project-scaffolding |
 | **Zero Dependencies** | Uses only the C standard library. | https://hexminds.github.io/optix/guide/installation |
 
 </details>
@@ -81,8 +66,8 @@
 | Requirement | Version | Notes |
 |-------------|---------|-------|
 | **C Compiler** | C99 or later (GCC 4.8+, Clang 3.0+, MSVC 2015+) | Supports C99, C11, C17, C23 |
-| **CMake** | 3.20+ | Build system |
-| **C++ Compiler** | C++20 (for C++ wrapper) | Optional |
+| **CMake** | 3.23+ | Build system |
+| **C++ Compiler** | C++20 (for C++ consumers of the C ABI) | Optional |
 
 ---
 
@@ -92,7 +77,7 @@
 |----------|-----------------|-----------------|
 | **Linux** | Yes | Yes |
 | **Windows** | Yes | Yes |
-| **macOS** | Yes | Yes (Apple Silicon) |
+| **macOS** | Compatibility target | In scope (Apple Silicon); native CI verification pending (ADR-0016) |
 
 </details>
 
@@ -122,30 +107,7 @@ add_subdirectory(optix)
 target_link_libraries(your_target PRIVATE optix::static)
 ```
 
-### Method 3: xmake
-
-```lua
-add_requires("optix")
-target("myapp")
-    set_kind("binary")
-    add_files("src/main.c")
-    add_packages("optix")
-```
-
-### Method 4: Conan
-
-```ini
-[requires]
-optix/0.1.0
-```
-
-### Method 5: vcpkg
-
-```bash
-vcpkg install optix
-```
-
-### Method 6: Build from Source
+### Method 3: Build from Source
 
 ```bash
 git clone https://github.com/hexminds/optix.git
@@ -198,43 +160,15 @@ int main(int argc, const char **argv) {
 }
 ```
 
-### C++ Usage
+### C++ Consumers
 
-```cpp
-#include <optix/optix.hpp>
-#include <iostream>
-
-int main(int argc, const char **argv) {
-    optix_c::Parser parser("myapp", "A modern argument parser for C++");
-
-    parser.add_option('v', "verbose", OPTIX_NARGS_0, OPTIX_TYPE_NONE, "Verbose output", "verbose");
-    parser.add_option('o', "output", OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Output file", "output");
-    parser.add_positional(OPTIX_NARGS_1, OPTIX_TYPE_STRING, "Input file", "input");
-
-    auto result = parser.parse(argc, argv);
-
-    if (result.has_error()) {
-        std::cerr << "Error: " << result.error() << std::endl;
-        return 1;
-    }
-
-    auto input = result.get_string("input");
-    auto output = result.get_string("output");
-    auto verbose = result.get_bool("verbose");
-
-    std::cout << "Input: " << input.value_or("") << std::endl;
-    if (output) std::cout << "Output: " << *output << std::endl;
-    if (verbose && *verbose) std::cout << "Verbose mode enabled" << std::endl;
-
-    return 0;
-}
-```
+There is no separate C++ wrapper (ADR-0015). C++20 projects include `<optix/optix.h>` directly; the installed headers use `extern "C"` guards so the same C API is available from C++.
 
 ---
 
 ## Examples
 
-The `examples/` directory contains **14 comprehensive, runnable examples** demonstrating all features:
+The `examples/` directory contains **10 runnable C examples** covering the core API:
 
 | Example | Description | Documentation |
 |---------|-------------|---------------|
@@ -242,16 +176,12 @@ The `examples/` directory contains **14 comprehensive, runnable examples** demon
 | [`flags`](examples/flags.c) | Store_true, store_false, count action | https://hexminds.github.io/optix/examples/flags |
 | [`options`](examples/options.c) | All types (STRING, INT, UINT, FLOAT, DOUBLE, BOOL, ENUM) | https://hexminds.github.io/optix/guide/options |
 | [`subcommands`](examples/subcommands.c) | Git-like CLI with commit/push/status | https://hexminds.github.io/optix/examples/subcommands |
-| [`validators`](examples/validators.c) | Custom validators for port, email, positive int | https://hexminds.github.io/optix/examples/validators |
 | [`groups`](examples/groups.c) | Display groups and mutex groups | https://hexminds.github.io/optix/examples/groups |
 | [`enums`](examples/enums.c) | Enum choices with defaults | https://hexminds.github.io/optix/guide/types |
 | [`arrays`](examples/arrays.c) | nargs=*, APPEND, nargs=? for multi-value | https://hexminds.github.io/optix/examples/arrays |
-| [`env_config`](examples/env_config.c) | Environment variable prefix + per-option env | https://hexminds.github.io/optix/guide/env-vars |
 | [`advanced`](examples/advanced.c) | Callbacks, store_const, required options | https://hexminds.github.io/optix/guide/advanced |
-| [`advanced_features`](examples/advanced_features.c) | All advanced features (thread, json, i18n, batch, plugin) | https://hexminds.github.io/optix/guide/advanced |
 | [`error_handling`](examples/error_handling.c) | Error codes and detailed diagnostics | https://hexminds.github.io/optix/guide/error-handling |
 | [`large_cli`](examples/large_cli.c) | Realistic build-tool CLI | https://hexminds.github.io/optix/examples/large-cli |
-| [`cpp_basic`](examples/cpp_basic.cpp) | C++ wrapper usage | https://hexminds.github.io/optix/examples/cpp |
 
 To run any example:
 ```bash
@@ -272,6 +202,7 @@ On Windows add `.exe`; multi-config generators place binaries under `build/examp
 | `OPTIX_BUILD_TESTS` | OFF | Build unit tests |
 | `OPTIX_BUILD_EXAMPLES` | OFF | Build examples |
 | `OPTIX_BUILD_BENCHMARKS` | OFF | Build benchmarks |
+| `OPTIX_INSTALL` | ON | Generate install target |
 | `OPTIX_WERROR` | OFF | Treat warnings as errors |
 
 ---
@@ -337,4 +268,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ## License
 
-MIT License - Copyright (c) 2026 HexMinds - see [LICENSE](LICENSE) for details.
+Apache License 2.0 - Copyright (c) 2026 Hexminds Technology Co., Ltd. - see [LICENSE](LICENSE) and [NOTICE](NOTICE) for details.

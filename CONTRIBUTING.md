@@ -31,7 +31,7 @@ Two rules, one for code, one for documentation.
 | --- | --- | --- |
 | User site pages (home, guide, API reference, examples) | English (source) | `docs/…` |
 | Same pages in Simplified Chinese | `zh-Hans` | `docs/zh-Hans/…`, same path below the prefix |
-| Governance and process documents (`AGENTS.md`, `docs/README.md`, `docs/process/`, `docs/plan/`, `docs/adr/`, `docs/development/`, `docs/development-status.md`, `docs/development-log.md`, `.ai/`) | English only | as listed |
+| Governance and process documents (`AGENTS.md`, `docs/README.md`, `docs/process/`, `docs/plan/`, `docs/adr/`, `docs/development/`, `docs/development-status.md`, `tracking/development-log.md`, `.ai/`) | English only | as listed |
 | `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md` | English only | repository root |
 
 Rules for translated pages:

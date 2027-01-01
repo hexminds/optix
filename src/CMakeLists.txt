@@ -1,5 +1,6 @@
-# SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Hexminds Technology Co., Ltd.
+# SPDX-License-Identifier: Apache-2.0
+
 set(OPTIX_SOURCES
   optix_memory.c
   optix_error.c

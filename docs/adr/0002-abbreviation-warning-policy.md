@@ -1,10 +1,10 @@
 ---
 title: Reject abbreviated long options with a non-blocking warning
 adr_id: ADR-0002
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-05
+last_reviewed: 2027-01-01
 source_of_truth: true
 ---
 
@@ -25,7 +25,7 @@ An exact long-option name is the only form that applies an action. Any token who
 - The unique-abbreviation path changes from "silently apply" to "warn and block". Programs that relied on abbreviations must switch to full names; shell completion is the documented migration path.
 - Two diagnostics are distinguished: a single prefix match yields `OPTIX_ERROR_ABBREVIATED_OPTION` (new code appended to the enum), and multiple prefix matches yield `OPTIX_ERROR_AMBIGUOUS_OPTION`. Both are written to stderr in a stable format and stored in the result.
 - Because parsing continues, a later diagnostic does not replace the first one: post-parse validation is skipped once a diagnostic exists.
-- `src/optix_types.h`, `src/optix_error.c`, `src/optix_parser.c`, the four completion generators, both usage-guide locales, `.ai/bug-log.md`, and the status/traceability records must change in the same batch.
+- `src/optix_types.h`, `src/optix_error.c`, `src/optix_parser.c`, the four completion generators, both usage-guide locales, `tracking/bug-log.md`, and the status/traceability records must change in the same batch.
 - A runtime completion helper lets applications offer the same full-name candidates the parser accepts; a new example demonstrates the warning and the helper together.
 
 ## Alternatives considered

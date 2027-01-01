@@ -1,10 +1,10 @@
 ---
 title: Notification and Interaction Protocol
 doc_id: PROC-NOTIFY
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-04
+last_reviewed: 2027-01-01
 source_of_truth: true
 ---
 
@@ -53,13 +53,13 @@ The following are tier C and need no per-item confirmation, but must be listed i
 - Reading files, running read-only checks, creating temporary build directories.
 - Running tests and gate scripts.
 - Writing temporary scripts and logs under `temp/`.
-- Updating `docs/development-status.md`, `docs/development-log.md`, and `.ai/sessions/*` — these are mandatory closing actions of `AGENTS.md`, not scope-crossing changes.
+- Updating `docs/development-status.md`, `tracking/development-log.md`, and `.ai/sessions/*` — these are mandatory closing actions of `AGENTS.md`, not scope-crossing changes.
 
 ## 6. Exception handling
 
 | Situation | Action |
 | --- | --- |
-| Gate script itself errors (not a content problem) | Decide environment vs script defect; record environment issues in `.ai/bug-log.md`; fix script defects |
+| Gate script itself errors (not a content problem) | Decide environment vs script defect; record environment issues in `tracking/bug-log.md`; fix script defects |
 | Build environment unavailable | Report the exact error and workarounds tried; never treat "environment problem" as "test passed" |
 | A larger design problem is found | Tier A; do not fix it in this batch (`AGENTS.md` §8 item 9) |
 | User instruction conflicts with a doc | Name the two sources and ask the user to decide; do not silently reconcile them |

@@ -228,7 +228,6 @@ export default defineConfig({
     srcExclude: [
       'README.md',
       'development-status.md',
-      'development-log.md',
       'development/**',
       'process/**',
       'plan/**',

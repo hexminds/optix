@@ -1,7 +1,7 @@
 ---
 title: Definition of Done (DoD)
 doc_id: PROC-DOD
-version: 0.2
+version: 0.3
 status: Accepted
 owner: maintainers
 last_reviewed: 2027-01-01
@@ -27,8 +27,9 @@ source_of_truth: true
 - [ ] New or changed behavior has a test; a bug fix has a case that reproduces the original problem.
 - [ ] No new compiler warnings (compare the warning count with the baseline).
 - [ ] Generated artifacts were re-generated and the corresponding `--check` was run where applicable.
-- [ ] Docs are synced: user docs, `docs/development-status.md`, `docs/development-log.md`.
+- [ ] Docs are synced: user docs, `docs/development-status.md`, `tracking/development-log.md`.
 - [ ] Open issues are written into the status "Open items" table, not left only in conversation.
+- [ ] `tech_selection_sync` is satisfied: ADR acceptance writes the four elements and complete positive/negative examples into `docs/development/tech-selection.md` in the same batch; implementation close backfills final diagnostics and regression case paths (or `N/A` with a reason for pure license/governance ADRs).
 
 ## 3. Batch-level checklist (before commit)
 

@@ -4,33 +4,33 @@
 
 ## Overview
 
-- **Task cards**: 37 (Confirmed 1, Done 35, Unknown 1)
-- **Sessions**: 44 (latest: [SESSION-20270101-01](sessions/SESSION-20270101-01.md))
-- **ADRs**: 15
+- **Task cards**: 43 (Confirmed 1, Done 41, Unknown 1)
+- **Sessions**: 45 (latest: [SESSION-20270101-02](sessions/SESSION-20270101-02.md))
+- **ADRs**: 16
 - **Open bugs**: 0
 
 ## Active Task Cards
 
 | Card | Status | Level | Title |
 | --- | --- | --- | --- |
-| [TC-033](task-cards/TC-033-cpp-wrapper-group-validator.md) | Confirmed | L2 | Implement the C++ Group option creation and validator callbacks |
+| [TC-033](../tracking/task-cards/TC-033-cpp-wrapper-group-validator.md) | Confirmed | L2 | Implement the C++ Group option creation and validator callbacks |
 
 ## Recent 5 Task Cards
 
 | Card | Status | Level | Created | Title |
 | --- | --- | --- | --- | --- |
-| [TC-037](task-cards/TC-037-apache2-and-tri-repo-baseline.md) | Done | L2 | 2027-01-01 | Adopt Apache-2.0 license, SPDX headers, and tri-repo Python governance baseline |
-| [TC-036](task-cards/TC-036-gitignore-ai-inbox.md) | Done | L0 | 2027-01-01 | Ignore local cross-repo handoff directory .ai/inbox/* |
-| [TC-035](task-cards/TC-035-core-scope-pruning.md) | Done | L2 | 2026-12-15 | Prune Optix to core C11 CLI parsing, i18n, and optix init |
-| [TC-034](task-cards/TC-034-inv01-contract-reconciliation.md) | Unknown | L2 | 2026-12-07 | Reconcile requirement claims with documented behavior for help, usage, custom types and the C++ evidence |
-| [TC-033](task-cards/TC-033-cpp-wrapper-group-validator.md) | Confirmed | L2 | 2026-12-07 | Implement the C++ Group option creation and validator callbacks |
+| [TC-043](../tracking/task-cards/TC-043-tech-selection-sync.md) | Done | L2 | 2027-01-01 | Synchronize Accepted ADRs with the technology selection document via a gate |
+| [TC-042](../tracking/task-cards/TC-042-macos-arm64-scope.md) | Done | L2 | 2027-01-01 | Align platform scope documents with ADR-0016 macOS arm64 decision |
+| [TC-041](../tracking/task-cards/TC-041-ci-actions-macos.md) | Done | L1 | 2027-01-01 | Upgrade setup-node to v7 and audit macOS runner architecture assumptions |
+| [TC-040](../tracking/task-cards/TC-040-spdx-header-spacing.md) | Done | L1 | 2027-01-01 | Align SPDX copyright header order and enforce blank-line spacing |
+| [TC-039](../tracking/task-cards/TC-039-readme-i18n-audit.md) | Done | L1 | 2027-01-01 | Clean public README sponsor badges and add a Simplified Chinese entry mirror |
 
 ## Recent 5 Sessions
 
 | Date | Session | Topic |
 | --- | --- | --- |
+| 2027-01-01 | [SESSION-20270101-02](sessions/SESSION-20270101-02.md) | Process seven matum handoff memos (TC-038–043 / ADR-0016) |
 | 2027-01-01 | [SESSION-20270101-01](sessions/SESSION-20270101-01.md) | Adopt Apache-2.0, SPDX headers, and tri-repo Python baseline (TC-036 / TC-037) |
 | 2026-12-15 | [SESSION-20261215-01](sessions/SESSION-20261215-01.md) | Prune Optix on dev branch (ADR-0015 / TC-035) |
 | 2026-12-13 | [SESSION-20261213-03](sessions/SESSION-20261213-03.md) | INV-07 locale-independence hardening test |
 | 2026-12-13 | [SESSION-20261213-02](sessions/SESSION-20261213-02.md) | INV-01 diagnostics, INV-07 locale independence, and dispatch deduplication |
-| 2026-12-13 | [SESSION-20261213-01](sessions/SESSION-20261213-01.md) | Verify the xmake and Conan mirrors build under MSVC |

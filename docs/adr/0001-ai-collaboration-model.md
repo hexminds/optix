@@ -1,10 +1,10 @@
 ---
 title: Adopt an AI collaboration governance skeleton
 adr_id: ADR-0001
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-04
+last_reviewed: 2027-01-01
 source_of_truth: true
 ---
 
@@ -16,7 +16,7 @@ The repository has a mature library, test suite, CI matrix, and VitePress user d
 
 ## Decision
 
-Adopt a governance skeleton consisting of `AGENTS.md`, the ten `docs/process/` documents, the `.ai/` record tree, `docs/README.md`, `docs/development-status.md`, `docs/development-log.md`, a minimal ADR set, and three local gate scripts — written in English and adapted to this library's domain.
+Adopt a governance skeleton consisting of `AGENTS.md`, the ten `docs/process/` documents, the `.ai/` record tree, `docs/README.md`, `docs/development-status.md`, `tracking/development-log.md`, a minimal ADR set, and three local gate scripts — written in English and adapted to this library's domain.
 
 ## Consequences
 

@@ -1,10 +1,10 @@
 ---
 title: Definition of Ready (DoR)
 doc_id: PROC-DOR
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-04
+last_reviewed: 2027-01-01
 source_of_truth: true
 ---
 
@@ -50,7 +50,7 @@ Item 1 is the most often skipped and the most expensive. "Make `--verbose` accep
 
 ## 5. Relationship to task cards
 
-The six conditions are exactly what the "Basis" and "Verification" columns of [`task-card.md`](task-card.md) require. If those columns cannot be filled, DoR has failed. Cards are created in `.ai/task-cards/` before implementation and never deleted.
+The six conditions are exactly what the "Basis" and "Verification" columns of [`task-card.md`](task-card.md) require. If those columns cannot be filled, DoR has failed. Cards are created in `tracking/task-cards/` before implementation and never deleted.
 
 ## 6. Exception
 

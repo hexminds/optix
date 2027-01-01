@@ -1,6 +1,8 @@
 #!/usr/bin/env python
-# SPDX-License-Identifier: Apache-2.0
+
 # Copyright (c) 2026 Hexminds Technology Co., Ltd.
+# SPDX-License-Identifier: Apache-2.0
+
 """Document version commit lock: reject a body change whose version was not bumped.
 
 Usage:
@@ -42,7 +44,7 @@ def controlled_files(root: Path) -> list[Path]:
     files = [root / "AGENTS.md"]
     docs = root / "docs"
     if docs.is_dir():
-        for name in ("README.md", "development-status.md", "development-log.md"):
+        for name in ("README.md", "development-status.md"):
             path = docs / name
             if path.is_file():
                 files.append(path)

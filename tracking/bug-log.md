@@ -280,6 +280,16 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 
 - The empirical check that the original Verification noted as absent was added later as `test_negative_decimal_locale_independent` in `tests/test_negative_positional.c`: it sets a comma-decimal locale with `setlocale(LC_NUMERIC, ...)`, proves the locale took effect (`strtod("-1.5", &end)` leaves the `.` unconsumed), and asserts `-1.5` still parses as a positional value. The case restores the original locale on every path and `skip()`s when the host ships no comma-decimal locale, so a host without one still passes. Debug and Release CTest remain 33/33.
 
+## BUG-023 — cross-repo handoff memos in .ai/inbox/ fail the English-only gate (fixed)
+
+- **Date**: 2027-01-01T22:04:00+08:00
+- **Category**: governance / verification gate
+- **Symptom**: `python tools/check_docs.py` failed with `non-English text` errors on Chinese handoff memos dropped into the gitignored `.ai/inbox/` cross-repo directory (three CJK memos from `matum`), blocking `python tools/verify.py` before the memos could be processed.
+- **Root cause**: `check_language()` walks every UTF-8 text file in the repository and only exempts `docs/zh-*` and two Unicode sample pages; it did not exempt the gitignored cross-repo inbox, whose contents are external correspondence and not repository prose.
+- **Fix**: added `.ai/inbox/` to `ALLOWED_NON_ASCII_PREFIXES` in `tools/check_docs.py` and added a CJK inbox fixture to `_build_fixture()` so the baseline proves the exemption holds.
+- **Verification**: `python tools/check_docs.py --selftest` (15 injected error classes), `python tools/verify.py --gates-only` (11/11 passed).
+- **Lesson**: a repository-wide text gate must exempt gitignored external dropboxes; otherwise incoming cross-repo correspondence becomes a false gate failure.
+
 ## Known limitations (not bugs)
 
 Behavior that is intentional by design and should not be re-investigated as a defect is registered here:

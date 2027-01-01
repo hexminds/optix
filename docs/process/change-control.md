@@ -1,10 +1,10 @@
 ---
 title: Change Control
 doc_id: PROCESS-CHANGE-CONTROL
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-04
+last_reviewed: 2027-01-01
 source_of_truth: true
 ---
 
@@ -38,7 +38,7 @@ The change level decides "ADR and task card or not"; the verification matrix dec
 
 When one change touches several documents, update in this order so intermediate states are not mistaken for conclusions:
 
-1. Code / data -> 2. Tests -> 3. Generated artifacts (re-generate) -> 4. Design docs -> 5. User documentation under `docs/guide|api/` -> 6. `docs/development-status.md` (snapshot) -> 7. `docs/development-log.md` (chronicle) -> 8. `.ai/sessions/` (handoff) -> 9. ADR index (new ADRs).
+1. Code / data -> 2. Tests -> 3. Generated artifacts (re-generate) -> 4. Design docs -> 5. User documentation under `docs/guide|api/` -> 6. `docs/development-status.md` (snapshot) -> 7. `tracking/development-log.md` (chronicle) -> 8. `.ai/sessions/` (handoff) -> 9. ADR index (new ADRs).
 
 Rationale: specs describe "what should be"; status and log describe "what is". Updating the former first keeps process state from being written as a conclusion.
 

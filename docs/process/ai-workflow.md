@@ -1,10 +1,10 @@
 ---
 title: AI Collaboration Workflow
 doc_id: PROCESS-AI-WORKFLOW
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-04
+last_reviewed: 2027-01-01
 source_of_truth: true
 ---
 
@@ -40,7 +40,7 @@ Reading tiers:
 
 - **Read in full**: `docs/development-status.md`, the newest handoff in `.ai/sessions/` (find it through [`INDEX.md`](../../.ai/sessions/INDEX.md)).
 - **Read on demand**: [`docs/README.md`](../README.md) is the document map; [`docs/plan/roadmap.md`](../plan/roadmap.md) gives the current work package; `docs/guide/internals.md` gives module ownership. Locate the section, then read only 1–3 segments.
-- **Do not read in full**: `docs/development-log.md` (append-only chronicle), VitePress build output, `build*/` trees, or any generated artifact. Use `grep` to locate, then read by line number.
+- **Do not read in full**: `tracking/development-log.md` (append-only chronicle), VitePress build output, `build*/` trees, or any generated artifact. Use `grep` to locate, then read by line number.
 - **Reading method**: check `docs/README.md` first, then use `Read` with `offset`/`limit`. A single read should not exceed 150 lines; documents over 300 lines must not be read whole.
 - **Size gate**: `python tools/check_context_budget.py` limits status to 20 KB, a handoff to 8 KB, a task card to 24 KB, and `AGENTS.md` to 16 KB. Overage means the detail belongs in the log, not in a snapshot.
 
@@ -59,11 +59,11 @@ Ten steps plus the stage-zero hard gate:
 5. **Establish a baseline**: configure and build according to `CONTRIBUTING.md`, then run the full CTest suite. Do not start a feature if the baseline is not green.
 6. **Confirm scope**: ask about ambiguous requirements or API design before coding; write a plan for multi-step tasks.
 7. **Develop**: follow `AGENTS.md` §2.2 and [`tdd-policy.md`](tdd-policy.md).
-8. **Close**: append this batch to `docs/development-log.md`, rewrite `docs/development-status.md`, sync design and user docs, run the full verification matrix (docs-only changes are exempt), check [`definition-of-done.md`](definition-of-done.md).
+8. **Close**: append this batch to `tracking/development-log.md`, rewrite `docs/development-status.md`, sync design and user docs, run the full verification matrix (docs-only changes are exempt), check [`definition-of-done.md`](definition-of-done.md).
 9. **Commit**: check `git diff` for unrelated changes; use a `type(scope):` message with an anchor; authorization per `AGENTS.md` §9.
 10. **Report**: use the format in [`definition-of-done.md`](definition-of-done.md) §7; confirm every open issue is in the status "Open items" table and the matching log entry.
 
-Completed batches are recorded in `docs/development-log.md`, `docs/development-status.md`, and git history. Do not repeat them or judge them from memory.
+Completed batches are recorded in `tracking/development-log.md`, `docs/development-status.md`, and git history. Do not repeat them or judge them from memory.
 
 ### 2.2 Stages one to five
 
@@ -91,7 +91,7 @@ Limit: at most 6 documents before starting a turn; explain why if more are neede
 
 ```sh
 grep -nE '^## |^### ' docs/plan/roadmap.md
-grep -nE '^## ' docs/development-log.md | tail -10
+grep -nE '^## ' tracking/development-log.md | tail -10
 grep -n 'optix_argument_set' include/optix/*.h src/*.c | head
 ```
 
@@ -105,9 +105,9 @@ Before the end of every turn:
 2. Run the verification required by `AGENTS.md` §2.2; report using [`definition-of-done.md`](definition-of-done.md) §7.
 3. Regenerate artifacts when affected.
 4. Update `docs/development-status.md` (status, next step, open items).
-5. Append a batch entry to `docs/development-log.md`.
+5. Append a batch entry to `tracking/development-log.md`.
 6. Write a handoff in `.ai/sessions/` using [`session-handoff.md`](session-handoff.md).
-7. Register confirmed defects in `.ai/bug-log.md`.
+7. Register confirmed defects in `tracking/bug-log.md`.
 8. Update `docs/plan/risks.md` when a risk item is touched.
 
 ## 6. Anti-patterns (stop when seen)

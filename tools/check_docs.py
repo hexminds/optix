@@ -1,6 +1,8 @@
 #!/usr/bin/env python
-# SPDX-License-Identifier: Apache-2.0
+
 # Copyright (c) 2026 Hexminds Technology Co., Ltd.
+# SPDX-License-Identifier: Apache-2.0
+
 """Validate the governance document framework (frontmatter / IDs / ADRs / links / index).
 
 Usage:
@@ -30,6 +32,11 @@ Checks:
   8. The localized user site mirrors the English one: every published English
      page under docs/ has a docs/zh-Hans/ counterpart at the same relative path,
      and every zh-Hans page has an English original.
+  9. Every ADR declaring `tech_selection:` in frontmatter (the template field)
+     has a section in docs/development/tech-selection.md with all four elements
+     and at least two complete fenced code blocks, unless it declares
+     `tech_selection: N/A: <reason>`. Historical ADRs without the field are
+     grandfathered.
 
 Exit code: 0 = all checks pass; 1 = problems found (printed line by line).
 """
@@ -72,6 +79,13 @@ REF_PATTERNS = {
 BUG_HEADING_RE = re.compile(r"^##\s+(BUG-\d{3})\b", re.MULTILINE)
 RISK_ROW_RE = re.compile(r"^\|\s*(RISK-\d{2})\s*\|", re.MULTILINE)
 INV_ROW_RE = re.compile(r"\bINV-\d{2}\b")
+TECH_SELECTION_REL = "docs/development/tech-selection.md"
+REQUIRED_SELECTION_ELEMENTS = (
+    "Background and problem",
+    "Alternatives compared",
+    "Decision and trade-offs",
+    "Complete positive and negative examples",
+)
 
 # English-only rule (CONTRIBUTING.md -> "Language"). CJK ranges cover the CJK
 # Unified Ideographs and Extension A, CJK punctuation, and full-width forms.
@@ -79,10 +93,12 @@ INV_ROW_RE = re.compile(r"\bINV-\d{2}\b")
 # translation under docs/zh-Hans/ and the Unicode examples are the only exceptions.
 CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
 ALLOWED_NON_ASCII = {
+    "README.zh-Hans.md",
     "docs/guide/unicode.md",
     "docs/api/unicode.md",
 }
 ALLOWED_NON_ASCII_PREFIXES = (
+    ".ai/inbox/",  # gitignored cross-repo handoff dropbox, not repository prose
     "docs/.vitepress/locales/zh-",
     "docs/zh-Hans/",
     "docs/zh-Hant/",
@@ -219,7 +235,7 @@ def governed_files(root: Path) -> list[Path]:
     files = [root / "AGENTS.md"]
     docs = root / "docs"
     if docs.is_dir():
-        for name in ("README.md", "development-status.md", "development-log.md"):
+        for name in ("README.md", "development-status.md"):
             path = docs / name
             if path.is_file():
                 files.append(path)
@@ -374,7 +390,7 @@ def defined_ids(root: Path) -> dict[str, set[str]]:
     if agents.is_file():
         defined["INV"] = set(INV_ROW_RE.findall(agents.read_text(encoding="utf-8")))
 
-    bug_file = root / ".ai" / "bug-log.md"
+    bug_file = root / "tracking" / "bug-log.md"
     if bug_file.is_file():
         defined["BUG"] = set(BUG_HEADING_RE.findall(bug_file.read_text(encoding="utf-8")))
 
@@ -387,7 +403,7 @@ def defined_ids(root: Path) -> dict[str, set[str]]:
     if risks.is_file():
         defined["RISK"] = set(RISK_ROW_RE.findall(risks.read_text(encoding="utf-8")))
 
-    cards = root / ".ai" / "task-cards"
+    cards = root / "tracking" / "task-cards"
     if cards.is_dir():
         for path in cards.rglob("TC-*.md"):
             match = re.match(r"(TC-\d{3})", path.name)
@@ -412,6 +428,61 @@ def check_id_refs(
             seen.add(token)
             if token not in defined[kind]:
                 errors.append(f"{path.relative_to(root)}: undefined {token}")
+    return checked, errors
+
+
+def check_tech_selection_sync(
+    root: Path, docs: dict[Path, dict[str, str]]
+) -> tuple[int, list[str]]:
+    """Require ADRs with a `tech_selection:` field to have a complete selection record."""
+    errors: list[str] = []
+    selection = root / TECH_SELECTION_REL
+    if not selection.is_file():
+        return 0, [f"{TECH_SELECTION_REL}: missing required technology selection document"]
+    text = selection.read_text(encoding="utf-8")
+    sections = []
+    for part in re.split(r"(?m)^##\s+", text)[1:]:
+        heading, _, body = part.partition("\n")
+        sections.append((heading.strip(), body))
+    checked = 0
+    for path, fields in docs.items():
+        if path.parent.name != "adr" or not ADR_FILE_RE.match(path.name):
+            continue
+        if fields.get("status") != "Accepted":
+            continue
+        if "tech_selection" not in fields:
+            continue  # historical ADRs predating the field are grandfathered
+        adr_id = fields.get("adr_id", "")
+        tech = fields["tech_selection"].strip()
+        if tech.lower().startswith("n/a"):
+            if len(tech) <= 3 or not tech[3:].lstrip(" :/-"):
+                errors.append(
+                    f"{path.relative_to(root).as_posix()}: tech_selection N/A requires a reason"
+                )
+            continue
+        checked += 1
+        if adr_id not in text:
+            errors.append(
+                f"{TECH_SELECTION_REL}: missing reference to {adr_id} (required by {path.name})"
+            )
+            continue
+        section = next(
+            (body for heading, body in sections if adr_id in heading or adr_id in body),
+            None,
+        )
+        if section is None:
+            continue
+        for element in REQUIRED_SELECTION_ELEMENTS:
+            if element.lower() not in section.lower():
+                errors.append(
+                    f"{TECH_SELECTION_REL}: {adr_id} section missing element {element!r}"
+                )
+        fences = sum(1 for line in section.splitlines() if line.strip().startswith("```"))
+        if fences < 4:
+            errors.append(
+                f"{TECH_SELECTION_REL}: {adr_id} section has fewer than 2 complete "
+                f"fenced code blocks ({fences // 2})"
+            )
     return checked, errors
 
 
@@ -477,6 +548,8 @@ def run(root: Path) -> tuple[bool, list[str], dict[str, int]]:
     errors.extend(lang_errors)
     paired, parity_errors = check_locale_parity(root)
     errors.extend(parity_errors)
+    tech_checked, tech_errors = check_tech_selection_sync(root, docs)
+    errors.extend(tech_errors)
 
     stats = {
         "docs": len(files),
@@ -487,6 +560,7 @@ def run(root: Path) -> tuple[bool, list[str], dict[str, int]]:
         "indexed": indexed,
         "text": lang_checked,
         "paired": paired,
+        "tech": tech_checked,
     }
     return (not errors), errors, stats
 
@@ -515,15 +589,21 @@ def _build_fixture(root: Path) -> None:
     (root / "docs" / "adr").mkdir(parents=True)
     (root / "docs" / "process").mkdir(parents=True)
     (root / "docs" / "plan").mkdir(parents=True)
+    (root / "docs" / "development").mkdir(parents=True)
     (root / ".ai" / "sessions").mkdir(parents=True)
-    (root / ".ai" / "task-cards").mkdir(parents=True)
+    (root / "tracking" / "task-cards").mkdir(parents=True)
+    (root / ".ai" / "inbox").mkdir(parents=True)
+    (root / ".ai" / "inbox" / "sample.md").write_text(
+        "# Cross-repo handoff: \u4ea4\u63a5\u5355\n", encoding="utf-8"
+    )
     (root / "AGENTS.md").write_text(
         _fm("agents", "AGENTS") + "| INV-01 | sample invariant |\n", encoding="utf-8"
     )
     (root / "docs" / "README.md").write_text(
         _fm("index", "INDEX")
         + "see a.md, development-status.md, development-log.md, "
-        "x.md, risks.md, README.md, 0000-template.md, 0001-one.md\n",
+        "x.md, risks.md, README.md, tech-selection.md, "
+        "0000-template.md, 0001-one.md\n",
         encoding="utf-8",
     )
     (root / "docs" / "process" / "a.md").write_text(
@@ -540,11 +620,11 @@ def _build_fixture(root: Path) -> None:
     (root / "docs" / "plan" / "risks.md").write_text(
         _fm("risks", "PLAN-RISKS") + "| RISK-01 | sample risk |\n", encoding="utf-8"
     )
-    (root / ".ai" / "bug-log.md").write_text("# Bug Log\n\n## BUG-001 sample\n", encoding="utf-8")
+    (root / "tracking" / "bug-log.md").write_text("# Bug Log\n\n## BUG-001 sample\n", encoding="utf-8")
     (root / ".ai" / "sessions" / "SESSION-20260101-01.md").write_text(
         "# sample handoff\n", encoding="utf-8"
     )
-    (root / ".ai" / "task-cards" / "TC-001-sample.md").write_text(
+    (root / "tracking" / "task-cards" / "TC-001-sample.md").write_text(
         "# sample card\n", encoding="utf-8"
     )
     (root / "docs" / "adr" / "README.md").write_text(
@@ -554,7 +634,20 @@ def _build_fixture(root: Path) -> None:
         _fm("template", None, "ADR-XXXX"), encoding="utf-8"
     )
     (root / "docs" / "adr" / "0001-one.md").write_text(
-        _fm("one", None, "ADR-0001"), encoding="utf-8"
+        _fm("one", None, "ADR-0001")
+        .replace("source_of_truth: true\n---", "source_of_truth: true\ntech_selection: docs/development/tech-selection.md §1\n---"),
+        encoding="utf-8",
+    )
+    (root / "docs" / "development" / "tech-selection.md").write_text(
+        _fm("technology selection", "TECH-SELECTION")
+        + "## Sample selection (ADR-0001)\n\n"
+        "**Background and problem.** Need a deterministic choice.\n\n"
+        "**Alternatives compared.** A versus B.\n\n"
+        "**Decision and trade-offs.** Choose A.\n\n"
+        "**Complete positive and negative examples.**\n\n"
+        "```python\nprint('accepted')\n```\n\n"
+        "```python\nprint('rejected')\n```\n",
+        encoding="utf-8",
     )
 
 
@@ -583,6 +676,15 @@ def _selftest() -> int:
          lambda t: t.replace("version: 0.1", "version: one")),
         ("non-English text", "docs/process/a.md", "non-English text",
          lambda t: t + "This line contains CJK prose: \u4f60\u597d\u3002\n"),
+        ("missing tech-selection reference", "docs/development/tech-selection.md",
+         "missing reference to ADR-0001",
+         lambda t: t.replace("(ADR-0001)", "(sample)")),
+        ("missing selection element", "docs/development/tech-selection.md",
+         "missing element 'Alternatives compared'",
+         lambda t: t.replace("**Alternatives compared.** A versus B.\n\n", "")),
+        ("fewer than two code blocks", "docs/development/tech-selection.md",
+         "fewer than 2 complete fenced code blocks",
+         lambda t: t.replace("```python\nprint('rejected')\n```\n", "")),
     ]
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -623,6 +725,21 @@ def _selftest() -> int:
         elif not any("missing translation" in e for e in errors):
             failures.append(f"selftest error text missing 'missing translation': {errors}")
 
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _build_fixture(root)
+        adr = root / "docs" / "adr" / "0001-one.md"
+        adr.write_text(
+            adr.read_text(encoding="utf-8").replace(
+                "tech_selection: docs/development/tech-selection.md §1",
+                "tech_selection: N/A: platform scope only",
+            ),
+            encoding="utf-8",
+        )
+        ok, errors, _ = run(root)
+        if not ok:
+            failures.append(f"N/A exemption should pass: {errors}")
+
     for item in failures:
         print(f"selftest: {item}")
     if not failures:
@@ -643,7 +760,7 @@ def main(argv: list[str] | None = None) -> int:
     print(
         "check_docs: {docs} docs, {ids} ids, {links} links, {refs} refs, "
         "{adrs} ADRs, {indexed} indexed, {text} text files, "
-        "{paired} localized pages".format(**stats)
+        "{paired} localized pages, {tech} synced ADRs".format(**stats)
     )
     if errors:
         for err in errors:

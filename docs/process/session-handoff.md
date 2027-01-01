@@ -1,10 +1,10 @@
 ---
 title: Session Handoff Protocol
 doc_id: PROCESS-SESSION-HANDOFF
-version: 0.1
+version: 0.2
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-04
+last_reviewed: 2027-01-01
 source_of_truth: true
 ---
 
@@ -14,7 +14,7 @@ source_of_truth: true
 
 AI sessions do not share context. **Code survives; rationale does not.** Without handoffs, a new session only sees code, so rejected designs are re-proposed, temporary decisions harden into constraints, and completed work is confused with pending work.
 
-The project also has `docs/development-log.md` (batch-level chronicle) and `docs/development-status.md` (snapshot), but neither records within-turn temporary decisions and deviations. Handoffs fill that layer.
+The project also has `tracking/development-log.md` (batch-level chronicle) and `docs/development-status.md` (snapshot), but neither records within-turn temporary decisions and deviations. Handoffs fill that layer.
 
 ## 2. Division of labour
 
@@ -22,8 +22,8 @@ The project also has `docs/development-log.md` (batch-level chronicle) and `docs
 | --- | --- | --- | --- |
 | `.ai/sessions/SESSION-*.md` | What happened this turn, why, and where it deviated | Per turn | New file, append-only |
 | `docs/development-status.md` | Where are we now, what is next | Per batch | Rewrite as a whole |
-| `docs/development-log.md` | How the project got here | Per batch | Append |
-| `.ai/bug-log.md` | Defect symptom / cause / fix / lesson | Per defect | Append |
+| `tracking/development-log.md` | How the project got here | Per batch | Append |
+| `tracking/bug-log.md` | Defect symptom / cause / fix / lesson | Per defect | Append |
 
 Write each fact in exactly one place: the handoff holds "this turn" detail; the log references the handoff ID instead of retelling it.
 
@@ -85,7 +85,7 @@ status: Complete | Partial | Blocked
 - <issue, who decides, next action>
 
 ## Bug records
-- <BUG-NNN plus one sentence; details in .ai/bug-log.md; "None" if empty>
+- <BUG-NNN plus one sentence; details in tracking/bug-log.md; "None" if empty>
 
 ## Test evidence
 - Commands: <commands actually run>
@@ -94,7 +94,7 @@ status: Complete | Partial | Blocked
 
 ## Document synchronization
 - [ ] development-status.md
-- [ ] development-log.md
+- [ ] tracking/development-log.md
 - [ ] Design / process documents
 - [ ] Generated artifacts regenerated
 

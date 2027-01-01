@@ -1,10 +1,10 @@
 ---
 title: Governance Document Index
 doc_id: INDEX
-version: 1.8
+version: 1.9
 status: Accepted
 owner: maintainers
-last_reviewed: 2026-12-15
+last_reviewed: 2027-01-01
 source_of_truth: true
 ---
 
@@ -21,7 +21,7 @@ This index covers the **governed documents**: the collaboration contract, proces
 | [`AGENTS.md`](../AGENTS.md) | AI collaboration contract: priority, verification matrix, permissions, red lines | Accepted | No (summary; details in `process/`) |
 | This file (`README.md`) | Governance document map, frontmatter convention, maintenance rules | Accepted | Yes (map) |
 | [`development-status.md`](development-status.md) | Current state snapshot, next steps, open items | Accepted | Yes (current state) |
-| [`development-log.md`](development-log.md) | Append-only chronicle | Accepted | Yes (history) |
+| [`tracking/development-log.md`](../tracking/development-log.md) | Append-only chronicle | Accepted | Yes (history) |
 | [`process/README.md`](process/README.md) | Process document directory index | Accepted | No |
 | [`process/ai-workflow.md`](process/ai-workflow.md) | Task lifecycle, context loading, closing actions | Accepted | Yes (workflow) |
 | [`process/task-card.md`](process/task-card.md) | Task card template and rules | Accepted | No (template) |
@@ -52,6 +52,7 @@ This index covers the **governed documents**: the collaboration contract, proces
 | [`adr/0013-complete-cpp-wrapper.md`](adr/0013-complete-cpp-wrapper.md) | Complete the C++ wrapper Group and validator surface | Accepted | Yes (decision) |
 | [`adr/0014-contract-reconciliation.md`](adr/0014-contract-reconciliation.md) | Reconcile requirement claims with documented behavior | Accepted | Yes (decision) |
 | [`adr/0015-core-scope-pruning.md`](adr/0015-core-scope-pruning.md) | Prune Optix to core C11 CLI parsing, i18n, and project scaffolding | Accepted | Yes (decision) |
+| [`adr/0016-macos-arm64-supported-target.md`](adr/0016-macos-arm64-supported-target.md) | Include macOS arm64 (Apple Silicon) in the supported target scope | Accepted | Yes (decision) |
 | [`development/README.md`](development/README.md) | Engineering documentation index | Accepted | No (index) |
 | [`development/scope.md`](development/scope.md) | Mission, scope, non-goals, INV-01–08 | Accepted | Yes (scope) |
 | [`development/glossary.md`](development/glossary.md) | Canonical domain terminology | Accepted | Yes (terminology) |
@@ -107,5 +108,5 @@ ADRs use `adr_id: ADR-NNNN` instead of `doc_id`. `version` is `x.y`; `last_revie
 - A body change requires a `+0.1` version bump in the same commit ([`process/document-versioning.md`](process/document-versioning.md)).
 - Every governed document is written in English; the rule and its two exceptions are in [`../CONTRIBUTING.md`](../CONTRIBUTING.md) → "Language", summarized in [`AGENTS.md`](../AGENTS.md) §2.4.
 - `docs/README.md` must list every governed document; `tests/check_docs.py` enforces this.
-- Historical facts go into `development-log.md` (append-only); current facts stay in `development-status.md`.
-- Local machine state is not part of this set and is gitignored: `.workbuddy/` (one tool's runtime, now a pointer only — project facts belong in `.ai/` and `docs/`) and `.local/` (tool-neutral per-machine notes such as `.local/environment.md`, referenced from `AGENTS.md` §2.3).
+- Historical facts go into `tracking/development-log.md` (append-only); current facts stay in `development-status.md`.
+- Local machine state is not part of this set and is gitignored: `.workbuddy/` (one tool's runtime, now a pointer only — project facts belong in `tracking/`, `.ai/` and `docs/`) and `.local/` (tool-neutral per-machine notes such as `.local/environment.md`, referenced from `AGENTS.md` §2.3).

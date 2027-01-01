@@ -1,5 +1,6 @@
-# SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Hexminds Technology Co., Ltd.
+# SPDX-License-Identifier: Apache-2.0
+
 """Validate Apache-2.0 LICENSE, ASF NOTICE, and two-line SPDX source headers.
 
 Usage:
@@ -96,17 +97,21 @@ def check_header(path: Path) -> str | None:
     lines = text.splitlines()
     idx = 0
     if idx < len(lines) and lines[idx].startswith("#!"):
-        idx += 1
+        if idx + 1 >= len(lines) or lines[idx + 1].strip() != "":
+            return "missing blank line after shebang before copyright header"
+        idx += 2
     if idx < len(lines) and lines[idx].startswith("# -*-"):
         idx += 1
     if idx + 1 >= len(lines):
-        return "missing two-line SPDX/copyright header"
+        return "missing two-line copyright/SPDX header"
     line1 = lines[idx].strip()
     line2 = lines[idx + 1].strip()
-    if not SPDX_RE.match(line1):
-        return f"expected `{SPDX_LINE}` on header line {idx + 1}, got {line1!r}"
-    if not COPYRIGHT_RE.match(line2):
-        return f"expected `Copyright (c) YYYY Hexminds Technology Co., Ltd.` on header line {idx + 2}, got {line2!r}"
+    if not COPYRIGHT_RE.match(line1):
+        return f"expected `Copyright (c) YYYY Hexminds Technology Co., Ltd.` on header line {idx + 1}, got {line1!r}"
+    if not SPDX_RE.match(line2):
+        return f"expected `{SPDX_LINE}` on header line {idx + 2}, got {line2!r}"
+    if idx + 2 >= len(lines) or lines[idx + 2].strip() != "":
+        return "missing blank line after SPDX copyright header"
     return None
 
 
@@ -146,15 +151,15 @@ def selftest() -> int:
         (root / "LICENSE").write_text("\n".join(LICENSE_REQUIRED) + "\n", encoding="utf-8")
         (root / "NOTICE").write_text("\n".join(NOTICE_REQUIRED) + "\n", encoding="utf-8")
         (root / "good.c").write_text(
-            "// SPDX-License-Identifier: Apache-2.0\n"
             "// Copyright (c) 2026 Hexminds Technology Co., Ltd.\n"
+            "// SPDX-License-Identifier: Apache-2.0\n\n"
             "int main(void) { return 0; }\n",
             encoding="utf-8",
         )
         (root / "good.py").write_text(
-            "#!/usr/bin/env python3\n"
-            "# SPDX-License-Identifier: Apache-2.0\n"
+            "#!/usr/bin/env python3\n\n"
             "# Copyright (c) 2026 Hexminds Technology Co., Ltd.\n"
+            "# SPDX-License-Identifier: Apache-2.0\n\n"
             "print('ok')\n",
             encoding="utf-8",
         )
@@ -166,6 +171,37 @@ def selftest() -> int:
         if not any("bad.h" in e for e in errs):
             print("FAIL: expected missing header in bad.h to be reported", file=sys.stderr)
             return 1
+        negative_cases = [
+            (
+                "no_shebang_blank.py",
+                "#!/usr/bin/env python3\n"
+                "# Copyright (c) 2026 Hexminds Technology Co., Ltd.\n"
+                "# SPDX-License-Identifier: Apache-2.0\n\n"
+                "print('ok')\n",
+                "missing blank line after shebang",
+            ),
+            (
+                "no_header_blank.c",
+                "// Copyright (c) 2026 Hexminds Technology Co., Ltd.\n"
+                "// SPDX-License-Identifier: Apache-2.0\n"
+                "int main(void) { return 0; }\n",
+                "missing blank line after SPDX copyright header",
+            ),
+            (
+                "reversed_order.c",
+                "// SPDX-License-Identifier: Apache-2.0\n"
+                "// Copyright (c) 2026 Hexminds Technology Co., Ltd.\n\n"
+                "int main(void) { return 0; }\n",
+                "expected `Copyright (c) YYYY Hexminds Technology Co., Ltd.`",
+            ),
+        ]
+        for name, content, needle in negative_cases:
+            (root / name).write_text(content, encoding="utf-8")
+            errs = check_repo(root)
+            if not any(name in e and needle in e for e in errs):
+                print(f"FAIL: expected {needle!r} in {name}", file=sys.stderr)
+                return 1
+            (root / name).unlink()
     print("check_copyright selftest: OK")
     return 0
 

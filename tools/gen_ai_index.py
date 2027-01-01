@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: Apache-2.0
+
 # Copyright (c) 2026 Hexminds Technology Co., Ltd.
-"""Generate and verify .ai/sessions/INDEX.md, .ai/task-cards/INDEX.md, and .ai/STATUS.md.
+# SPDX-License-Identifier: Apache-2.0
+
+"""Generate and verify .ai/sessions/INDEX.md, tracking/task-cards/INDEX.md, and .ai/STATUS.md.
 
 All three files are generated artifacts derived from task cards, session handoffs,
 ADRs, and bug-log headings. Do not edit them by hand.
@@ -21,9 +23,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 AI_DIR = ROOT / ".ai"
 SESSIONS_DIR = AI_DIR / "sessions"
-CARDS_DIR = AI_DIR / "task-cards"
+TRACKING_DIR = ROOT / "tracking"
+CARDS_DIR = TRACKING_DIR / "task-cards"
 ADR_DIR = ROOT / "docs" / "adr"
-BUG_LOG = AI_DIR / "bug-log.md"
+BUG_LOG = TRACKING_DIR / "bug-log.md"
 
 CARD_RE = re.compile(r"^(TC-\d+)(?:-.*)?$")
 SESSION_RE = re.compile(r"^SESSION-(\d{4})(\d{2})(\d{2})-(\d{2})$")
@@ -65,7 +68,7 @@ def clean_cell(value: str) -> str:
 
 
 def load_cards(root: Path) -> list[dict[str, str]]:
-    cards_dir = root / ".ai" / "task-cards"
+    cards_dir = root / "tracking" / "task-cards"
     rows: list[dict[str, str]] = []
     if not cards_dir.is_dir():
         return rows
@@ -130,7 +133,7 @@ def count_adrs(root: Path) -> int:
 
 
 def count_open_bugs(root: Path) -> int:
-    bug_log = root / ".ai" / "bug-log.md"
+    bug_log = root / "tracking" / "bug-log.md"
     if not bug_log.is_file():
         return 0
     text = bug_log.read_text(encoding="utf-8", errors="replace")
@@ -209,7 +212,7 @@ def render_status_board(cards: list[dict[str, str]], sessions: list[dict[str, st
         )
         for c in active:
             lines.append(
-                f"| [{c['id']}](task-cards/{c['file']}) | {c['status']} | {c['level']} | {c['title']} |"
+                f"| [{c['id']}](../tracking/task-cards/{c['file']}) | {c['status']} | {c['level']} | {c['title']} |"
             )
     else:
         lines.append("None.")
@@ -225,7 +228,7 @@ def render_status_board(cards: list[dict[str, str]], sessions: list[dict[str, st
     )
     for c in recent_cards:
         lines.append(
-            f"| [{c['id']}](task-cards/{c['file']}) | {c['status']} | {c['level']} | {c['created']} | {c['title']} |"
+            f"| [{c['id']}](../tracking/task-cards/{c['file']}) | {c['status']} | {c['level']} | {c['created']} | {c['title']} |"
         )
 
     lines.extend(
@@ -257,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
     open_bugs = count_open_bugs(root)
 
     targets = {
-        root / ".ai" / "task-cards" / "INDEX.md": render_card_index(cards),
+        root / "tracking" / "task-cards" / "INDEX.md": render_card_index(cards),
         root / ".ai" / "sessions" / "INDEX.md": render_session_index(sessions),
         root / ".ai" / "STATUS.md": render_status_board(cards, sessions, adr_count, open_bugs),
     }
