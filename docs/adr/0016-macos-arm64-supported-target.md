@@ -1,7 +1,7 @@
 ---
 title: Include macOS arm64 (Apple Silicon) in the supported target scope
 adr_id: ADR-0016
-version: 0.2
+version: 0.3
 status: Accepted
 owner: maintainers
 last_reviewed: 2027-01-01
@@ -21,7 +21,7 @@ Apple Silicon (`arm64` / `aarch64`) is the mainstream macOS architecture and the
 
 Adopt a two-architecture macOS scope for `optix`:
 
-- **macOS `arm64` (Apple Silicon)**: primary mainstream hosted target, **approved and in scope; native `arm64` verification is pending an observed green run of the dedicated architecture-checked macOS job** (TC-044 added the explicit check; observing the run requires a push to `origin/master`). No claim of native `arm64` verification may be made until a `macos-latest` `arm64` job has been observed green.
+- **macOS `arm64` (Apple Silicon)**: primary mainstream hosted target, **approved, in scope, and natively verified**: the `macOS Clang (arm64 native)` job asserts `uname -m == arm64` before building and was observed green on `origin/master` (CI run `53154512307`, job `164600982376`, commit `3240082`, 2027-01-01).
 - **macOS `x86_64` (Intel)**: retained compatibility target; the single existing `macos-latest` Clang job provides the current CI coverage, and transition coverage on Apple Silicon runners may execute `x86_64` binaries under Rosetta 2.
 - Keep `.github/workflows/ci.yml` on `macos-latest` with no Intel-specific runner label, no `x86_64` binary hardcoding, and no architecture-specific flags; the macOS job asserts `uname -m == arm64` before building.
 
@@ -29,7 +29,7 @@ Adopt a two-architecture macOS scope for `optix`:
 
 - `docs/development/scope.md`, `docs/development/requirements.md` (NFR-002), `docs/development/operations.md`, and `README.md` must state the delivered/pending distinction consistently with this ADR (INV-01).
 - NFR-002 acceptance evidence must name the actual CI jobs rather than imply that both macOS architectures are verified natively.
-- Native `arm64` verification is push-gated: the explicit `arm64` check exists (TC-044), and the status is promoted to "verified" only after the `macOS Clang (arm64 native)` job is observed green on `origin/master`.
+- Native `arm64` verification is closed: the explicit `arm64` check (TC-044) ran and the `macOS Clang (arm64 native)` job was observed green on `origin/master` (CI run `53154512307`, commit `3240082`), so the status is "verified".
 - No public API, ABI, diagnostic text, or runtime dependency changes.
 
 ## Alternatives considered
@@ -42,9 +42,11 @@ Adopt a two-architecture macOS scope for `optix`:
 
 - `python tools/verify.py` (governance gates, including `check_docs.py` ADR index and reference checks).
 - `git grep -n "uses:" -- .github/` shows no deprecated Intel macOS runner labels.
-- `docs/development/requirements.md` NFR-002 and `README.md` §Supported Platforms state the status distinction; `docs/development-status.md` records native `arm64` verification as an open item.
+- Remote CI run `53154512307` (commit `3240082`): all 11 jobs green, including `macOS Clang (arm64 native)` with the `uname -m == arm64` assertion passing on `macos-latest` — native `arm64` verification observed.
+- `docs/development/requirements.md` NFR-002 and `README.md` §Supported Platforms state the verified status; `docs/development-status.md` records the observation.
 
 ## Status history
 
 - 2027-01-01: Accepted (explicit maintainer approval recorded in the session decision card for the 2027-01-01 handoff batch).
 - 2027-01-01: v0.2 (TC-044) — the explicit `uname -m == arm64` check was added to the `macOS Clang (arm64 native)` job; native verification stays pending until that job is observed green after a push.
+- 2027-01-01: v0.3 (TC-045) — native `arm64` verification observed green: CI run `53154512307` (commit `3240082`), all 11 jobs including `macOS Clang (arm64 native)` succeeded after BUG-024/BUG-025 repairs; status promoted to "verified".

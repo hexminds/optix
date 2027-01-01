@@ -820,3 +820,11 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: per-file `clang-format --dry-run --Werror` 0 violations after fix; `python tools/check_copyright.py` OK (SPDX order/blank lines survive formatting); MSVC Debug rebuild + full CTest 20/20 passed; remote CI run 53151612767 logs used as failing-first evidence. Note: local Git Bash xargs aborts (arg_max assertion), so per-file invocation via Python was used for the formatting sweep.
 - **Open issues**: remote CI observation of the fix run pending; the macOS Clang (arm64 native) job going green will close ADR-0016 native verification. The queued run for 8289b2f was expected to fail for the same pre-existing reasons.
 - **Commit hash**: uncommitted on `master` (record-sync commit follows).
+
+### Supplement (2027-01-01T22:58:27+08:00) - ADR-0016 native arm64 verification observed green
+
+- **Changes**: promoted ADR-0016 to v0.3 "verified": the `macOS Clang (arm64 native)` job (TC-044 `uname -m == arm64` assertion) was observed green in remote CI run 53154512307 (commit 3240082, 2027-01-01), 11/11 jobs green after the TC-045 repairs (BUG-024 typedef duplicate, BUG-025 formatting drift). Updated Decision/Consequences/Verification/Status history in the ADR, NFR-002 acceptance evidence, `operations.md`, `scope.md`, `README.md`, `README.zh-Hans.md`, `development-status.md`, BUG-024/025 verification lines, and the TC-044/TC-045 cards.
+- **Scope**: records only; no code or workflow change.
+- **Commands and results**: `gh run view 53154512307` shows conclusion success with `macOS Clang (arm64 native)` success; `python tools/verify.py` 12/12 passed.
+- **Open issues**: none for this item; VitePress user-doc sync remains the open backlog item.
+- **Commit hash**: uncommitted on `master` (record-sync commit follows).

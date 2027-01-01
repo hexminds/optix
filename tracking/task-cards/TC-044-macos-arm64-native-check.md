@@ -32,4 +32,8 @@ technology_sync: docs/development/tech-selection.md §CI (GitHub Actions) | N/A:
 
 ## Deviations
 
-None yet.
+None.
+
+## Completion
+
+- **Completed**: 2027-01-01. The check landed in commit `8289b2f`; the assertion passed on `macos-latest`, and the job was observed green in CI run `53154512307` (commit `3240082`) after the TC-045 master-CI repairs. ADR-0016 v0.3 promotes native `arm64` verification to "verified".

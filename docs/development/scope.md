@@ -1,7 +1,7 @@
 ---
 title: Scope, Principles and Invariants
 doc_id: SCOPE
-version: 0.5
+version: 0.6
 status: Accepted
 owner: maintainers
 last_reviewed: 2027-01-01
@@ -12,7 +12,7 @@ source_of_truth: true
 
 ## Mission
 
-optix is a small, dependency-free C library for turning `argv` into typed values. It must be embeddable in applications that cannot afford a runtime dependency, and usable identically from C99 onward on Windows, Linux, and macOS. On macOS, `arm64` (Apple Silicon) is the mainstream target approved into scope and `x86_64` (Intel) is a retained compatibility target; native `arm64` CI verification is pending, as recorded in [`ADR-0016`](../adr/0016-macos-arm64-supported-target.md).
+optix is a small, dependency-free C library for turning `argv` into typed values. It must be embeddable in applications that cannot afford a runtime dependency, and usable identically from C99 onward on Windows, Linux, and macOS. On macOS, `arm64` (Apple Silicon) is the mainstream target approved into scope and natively verified by the architecture-checked CI job, and `x86_64` (Intel) is a retained compatibility target; see [`ADR-0016`](../adr/0016-macos-arm64-supported-target.md).
 
 ## In scope
 

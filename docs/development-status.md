@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.59
+version: 1.60
 status: Accepted
 owner: maintainers
 last_reviewed: 2027-01-01
@@ -88,16 +88,15 @@ source_of_truth: true
 
 ## Next steps (suggested order)
 
-1. Observe the remote CI run for the TC-045 fix commit; when the `macOS Clang (arm64 native)` job goes green, promote `ADR-0016` native `arm64` verification to "verified" in the ADR, NFR-002 acceptance text, and this snapshot.
-2. Sync the VitePress user docs under `docs/guide/`, `docs/api/`, and `docs/examples/` with ADR-0015 (they still describe removed modules and mirrors).
-3. For product changes, start with `AGENTS.md` §2, `docs/process/ai-workflow.md` §3, and `docs/development/README.md`.
+1. Sync the VitePress user docs under `docs/guide/`, `docs/api/`, and `docs/examples/` with ADR-0015 (they still describe removed modules and mirrors).
+2. For product changes, start with `AGENTS.md` §2, `docs/process/ai-workflow.md` §3, and `docs/development/README.md`.
 
 ## Open items
 
 | Item | Current state | Destination |
 | --- | --- | --- |
-| macOS arm64 verification | `ADR-0016` Accepted: `arm64` in scope; explicit `uname -m == arm64` check landed in the `macOS Clang (arm64 native)` job (TC-044); promotion to "verified" still requires an observed green run after push; `x86_64` compatibility target | `docs/adr/0016-macos-arm64-supported-target.md`, `tracking/task-cards/TC-044-macos-arm64-native-check.md` |
-| Master CI repair (TC-045) | BUG-024 (duplicate `optix_validate_fn` typedef) and BUG-025 (53-file clang-format drift) fixed; local MSVC build + CTest 20/20 green; remote CI run observation pending | `tracking/bug-log.md`, `tracking/task-cards/TC-045-repair-master-ci.md` |
+| macOS arm64 verification | Closed: `ADR-0016` v0.3 promotes native `arm64` to "verified" — the `macOS Clang (arm64 native)` job (with the `uname -m == arm64` assertion) was observed green in CI run `53154512307` (commit `3240082`), 11/11 jobs green; `x86_64` compatibility target | `docs/adr/0016-macos-arm64-supported-target.md`, `tracking/task-cards/TC-044-macos-arm64-native-check.md`, `tracking/task-cards/TC-045-repair-master-ci.md` |
+| Master CI repair (TC-045) | Closed: BUG-024 (duplicate `optix_validate_fn` typedef) and BUG-025 (53-file clang-format drift) fixed; remote CI run `53154512307` all-green (Formatting, Linux GCC/Release, Install and Consumer all recovered) | `tracking/bug-log.md`, `tracking/task-cards/TC-045-repair-master-ci.md` |
 | VitePress user docs drift | `docs/guide/`, `docs/api/`, and `docs/examples/` still describe ADR-0015 removed modules and mirrors; `README.md` and `docs/development/operations.md` were synced on 2027-01-01 | `docs/guide/`, `docs/api/`, `docs/examples/` |
 | Commit state | TC-038–043 batch committed as `27e14df` on `master` (not pushed); earlier commits are authoritative in `git log` | `AGENTS.md` §9 |
 | Prose width | Fluid; `--optix-content-max` in `theme/custom.css` can cap it | Decision needed from the user |

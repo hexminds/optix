@@ -29,7 +29,7 @@
 > If you build with optix, make sure to give it a star.
 
 > [!NOTE]
-> **Cross-platform:** optix supports Linux (GCC, Clang), Windows (MSVC 2015+), and macOS (Clang) with zero external dependencies. C99 or later required; macOS `arm64` (Apple Silicon) is in scope with native CI verification pending (ADR-0016).
+> **Cross-platform:** optix supports Linux (GCC, Clang), Windows (MSVC 2015+), and macOS (Clang) with zero external dependencies. C99 or later required; macOS `arm64` (Apple Silicon) is in scope and natively verified by CI (ADR-0016).
 
 ---
 
@@ -77,7 +77,7 @@
 |----------|-----------------|-----------------|
 | **Linux** | Yes | Yes |
 | **Windows** | Yes | Yes |
-| **macOS** | Compatibility target | In scope (Apple Silicon); native CI verification pending (ADR-0016) |
+| **macOS** | Compatibility target | In scope (Apple Silicon); natively verified by CI (ADR-0016) |
 
 </details>
 

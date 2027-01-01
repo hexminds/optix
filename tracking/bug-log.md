@@ -297,7 +297,7 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 - **Symptom**: CI run `53151612767` (and earlier runs): `Linux GCC`, `Linux GCC Release`, `Install and Consumer` failed with `src/optix_internal.h:195:16: error: redefinition of typedef 'optix_validate_fn'` under `-std=c99 -Wall -Wextra -Wpedantic -Werror` (GCC 15); a C99 typedef redefinition is a constraint violation even for identical types.
 - **Root cause**: `src/optix_internal.h` contained the `optix_validate_fn` typedef + `optix_get_type_validator` declaration block twice (head, lines 16-19, and tail, lines 195-198) — a leftover duplicate from an earlier edit. MSVC/Clang tolerate the duplicate, so Windows local verification did not catch it; only the GCC jobs failed.
 - **Fix**: removed the trailing duplicate block; the head placement next to the includes is retained (TC-045).
-- **Verification**: local MSVC Debug rebuild + full CTest 20/20 after the fix; remote CI run for the fix commit must show `Linux GCC`, `Linux GCC Release`, and `Install and Consumer` green.
+- **Verification**: local MSVC Debug rebuild + full CTest 20/20 after the fix; confirmed by remote CI run `53154512307` (commit `3240082`): `Linux GCC`, `Linux GCC Release`, `Install and Consumer`, and all other 11 jobs green.
 - **Lesson**: a local single-compiler verification matrix cannot prove CI green; cross-compiler differences (C99 typedef redefinition) need the CI matrix itself, which is why red CI must never be ignored when pushing "docs-only" commits.
 
 ## BUG-025 — owned sources drifted from pinned clang-format 22.1.3 (fixed)
@@ -307,7 +307,7 @@ Symptom / Trigger / Root cause / Fix / Verification / Lesson
 - **Symptom**: the `Formatting` job failed on CI runs since at least 2026-12-13 with hundreds of `code should be clang-formatted [-Wclang-format-violations]` errors across `src/` (e.g. `src/optix_mutex.c`, `src/optix_namespace.c`); the repository had never been reformatted with the version CI pins.
 - **Root cause**: sources were last formatted with a different clang-format build; the CI-pinned 22.1.3 disagrees on continuation-line alignment. The red gate was pushed past repeatedly without inspection.
 - **Fix**: ran `clang-format -i` (exactly 22.1.3) over all owned `.c`/`.h` under `src/`, `include/`, `tests/` (non-vendor), `examples/` (61 files rewritten, 53 previously violating); vendored `tests/vendor/` untouched.
-- **Verification**: re-check with `clang-format --dry-run --Werror` per file: 0 violations; `python tools/check_copyright.py` still OK (SPDX header order and blank lines survive formatting); local MSVC build + CTest 20/20.
+- **Verification**: re-check with `clang-format --dry-run --Werror` per file: 0 violations; `python tools/check_copyright.py` still OK (SPDX header order and blank lines survive formatting); local MSVC build + CTest 20/20; confirmed by remote CI run `53154512307`: `Formatting` job green.
 - **Lesson**: pin the formatter version used for manual formatting to the CI version, and treat a red `Formatting` job as a blocking defect, not background noise.
 
 ## Known limitations (not bugs)
