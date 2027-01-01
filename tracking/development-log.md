@@ -804,3 +804,11 @@ This file was opened on 2026-12-04 when the collaboration model was adopted. Ear
 - **Commands and results**: `python tools/verify.py` 12/12 passed; `git diff --check` clean.
 - **Open issues**: VitePress user docs (`docs/guide/`, `docs/api/`, `docs/examples/`) still describe removed modules and mirrors; recorded in `docs/development-status.md` Next steps and Open items.
 - **Commit**: included in `27e14df` (not pushed).
+
+### Supplement (2027-01-01T22:31:26+08:00) - TC-044: explicit native arm64 CI architecture check
+
+- **Changes**: renamed the macOS CI matrix entry to `macOS Clang (arm64 native)` and added a "Verify native architecture" step that fails unless `uname -m` reports `arm64` on `macos-latest`; ADR-0016 bumped to v0.2 with the Decision/Consequences/Status-history distinction between the implemented check and the push-gated observed green run; `docs/development/operations.md` (v0.8) and NFR-002 acceptance evidence name the checked job.
+- **Scope**: `.github/workflows/ci.yml`, `docs/adr/0016-macos-arm64-supported-target.md`, `docs/development/operations.md`, `docs/development/requirements.md`, `docs/development-status.md`, `tracking/task-cards/TC-044-macos-arm64-native-check.md`. No build, test, or library change; matrix stays 7 jobs.
+- **Commands and results**: `python -c "yaml.safe_load(...)"` on `ci.yml` OK; `python tools/verify.py` 12/12 passed; `git diff --check` clean.
+- **Open issues**: native `arm64` promotion to "verified" requires pushing to `origin/master` and observing the green `macOS Clang (arm64 native)` job; remote runs cannot be observed locally.
+- **Commit hash**: uncommitted on `master` (commit decision pending user choice).

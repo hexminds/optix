@@ -1,7 +1,7 @@
 ---
 title: Development Status
 doc_id: STATUS
-version: 1.57
+version: 1.58
 status: Accepted
 owner: maintainers
 last_reviewed: 2027-01-01
@@ -81,7 +81,7 @@ source_of_truth: true
 - **Sources**: `src/*.c` (15 C files), `include/optix/*.h` (14 headers). Public API is defined by installed headers under `include/optix/`.
 - **Tests**: `tests/*.c`, registered through `tests/CMakeLists.txt`; `ctest --test-dir build-dev-debug --output-on-failure` runs them. CTest counts 20 cmocka binaries, each Debug and Release; all use vendored cmocka 2.0.2 (`tests/vendor/cmocka/`).
 - **User docs**: VitePress under `docs/` (`index.md`, `guide/`, `api/`, `examples/`), excluded from the governed document set and from gate checks. `docs/development/` is governed and excluded from publication via `srcExclude`.
-- **Builds**: CMake (`CMakeLists.txt`). CI matrix covers Linux GCC/Clang (with ASan/UBSan), macOS Clang, and Windows MSVC.
+- **Builds**: CMake (`CMakeLists.txt`). CI matrix covers Linux GCC/Clang (with ASan/UBSan), macOS Clang (arm64 native, asserts `uname -m == arm64`), and Windows MSVC.
 - **Dependencies**: C standard library only; helper scripts use the Python 3 standard library only (INV-05).
 - **Developer tooling**: `tools/optix_cli.py` implements the Python 3 standard-library scaffolder for layered C/C++ CMake projects. It runs through `tools/optix` or `tools/optix.cmd` without a `python` prefix, and `pyproject.toml` declares an installable `optix` console script. It is not installed with the library; `tests/check_optix_init.py` covers its command surface, and generated C, C++, and package-mode projects were built and CTest-run.
 - **AI collaboration records**: `AGENTS.md` is the single entry point; `tracking/` holds task cards, `bug-log.md` and `development-log.md`; `.ai/` holds handoffs, generated indexes, `handoff-practices.md`, and the gitignored `inbox/` dropbox; `docs/development-status.md` holds the current-state snapshot. `.workbuddy/` and `.local/` are tool-local / machine-local with no project state.
@@ -89,7 +89,7 @@ source_of_truth: true
 ## Next steps (suggested order)
 
 1. Sync the VitePress user docs under `docs/guide/`, `docs/api/`, and `docs/examples/` with ADR-0015 (they still describe removed modules and mirrors).
-2. Add an explicit architecture check and an observed native macOS `arm64` green CI run to close `ADR-0016`'s pending verification.
+2. Push to `origin/master` and observe a green `macOS Clang (arm64 native)` run to close `ADR-0016`'s native verification (the explicit `uname -m == arm64` check landed in TC-044).
 3. Push `27e14df` to `origin/master` only after explicit authorization.
 4. For product changes, start with `AGENTS.md` §2, `docs/process/ai-workflow.md` §3, and `docs/development/README.md`.
 
@@ -97,7 +97,7 @@ source_of_truth: true
 
 | Item | Current state | Destination |
 | --- | --- | --- |
-| macOS arm64 verification | `ADR-0016` Accepted: `arm64` in scope, native CI verification pending; `x86_64` compatibility target; `.github/` uses `macos-latest` with no Intel label or x86_64 hardcode | `docs/adr/0016-macos-arm64-supported-target.md` |
+| macOS arm64 verification | `ADR-0016` Accepted: `arm64` in scope; explicit `uname -m == arm64` check landed in the `macOS Clang (arm64 native)` job (TC-044); promotion to "verified" still requires an observed green run after push; `x86_64` compatibility target | `docs/adr/0016-macos-arm64-supported-target.md`, `tracking/task-cards/TC-044-macos-arm64-native-check.md` |
 | Remote CI observation | `actions/setup-node@v7` and `macos-latest` verified statically only; remote `ci`/`docs` runs not observable locally | `.github/workflows/` |
 | VitePress user docs drift | `docs/guide/`, `docs/api/`, and `docs/examples/` still describe ADR-0015 removed modules and mirrors; `README.md` and `docs/development/operations.md` were synced on 2027-01-01 | `docs/guide/`, `docs/api/`, `docs/examples/` |
 | Commit state | TC-038–043 batch committed as `27e14df` on `master` (not pushed); earlier commits are authoritative in `git log` | `AGENTS.md` §9 |

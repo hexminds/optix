@@ -1,7 +1,7 @@
 ---
 title: Operations
 doc_id: OPERATIONS
-version: 0.7
+version: 0.8
 status: Accepted
 owner: maintainers
 last_reviewed: 2027-01-01
@@ -70,7 +70,7 @@ The config template includes `optix-targets.cmake` and declares `check_required_
 
 ## CI
 
-`.github/workflows/ci.yml` runs a 7-job matrix: Linux GCC Debug/Release, Linux Clang Debug, Linux Clang ASan, Linux Clang UBSan, macOS Clang, and Windows MSVC. The macOS job uses `macos-latest` with no Intel-specific runner label; per [`ADR-0016`](../adr/0016-macos-arm64-supported-target.md), `arm64` (Apple Silicon) is approved into scope with native `arm64` verification pending, and `x86_64` remains a compatibility target. `.github/workflows/docs.yml` builds the VitePress site. Both target the `master` branch, which is also the required initial branch for this repository.
+`.github/workflows/ci.yml` runs a 7-job matrix: Linux GCC Debug/Release, Linux Clang Debug, Linux Clang ASan, Linux Clang UBSan, macOS Clang (arm64 native), and Windows MSVC. The macOS job uses `macos-latest` with no Intel-specific runner label and asserts `uname -m == arm64` before building; per [`ADR-0016`](../adr/0016-macos-arm64-supported-target.md), `arm64` (Apple Silicon) is approved into scope with native `arm64` verification pending an observed green run, and `x86_64` remains a compatibility target. `.github/workflows/docs.yml` builds the VitePress site. Both target the `master` branch, which is also the required initial branch for this repository.
 
 ## Local environment constraints (as of 2026-12-04)
 

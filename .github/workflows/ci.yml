@@ -55,8 +55,8 @@ jobs:
             build_type: Debug
             sanitizer: undefined
 
-          # macOS
-          - name: macOS Clang
+          # macOS (Apple Silicon native)
+          - name: macOS Clang (arm64 native)
             os: macos-latest
             cc: clang
             cxx: clang++
@@ -85,6 +85,16 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build
+
+      - name: Verify native architecture (macOS arm64)
+        if: runner.os == 'macOS'
+        run: |
+          arch="$(uname -m)"
+          echo "Runner architecture: $arch"
+          if [ "$arch" != "arm64" ]; then
+            echo "::error::macos-latest must provide a native arm64 (Apple Silicon) runner; got '$arch'. Per ADR-0016, a green run on a non-arm64 runner is not native arm64 verification."
+            exit 1
+          fi
 
       - name: Install dependencies (macOS)
         if: runner.os == 'macOS'

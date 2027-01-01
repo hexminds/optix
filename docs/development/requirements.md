@@ -1,7 +1,7 @@
 ---
 title: Requirements
 doc_id: REQUIREMENTS
-version: 0.7
+version: 0.8
 status: Accepted
 owner: maintainers
 last_reviewed: 2027-01-01
@@ -49,7 +49,7 @@ This is the authoritative list of what optix is required to do. Each item has an
 | ID | Requirement | Acceptance evidence |
 | --- | --- | --- |
 | NFR-001 | Compile as C99 or later and as C++20 from the installed headers. | `CMakeLists.txt` compile features; CI matrix in [`operations.md`](operations.md) |
-| NFR-002 | Behave identically on Windows, Linux, and macOS, including x86_64 and aarch64. | 7-job CI matrix in `.github/workflows/ci.yml`; macOS Clang job runs on `macos-latest` (`arm64` runner, native `arm64` verification pending, `x86_64` retained as compatibility target) per [`ADR-0016`](../adr/0016-macos-arm64-supported-target.md) |
+| NFR-002 | Behave identically on Windows, Linux, and macOS, including x86_64 and aarch64. | 7-job CI matrix in `.github/workflows/ci.yml`; macOS Clang (arm64 native) job runs on `macos-latest`, asserts `uname -m == arm64`, with native `arm64` verification pending an observed green run (`x86_64` retained as compatibility target) per [`ADR-0016`](../adr/0016-macos-arm64-supported-target.md) |
 | NFR-003 | Depend on the C standard library only at runtime; helper scripts use the Python 3 standard library only. | INV-05; `CMakeLists.txt`, `conanfile.py`, `vcpkg.json` |
 | NFR-004 | Give every diagnostic a stable code and a documented category. | INV-06; `optix_error_code`, `optix_error_string` |
 | NFR-005 | Keep parsing overhead negligible for interactive CLIs. | `benchmarks/benchmark.c`, measured numbers in `README.md` §Benchmarks |

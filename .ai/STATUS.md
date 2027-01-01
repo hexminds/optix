@@ -4,7 +4,7 @@
 
 ## Overview
 
-- **Task cards**: 43 (Confirmed 1, Done 41, Unknown 1)
+- **Task cards**: 44 (Confirmed 2, Done 41, Unknown 1)
 - **Sessions**: 45 (latest: [SESSION-20270101-02](sessions/SESSION-20270101-02.md))
 - **ADRs**: 16
 - **Open bugs**: 0
@@ -14,16 +14,17 @@
 | Card | Status | Level | Title |
 | --- | --- | --- | --- |
 | [TC-033](../tracking/task-cards/TC-033-cpp-wrapper-group-validator.md) | Confirmed | L2 | Implement the C++ Group option creation and validator callbacks |
+| [TC-044](../tracking/task-cards/TC-044-macos-arm64-native-check.md) | Confirmed | L1 | TC-044 — Explicit native arm64 architecture check for the macOS CI job |
 
 ## Recent 5 Task Cards
 
 | Card | Status | Level | Created | Title |
 | --- | --- | --- | --- | --- |
+| [TC-044](../tracking/task-cards/TC-044-macos-arm64-native-check.md) | Confirmed | L1 | 2027-01-01T22:29:54+08:00 | TC-044 — Explicit native arm64 architecture check for the macOS CI job |
 | [TC-043](../tracking/task-cards/TC-043-tech-selection-sync.md) | Done | L2 | 2027-01-01 | Synchronize Accepted ADRs with the technology selection document via a gate |
 | [TC-042](../tracking/task-cards/TC-042-macos-arm64-scope.md) | Done | L2 | 2027-01-01 | Align platform scope documents with ADR-0016 macOS arm64 decision |
 | [TC-041](../tracking/task-cards/TC-041-ci-actions-macos.md) | Done | L1 | 2027-01-01 | Upgrade setup-node to v7 and audit macOS runner architecture assumptions |
 | [TC-040](../tracking/task-cards/TC-040-spdx-header-spacing.md) | Done | L1 | 2027-01-01 | Align SPDX copyright header order and enforce blank-line spacing |
-| [TC-039](../tracking/task-cards/TC-039-readme-i18n-audit.md) | Done | L1 | 2027-01-01 | Clean public README sponsor badges and add a Simplified Chinese entry mirror |
 
 ## Recent 5 Sessions
 
